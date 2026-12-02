@@ -973,6 +973,8 @@ handle_normal_input(const char           *in,
                     bool                 *active,
                     struct Client        *cl,
                     const float           delta,
+                    char                **feedback,
+                    NSecs                *feedback_expiration,
                     enum InputMode       *input_mode,
                     NSecs                *last_key_use,
                     const struct NetAddr  na,
@@ -3074,6 +3076,8 @@ handle_input(
 				                    active,
 				                    cl,
 				                    delta,
+				                    feedback,
+				                    feedback_expiration,
 				                    input_mode,
 				                    last_key_use,
 				                    *na,
@@ -3137,6 +3141,8 @@ handle_input(
 			                         world_draw,
 			                         active,
 			                         delta,
+			                         feedback,
+				                 feedback_expiration,
 			                         input_mode,
 			                         last_key_use,
 			                         now,
@@ -3518,6 +3524,8 @@ handle_normal_input(const char           *in,
                     bool                 *active,
                     struct Client        *cl,
                     const float           delta,
+                    char                **feedback,
+                    NSecs                *feedback_expiration,
                     enum InputMode       *input_mode,
                     NSecs                *last_key_use,
                     const struct NetAddr  na,
@@ -3814,23 +3822,47 @@ handle_normal_input(const char           *in,
 
 	case '-':
 	case KEY_SIMSPEED_DOWN:
+		if (NULL != na.host) {
+			set_feedback(feedback, feedback_expiration, now,
+				     FEEDBACK_FEATURE_DISABLED_NET);
+			break;
+		}
+
 		if (*tickrate > MIN_TICKRATE) {
 			*tickrate /= 2;
 		}
 		break;
 
 	case KEY_SIMSPEED_MIN:
+		if (NULL != na.host) {
+			set_feedback(feedback, feedback_expiration, now,
+				     FEEDBACK_FEATURE_DISABLED_NET);
+			break;
+		}
+
 		*tickrate = MIN_TICKRATE;
 		break;
 
 	case '+':
 	case KEY_SIMSPEED_UP:
+		if (NULL != na.host) {
+			set_feedback(feedback, feedback_expiration, now,
+				     FEEDBACK_FEATURE_DISABLED_NET);
+			break;
+		}
+
 		if (*tickrate < MAX_TICKRATE) {
 			*tickrate *= 2;
 		}
 		break;
 
 	case KEY_SIMSPEED_MAX:
+		if (NULL != na.host) {
+			set_feedback(feedback, feedback_expiration, now,
+				     FEEDBACK_FEATURE_DISABLED_NET);
+			break;
+		}
+
 		*tickrate = MAX_TICKRATE;
 		break;
 
