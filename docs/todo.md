@@ -262,8 +262,15 @@ Why disable features, when can fix / improve them?
 - [x] desktop client: make world loading handle ongoing connection
 Aka. just disconnecting.
 
-- [ ] libextra net: "localhost" works but "127.0.0.1" doesn't?
-do any IPs work?
+- [x] libextra net: significantly speed up client connect procedure
+Between the client sending a handshake signal
+and receiving the response with `MSG_DONTWAIT` was no delay.
+This would make it unrealistic for the first `recv` attempt to get something.
+By adding a small sleep between `send` and `recv`, this is fixed.
+I would use 0.2 to 0.5 seconds but `sleep` only takes seconds as integer.
+
+- [ ] libextra net: fix uninitialized `recv_mt` vars
+Could cause undefined behavior
 
 - [ ] libextra net: add tool signals
 This way clients can make changes to the world.
@@ -272,27 +279,12 @@ This way clients can make changes to the world.
 - [ ] server: make tickrates configurable as flags
 - [ ] server: make client updaterate configurable as flags
 
-- [ ] desktop client: add networking
-How (basics)? Look at ca22d7451c87b6d090e35328ae6994459117e86c,
-the commit before networking got removed.
-How (architecture)?
-Let the client simulate a normal world,
-which occasionally gets overridden by a network transimission.
-The server transmits let's say 12/s while default tickrate is 24/s,
-meaning the client only has to simulate 12 times per second itself,
-to fill the gaps visually.
-(Get state and display, Sim state and display, Get state and display, ...)
-The server must communicate that transmission rate ahead of time of course.
-For hosts that are confident in their network,
-we can let them set the transmission rate high enough,
-so that client's normal tickrate is all covered by transmissions.
-This should be able to piggyback off the saving/loading serialization.
-Remember to update the ip address display to reflect this.
-
 - [ ] sim: acid is invincible, it shouldn't be
 
-- [ ] desktop client: add flag to enable hosting a server
-- [ ] desktop client: add flag to enable hosting a dedicated server
+- [ ] desktop client: add flag to enable hosting a server?
+
+- [ ] libextra net: "localhost" works but "127.0.0.1" doesn't?
+do any IPs work?
 
 - [ ] desktop client: update help text
 - [ ] update README

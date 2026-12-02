@@ -24,6 +24,7 @@
 
 #define NET_CLIENT_LIFESIGNALRATE       0.33
 #define NET_CLIENT_DISCONNECT_TIME      30   /* seconds */
+#define NET_CONNECT_RECV_DELAY          1    /* seconds */
 #define NET_IPSTR_LEN                   INET6_ADDRSTRLEN
 #define NET_MAX_CONNECT_RETRIES         4
 #define NET_MEDIUM_MSG_SIZE             64   /* enough for type, version info | world info */
@@ -325,6 +326,7 @@ Client_connect(struct Client *c,
 		pos += sizeof(send_mt);
 		strncpy(&send_buf[pos], APP_VERSION, NET_MEDIUM_MSG_SIZE - pos);
 		send(c->sockfd, send_buf, NET_MEDIUM_MSG_SIZE, 0);
+		sleep(NET_CONNECT_RECV_DELAY);
 
 		if (recv(c->sockfd, &recv_mt, sizeof(recv_mt), MSG_DONTWAIT) > 0) {
 			break;
@@ -364,6 +366,7 @@ Client_connect(struct Client *c,
 
 	send_mt = MT_REQ_WORLDINFO;
 	send(c->sockfd, &send_mt, sizeof(send_mt), 0);
+	sleep(NET_CONNECT_RECV_DELAY);
 
 	for (i = 0; i < NET_MAX_CONNECT_RETRIES; i++) {
 		while (recv(c->sockfd,
@@ -876,7 +879,7 @@ Server_handle_message(struct Server         *s,
 			          &recv_addr,
 			          ip,
 			          NET_IPSTR_LEN);
-			NET_logln("Invalid recipient %s", ip);
+			NET_logln("Invalid signal %i from %s\n", recv_mt, ip);
 			return;
 		}
 
@@ -897,7 +900,7 @@ Server_handle_message(struct Server         *s,
 			          &recv_addr,
 			          ip,
 			          NET_IPSTR_LEN);
-			NET_logln("Invalid recipient %s", ip);
+			NET_logln("Invalid signal %i from %s\n", recv_mt, ip);
 			return;
 		}
 
@@ -920,7 +923,7 @@ Server_handle_message(struct Server         *s,
 			          &recv_addr,
 			          ip,
 			          NET_IPSTR_LEN);
-			NET_logln("Invalid recipient %s", ip);
+			NET_logln("Invalid signal %i from %s\n", recv_mt, ip);
 			return;
 		}
 
