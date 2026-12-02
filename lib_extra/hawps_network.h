@@ -77,6 +77,22 @@ enum MessageType {
 	/* MSG_WAT_STATE, */
 	MT_WAT_THERMO,
 	/* MSG_WAT_WEIGHT, */
+
+	/* tool signals
+	 */
+	MT_TOOL_BRUSH,
+	//TODO MT_TOOL_SPAWNER,
+	//TODO MT_TOOL_ERASER,
+	//TODO MT_TOOL_THERMO,
+};
+
+struct MsgToolBrush {
+	enum MessageType mt;
+	enum Mat         mat;
+	float            t;
+	uint32_t         x;
+	uint32_t         y;
+	uint32_t         radius;
 };
 
 struct MsgWorldInfo {
@@ -163,6 +179,14 @@ Client_tick(struct Client *c,
             struct World  *w);
 
 void
+Client_use_brush(struct Client  *c,
+                 const enum Mat  m,
+                 const float     t,
+                 const int       x,
+                 const int       y,
+                 const int       radius);
+
+void
 Client_free(struct Client *c);
 
 void
@@ -207,7 +231,7 @@ Server_handle_message(struct Server         *s,
                       const struct sockaddr  recv_addr,
                       const socklen_t        recv_addr_len,
                       const char            *recv_buf,
-                      const struct World     w);
+                      struct World          *w);
 
 void
 Server_housekeeping(struct Server  *s,
@@ -528,6 +552,26 @@ Client_tick(struct Client *c,
 }
 
 void
+Client_use_brush(struct Client  *c,
+                 const enum Mat  m,
+                 const float     t,
+                 const int       x,
+                 const int       y,
+                 const int       radius)
+{
+	struct MsgToolBrush msg = {
+		.mt = MT_TOOL_BRUSH,
+		.mat = m,
+		.t = t,
+		.x = x,
+		.y = y,
+		.radius = radius,
+	};
+
+	send(c->sockfd, &msg, sizeof(msg), 0);
+}
+
+void
 Client_free(struct Client *c)
 {
 	Client_disconnect(c);
@@ -815,7 +859,7 @@ Server_handle_message(struct Server         *s,
                       const struct sockaddr  recv_addr,
                       const socklen_t        recv_addr_len,
                       const char            *recv_buf,
-                      const struct World     w)
+                      struct World          *w)
 {
 	size_t               i;
 	char                 ip[NET_IPSTR_LEN];
@@ -823,6 +867,7 @@ Server_handle_message(struct Server         *s,
 	char                 send_buf[NET_MEDIUM_MSG_SIZE];
 	enum MessageType     send_mt;
 	struct MsgWorldInfo  mwi;
+	struct MsgToolBrush  mtb;
 
 	if (recv_addr.sa_family != AF_INET &&
 	    recv_addr.sa_family != AF_INET6) {
@@ -912,8 +957,8 @@ Server_handle_message(struct Server         *s,
 
 	case MT_REQ_WORLDINFO:
 		mwi.mt = MT_WORLDINFO;
-		mwi.width = w.w;
-		mwi.height = w.h;
+		mwi.width = w->w;
+		mwi.height = w->h;
 		sendto(s->sockfd, &mwi, sizeof(mwi), 0,
 		       &recv_addr, recv_addr_len);
 		break;
@@ -931,6 +976,17 @@ Server_handle_message(struct Server         *s,
 
 		s->cl_last_seen[i] = now;
 		Server_set_client_active(s, i, true);
+		break;
+
+	case MT_TOOL_BRUSH:
+		i = Server_get_client_id(s, recv_addr, recv_addr_len);
+		if (i >= s->cl_slots) {
+			NET_logln("Invalid signal %i from %s\n", recv_mt, ip);
+			return;
+		}
+
+		mtb = *(struct MsgToolBrush*) ((void*) recv_buf);
+		World_use_brush(w, mtb.mat, mtb.t, mtb.x, mtb.y, mtb.radius);
 		break;
 
 	default:
@@ -1088,7 +1144,7 @@ Server_tick(struct Server  *s,
 		                      recv_addr,
 		                      recv_addr_len,
 		                      recv_buf,
-		                      *w);
+		                      w);
 	}
 
 	if (now - s->last_housekeep >=

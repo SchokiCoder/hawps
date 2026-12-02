@@ -272,8 +272,15 @@ I would use 0.2 to 0.5 seconds but `sleep` only takes seconds as integer.
 - [x] libextra net: fix uninitialized `recv_mt` vars
 Could cause undefined behavior.
 
-- [ ] libextra net: add tool signals
+- [x] libextra net: add brush tool signal
+- [ ] libextra net: add spawner tool signal
+- [ ] libextra net: add eraser tool signal
+- [ ] libextra net: add thermo tool signal
+
+- [ ] desktop client: implement tool signals
 This way clients can make changes to the world.
+
+- [ ] libextra net: rename `MT_WAT_*` to `MT_WLDARR_*`
 
 - [ ] server: add pausing
 - [ ] server: make tickrates configurable as flags

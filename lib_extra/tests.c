@@ -144,8 +144,10 @@ test_strtoaddr(void)
 }
 
 void
-test_connect(void)
+test_network(void)
 {
+	const enum Mat      mat = MAT_COAL;
+
 	bool                active = true;
 	struct Client       cl;
 	struct Server       sv;
@@ -169,6 +171,14 @@ test_connect(void)
 	assert(w_cl.w == WORLD_W);
 	assert(w_cl.h == WORLD_H);
 
+	Client_use_brush(&cl, mat, 0, WORLD_W / 2, WORLD_H / 2, 3);
+	sleep(1);
+	assert(mat == w_sv.dot[WORLD_W / 2][WORLD_H / 2]);
+	assert(mat == w_sv.dot[WORLD_W / 2 - 3][WORLD_H / 2 - 3]);
+	assert(mat == w_sv.dot[WORLD_W / 2 + 3][WORLD_H / 2 + 3]);
+	assert(MAT_NONE == w_sv.dot[WORLD_W / 2 - 4][WORLD_H / 2 - 4]);
+	assert(MAT_NONE == w_sv.dot[WORLD_W / 2 + 4][WORLD_H / 2 + 4]);
+
 	active = false;
 	pthread_join(th_sv, NULL);
 
@@ -187,7 +197,7 @@ main()
 	test_rgba_blend();
 	test_heat_glow();
 	test_strtoaddr();
-	test_connect();
+	test_network();
 
 	printf("All tests passed :)\n");
 	return 0;
