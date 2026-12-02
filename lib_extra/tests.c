@@ -40,6 +40,8 @@ threadfn_sv(void *arg)
 		last_tick = now;
 
 		Server_tick(args->sv, now, args->w);
+		World_update(args->w, WORLD_TEMPERATURE);
+		World_sim(args->w);
 	}
 
 	return NULL;
@@ -146,7 +148,8 @@ test_strtoaddr(void)
 void
 test_network(void)
 {
-	const enum Mat      mat = MAT_COAL;
+	const enum Mat      bmat = MAT_COAL;
+	const enum Mat      smat = MAT_WATER;
 
 	bool                active = true;
 	struct Client       cl;
@@ -171,13 +174,25 @@ test_network(void)
 	assert(w_cl.w == WORLD_W);
 	assert(w_cl.h == WORLD_H);
 
-	Client_use_brush(&cl, mat, 0, WORLD_W / 2, WORLD_H / 2, 3);
+	assert(MAT_NONE == w_sv.dot[0][WORLD_H - 1]);
+	assert(MAT_NONE == w_sv.dot[WORLD_W - 1][WORLD_H - 1]);
+	assert(MAT_NONE == w_sv.dot[WORLD_W / 2][WORLD_H / 2]);
+
+	Client_use_brush(&cl, bmat, WORLD_TEMPERATURE,
+	                 WORLD_W / 2, WORLD_H / 2, 2);
+	Client_use_spawner(&cl, smat,
+	                   0, WORLD_H - 2);
 	sleep(1);
-	assert(mat == w_sv.dot[WORLD_W / 2][WORLD_H / 2]);
-	assert(mat == w_sv.dot[WORLD_W / 2 - 3][WORLD_H / 2 - 3]);
-	assert(mat == w_sv.dot[WORLD_W / 2 + 3][WORLD_H / 2 + 3]);
-	assert(MAT_NONE == w_sv.dot[WORLD_W / 2 - 4][WORLD_H / 2 - 4]);
-	assert(MAT_NONE == w_sv.dot[WORLD_W / 2 + 4][WORLD_H / 2 + 4]);
+
+	assert(bmat == w_sv.dot[WORLD_W / 2][WORLD_H / 2]);
+	assert(bmat == w_sv.dot[WORLD_W / 2 - 2][WORLD_H / 2 - 2]);
+	assert(bmat == w_sv.dot[WORLD_W / 2 + 2][WORLD_H / 2 + 2]);
+	assert(MAT_NONE == w_sv.dot[WORLD_W / 2 - 3][WORLD_H / 2 - 3]);
+	assert(MAT_NONE == w_sv.dot[WORLD_W / 2 + 3][WORLD_H / 2 + 3]);
+
+	assert(smat == w_sv.spawner_mat[0][WORLD_H - 2]);
+	assert(smat == w_sv.dot[0][WORLD_H - 1]);
+	assert(smat == w_sv.dot[WORLD_W - 1][WORLD_H - 1]);
 
 	active = false;
 	pthread_join(th_sv, NULL);

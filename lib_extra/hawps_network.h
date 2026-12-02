@@ -81,7 +81,7 @@ enum MessageType {
 	/* tool signals
 	 */
 	MT_TOOL_BRUSH,
-	//TODO MT_TOOL_SPAWNER,
+	MT_TOOL_SPAWNER,
 	//TODO MT_TOOL_ERASER,
 	//TODO MT_TOOL_THERMO,
 };
@@ -93,6 +93,13 @@ struct MsgToolBrush {
 	uint32_t         x;
 	uint32_t         y;
 	uint32_t         radius;
+};
+
+struct MsgToolSpawner {
+	enum MessageType mt;
+	enum Mat         mat;
+	uint32_t         x;
+	uint32_t         y;
 };
 
 struct MsgWorldInfo {
@@ -185,6 +192,12 @@ Client_use_brush(struct Client  *c,
                  const int       x,
                  const int       y,
                  const int       radius);
+
+void
+Client_use_spawner(struct Client  *c,
+                   const enum Mat  m,
+                   const int       x,
+                   const int       y);
 
 void
 Client_free(struct Client *c);
@@ -572,6 +585,22 @@ Client_use_brush(struct Client  *c,
 }
 
 void
+Client_use_spawner(struct Client  *c,
+                   const enum Mat  m,
+                   const int       x,
+                   const int       y)
+{
+	struct MsgToolSpawner msg = {
+		.mt = MT_TOOL_SPAWNER,
+		.mat = m,
+		.x = x,
+		.y = y,
+	};
+
+	send(c->sockfd, &msg, sizeof(msg), 0);
+}
+
+void
 Client_free(struct Client *c)
 {
 	Client_disconnect(c);
@@ -861,13 +890,14 @@ Server_handle_message(struct Server         *s,
                       const char            *recv_buf,
                       struct World          *w)
 {
-	size_t               i;
-	char                 ip[NET_IPSTR_LEN];
-	enum MessageType     recv_mt = 0;
-	char                 send_buf[NET_MEDIUM_MSG_SIZE];
-	enum MessageType     send_mt;
-	struct MsgWorldInfo  mwi;
-	struct MsgToolBrush  mtb;
+	size_t                i;
+	char                  ip[NET_IPSTR_LEN];
+	enum MessageType      recv_mt = 0;
+	char                  send_buf[NET_MEDIUM_MSG_SIZE];
+	enum MessageType      send_mt;
+	struct MsgWorldInfo   mwi;
+	struct MsgToolBrush   mtb;
+	struct MsgToolSpawner mts;
 
 	if (recv_addr.sa_family != AF_INET &&
 	    recv_addr.sa_family != AF_INET6) {
@@ -987,6 +1017,22 @@ Server_handle_message(struct Server         *s,
 
 		mtb = *(struct MsgToolBrush*) ((void*) recv_buf);
 		World_use_brush(w, mtb.mat, mtb.t, mtb.x, mtb.y, mtb.radius);
+		break;
+
+	case MT_TOOL_SPAWNER:
+		i = Server_get_client_id(s, recv_addr, recv_addr_len);
+		if (i >= s->cl_slots) {
+			NET_logln("Invalid signal %i from %s\n", recv_mt, ip);
+			return;
+		}
+
+		mts = *(struct MsgToolSpawner*) ((void*) recv_buf);
+		if ((int) mts.x >= w->w || (int) mts.y >= w->h) {
+			return;
+		}
+
+		w->spawner[mts.x][mts.y] = true;
+		w->spawner_mat[mts.x][mts.y] = mts.mat;
 		break;
 
 	default:

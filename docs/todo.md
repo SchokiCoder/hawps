@@ -273,9 +273,11 @@ I would use 0.2 to 0.5 seconds but `sleep` only takes seconds as integer.
 Could cause undefined behavior.
 
 - [x] libextra net: add brush tool signal
-- [ ] libextra net: add spawner tool signal
+- [x] libextra net: add spawner tool signal
 - [ ] libextra net: add eraser tool signal
 - [ ] libextra net: add thermo tool signal
+
+- [ ] server: add actual world sim loop
 
 - [ ] desktop client: implement tool signals
 This way clients can make changes to the world.
