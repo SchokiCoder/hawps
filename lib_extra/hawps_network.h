@@ -83,7 +83,7 @@ enum MessageType {
 	MT_TOOL_BRUSH,
 	MT_TOOL_SPAWNER,
 	MT_TOOL_ERASER,
-	//TODO MT_TOOL_HEATER,
+	MT_TOOL_HEATER,
 	MT_TOOL_COOLER,
 };
 
@@ -106,6 +106,14 @@ struct MsgToolCooler {
 
 struct MsgToolEraser {
 	enum MessageType mt;
+	uint32_t         x;
+	uint32_t         y;
+	uint32_t         radius;
+};
+
+struct MsgToolHeater {
+	enum MessageType mt;
+	float            delta;
 	uint32_t         x;
 	uint32_t         y;
 	uint32_t         radius;
@@ -209,6 +217,8 @@ Client_use_brush(struct Client  *c,
                  const int       y,
                  const int       radius);
 
+/* Negative deltas will earn you a ticket to hell.
+ */
 void
 Client_use_cooler(struct Client  *c,
                   const float     delta,
@@ -218,6 +228,15 @@ Client_use_cooler(struct Client  *c,
 
 void
 Client_use_eraser(struct Client  *c,
+                  const int       x,
+                  const int       y,
+                  const int       radius);
+
+/* Negative deltas will earn you a ticket to hell.
+ */
+void
+Client_use_heater(struct Client  *c,
+                  const float     delta,
                   const int       x,
                   const int       y,
                   const int       radius);
@@ -648,6 +667,24 @@ Client_use_eraser(struct Client  *c,
 }
 
 void
+Client_use_heater(struct Client  *c,
+                  const float     delta,
+                  const int       x,
+                  const int       y,
+                  const int       radius)
+{
+	struct MsgToolCooler msg = {
+		.mt = MT_TOOL_HEATER,
+		.delta = delta,
+		.x = x,
+		.y = y,
+		.radius = radius,
+	};
+
+	send(c->sockfd, &msg, sizeof(msg), 0);
+}
+
+void
 Client_use_spawner(struct Client  *c,
                    const enum Mat  m,
                    const int       x,
@@ -961,6 +998,7 @@ Server_handle_message(struct Server         *s,
 	struct MsgToolBrush   mtb;
 	struct MsgToolCooler  mtc;
 	struct MsgToolEraser  mte;
+	struct MsgToolHeater  mth;
 	struct MsgToolSpawner mts;
 	struct MsgWorldInfo   mwi;
 
@@ -1109,6 +1147,17 @@ Server_handle_message(struct Server         *s,
 
 		mte = *(struct MsgToolEraser*) ((void*) recv_buf);
 		World_use_eraser(w, mte.x, mte.y, mte.radius);
+		break;
+
+	case MT_TOOL_HEATER:
+		i = Server_get_client_id(s, recv_addr, recv_addr_len);
+		if (i >= s->cl_slots) {
+			NET_logln("Invalid signal %i from %s\n", recv_mt, ip);
+			return;
+		}
+
+		mth = *(struct MsgToolHeater*) ((void*) recv_buf);
+		World_use_heater(w, mth.delta, mth.x, mth.y, mth.radius);
 		break;
 
 	case MT_TOOL_COOLER:

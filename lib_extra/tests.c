@@ -15,7 +15,7 @@
 #define PORT_STR          "25565"
 #define WORLD_W           10
 #define WORLD_H           10
-#define WORLD_TEMPERATURE 273.15 + 20
+#define WORLD_TEMPERATURE (273.15 + 20)
 
 struct ThArgsServer {
 	volatile bool *active;
@@ -194,14 +194,26 @@ test_network(void)
 	assert(smat == w_sv.dot[0][WORLD_H - 1]);
 	assert(smat == w_sv.dot[WORLD_W - 1][WORLD_H - 1]);
 
+	assert(WORLD_TEMPERATURE + 1.0 > w_sv.thermo[WORLD_W / 2 - 2][WORLD_H / 2 - 2]);
+	assert(WORLD_TEMPERATURE - 1.0 < w_sv.thermo[WORLD_W / 2 - 2][WORLD_H / 2 - 2]);
+	assert(WORLD_TEMPERATURE + 1.0 > w_sv.thermo[WORLD_W / 2 + 2][WORLD_H / 2 + 2]);
+	assert(WORLD_TEMPERATURE - 1.0 < w_sv.thermo[WORLD_W / 2 + 2][WORLD_H / 2 + 2]);
 	assert(WORLD_TEMPERATURE + 1.0 > w_sv.thermo[0][WORLD_H - 1]);
 	assert(WORLD_TEMPERATURE - 1.0 < w_sv.thermo[0][WORLD_H - 1]);
 	assert(WORLD_TEMPERATURE + 1.0 > w_sv.thermo[WORLD_W - 1][WORLD_H - 1]);
 	assert(WORLD_TEMPERATURE - 1.0 < w_sv.thermo[WORLD_W - 1][WORLD_H - 1]);
 
+	Client_use_heater(&cl, WORLD_TEMPERATURE,
+	                  WORLD_W / 2, WORLD_H / 2, 2);
 	Client_use_cooler(&cl, WORLD_TEMPERATURE * 2,
 	                  WORLD_W / 2, WORLD_H * 1.495, WORLD_W / 2);
 	sleep(1);
+
+	assert(WORLD_TEMPERATURE * 2 + 1.0 > w_sv.thermo[WORLD_W / 2 - 2][WORLD_H / 2 - 2]);
+	assert(WORLD_TEMPERATURE * 2 - 1.0 < w_sv.thermo[WORLD_W / 2 - 2][WORLD_H / 2 - 2]);
+	assert(WORLD_TEMPERATURE * 2 + 1.0 > w_sv.thermo[WORLD_W / 2 + 2][WORLD_H / 2 + 2]);
+	assert(WORLD_TEMPERATURE * 2 - 1.0 < w_sv.thermo[WORLD_W / 2 + 2][WORLD_H / 2 + 2]);
+
 	assert(WORLD_TEMPERATURE > w_sv.thermo[0][WORLD_H - 1]);
 	assert(-1.0 < w_sv.thermo[0][WORLD_H - 1]);
 	assert(1.0 > w_sv.thermo[WORLD_W - 1][WORLD_H - 1]);

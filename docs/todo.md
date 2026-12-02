@@ -276,7 +276,7 @@ Could cause undefined behavior.
 - [x] libextra net: add spawner tool signal
 - [x] libextra net: add eraser tool signal
 - [x] libextra net: add cooler tool signal
-- [ ] libextra net: add heater tool signal
+- [x] libextra net: add heater tool signal
 
 - [ ] server: add actual world sim loop
 
