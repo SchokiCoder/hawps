@@ -4010,8 +4010,10 @@ handle_simple_command(const char             *cmdline,
 		tool_opts->sel_tool = TOOL_COOLER;
 	} else if (strcmp(cmdline, CMD_DEFAULTS) == 0 ||
 	           strcmp(cmdline, CMD_DEFAULTS_SHORT) == 0) {
+		if (NULL == na->host) {
+			*tickrate = STD_TICKRATE;
+		}
 		*framerate = STD_FRAMERATE;
-		*tickrate = STD_TICKRATE;
 		tool_opts->brush_radius = STD_BRUSH_RADIUS;
 		tool_opts->eraser_radius = STD_ERASER_RADIUS;
 		tool_opts->sel_tool = STD_SELECTED_TOOL;

@@ -284,7 +284,7 @@ This way clients can make changes to the world.
 - [x] libextra net: rename `MT_WAT_*` to `MT_WLDARR_*`
 
 - [x] desktop client: add deny msg to clear cmds during connections
-- [ ] desktop client: adjust defaults cmd for connections
+- [x] desktop client: adjust defaults cmd for connections
 - [ ] desktop client: add deny msg to pause cmd during connections
 - [ ] desktop client: add deny msg to spawntemperature cmds during connections
 - [ ] desktop client: add deny msg to temperature cmds during connections
