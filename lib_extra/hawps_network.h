@@ -71,12 +71,12 @@ enum MessageType {
 	/* Tells which array is being sent/received.
 	 * Those commented out, don't need to exist,
 	 * as they can be calculated on client side. */
-	MT_WAT_DISSOL,
-	MT_WAT_DOT,
-	MT_WAT_OXID,
-	/* MSG_WAT_STATE, */
-	MT_WAT_THERMO,
-	/* MSG_WAT_WEIGHT, */
+	MT_WLDARR_DISSOL,
+	MT_WLDARR_DOT,
+	MT_WLDARR_OXID,
+	/* MT_WLDARR_STATE, */
+	MT_WLDARR_THERMO,
+	/* MT_WLDARR_WEIGHT, */
 
 	/* tool signals
 	 */
@@ -303,7 +303,7 @@ Server_send_worldarr(struct Server          *s,
                      size_t                  client_id,
                      void                   *world_arr,
                      const size_t            world_arr_size,
-                     const enum MessageType  mt_wat);
+                     const enum MessageType  mt_wldarr);
 
 void
 Server_set_client_active(struct Server *s,
@@ -529,25 +529,25 @@ Client_handle_message(struct Client  *c,
 		Client_handle_worldinfo(c, w, mwi.width, mwi.height);
 		break;
 
-	case MT_WAT_DISSOL:
+	case MT_WLDARR_DISSOL:
 		memcpy(w->_dissol,
 		       &c->recvbuf[pos],
 		       w->w * w->h * sizeof(*w->_dissol));
 		break;
 
-	case MT_WAT_DOT:
+	case MT_WLDARR_DOT:
 		memcpy(w->_dot,
 		       &c->recvbuf[pos],
 		       w->w * w->h * sizeof(*w->_dot));
 		break;
 
-	case MT_WAT_OXID:
+	case MT_WLDARR_OXID:
 		memcpy(w->_oxid,
 		       &c->recvbuf[pos],
 		       w->w * w->h * sizeof(*w->_oxid));
 		break;
 
-	case MT_WAT_THERMO:
+	case MT_WLDARR_THERMO:
 		memcpy(w->_thermo,
 		       &c->recvbuf[pos],
 		       w->w * w->h * sizeof(*w->_thermo));
@@ -1210,14 +1210,14 @@ Server_send_worldarr(struct Server          *s,
                      size_t                  client_id,
                      void                   *world_arr,
                      const size_t            world_arr_size,
-                     const enum MessageType  mt_wat)
+                     const enum MessageType  mt_wldarr)
 {
 	size_t len;
 	size_t pos;
 
 	pos = 0;
-	len = sizeof(mt_wat);
-	memset(s->sendbuf, mt_wat, len);
+	len = sizeof(mt_wldarr);
+	memset(s->sendbuf, mt_wldarr, len);
 	pos += len;
 	len = world_arr_size;
 	memcpy(&s->sendbuf[pos], world_arr, len);
@@ -1299,22 +1299,22 @@ Server_tick(struct Server  *s,
 		                     s->active_cl[i],
 		                     w->_dissol,
 		                     w->w * w->h * sizeof(*w->_dissol),
-		                     MT_WAT_DISSOL);
+		                     MT_WLDARR_DISSOL);
 		Server_send_worldarr(s,
 		                     s->active_cl[i],
 		                     w->_dot,
 		                     w->w * w->h * sizeof(*w->_dot),
-		                     MT_WAT_DOT);
+		                     MT_WLDARR_DOT);
 		Server_send_worldarr(s,
 		                     s->active_cl[i],
 		                     w->_oxid,
 		                     w->w * w->h * sizeof(*w->_oxid),
-		                     MT_WAT_OXID);
+		                     MT_WLDARR_OXID);
 		Server_send_worldarr(s,
 		                     s->active_cl[i],
 		                     w->_thermo,
 		                     w->w * w->h * sizeof(*w->_thermo),
-		                     MT_WAT_THERMO);
+		                     MT_WLDARR_THERMO);
 	}
 
 	errno = 0;

@@ -281,7 +281,9 @@ Could cause undefined behavior.
 - [x] desktop client: implement tool signals
 This way clients can make changes to the world.
 
-- [ ] libextra net: rename `MT_WAT_*` to `MT_WLDARR_*`
+- [x] libextra net: rename `MT_WAT_*` to `MT_WLDARR_*`
+
+- [ ] desktop client: adjust commands to work with connections too or explicitly refuse
 
 - [ ] server: add pausing?
 - [ ] server: make tickrates configurable as flags
