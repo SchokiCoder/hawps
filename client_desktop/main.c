@@ -76,6 +76,8 @@
 #define CMDL_SIZE (CMDLINE_SIZE + 2)
 #endif
 
+#define FEEDBACK_FEATURE_DISABLED_NET "Not available when online."
+
 #define FLAG_ABOUT                  "-about"
 #define FLAG_ABOUT_SHORT            "-a"
 #define FLAG_AUTOSAVE_ALL           "-autosave-all"
@@ -3957,6 +3959,12 @@ handle_simple_command(const char             *cmdline,
 		tool_opts->sel_tool = TOOL_BRUSH;
 	} else if (strcmp(cmdline, CMD_CLEAR) == 0 ||
 	           strcmp(cmdline, CMD_CLEAR_SHORT) == 0) {
+		if (NULL != na->host) {
+			set_feedback(feedback, feedback_expiration, now,
+				     FEEDBACK_FEATURE_DISABLED_NET);
+			return;
+		}
+
 		for (x = 0; x < world->w; x++) {
 			for (y = 0; y < world->h; y++) {
 				World_clear_dot(world, x, y);
@@ -3964,6 +3972,12 @@ handle_simple_command(const char             *cmdline,
 		}
 	} else if (strcmp(cmdline, CMD_CLEARALL) == 0 ||
 	           strcmp(cmdline, CMD_CLEARALL_SHORT) == 0) {
+		if (NULL != na->host) {
+			set_feedback(feedback, feedback_expiration, now,
+				     FEEDBACK_FEATURE_DISABLED_NET);
+			return;
+		}
+
 		World_clear(world);
 	} else if (strcmp(cmdline, CMD_CONNECT) == 0 ||
 	           strcmp(cmdline, CMD_CONNECT_SHORT) == 0) {

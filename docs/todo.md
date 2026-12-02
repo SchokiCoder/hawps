@@ -283,15 +283,21 @@ This way clients can make changes to the world.
 
 - [x] libextra net: rename `MT_WAT_*` to `MT_WLDARR_*`
 
-- [ ] desktop client: adjust commands to work with connections too or explicitly refuse
+- [x] desktop client: add deny msg to clear cmds during connections
+- [ ] desktop client: adjust defaults cmd for connections
+- [ ] desktop client: add deny msg to pause cmd during connections
+- [ ] desktop client: add deny msg to spawntemperature cmds during connections
+- [ ] desktop client: add deny msg to temperature cmds during connections
+- [ ] desktop client: add deny msg to tickrate cmd during connections
 
-- [ ] server: add pausing?
-- [ ] server: make tickrates configurable as flags
-- [ ] server: make client updaterate configurable as flags
+- [ ] desktop client: add deny msg to simspeed keys during connections
+- [ ] desktop client: add deny msg to pause key during connections
+
+- [ ] server: add tickrate flag
+- [ ] server: add net_tickrate flag
+- [ ] server: add client updaterate flag
 
 - [ ] sim: acid is invincible, it shouldn't be
-
-- [ ] desktop client: add flag to enable hosting a server?
 
 - [ ] server: add world saving
 - [ ] server: add kick command
