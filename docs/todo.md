@@ -274,7 +274,7 @@ Could cause undefined behavior.
 
 - [x] libextra net: add brush tool signal
 - [x] libextra net: add spawner tool signal
-- [ ] libextra net: add eraser tool signal
+- [x] libextra net: add eraser tool signal
 - [ ] libextra net: add thermo tool signal
 
 - [ ] server: add actual world sim loop

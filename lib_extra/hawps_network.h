@@ -82,7 +82,7 @@ enum MessageType {
 	 */
 	MT_TOOL_BRUSH,
 	MT_TOOL_SPAWNER,
-	//TODO MT_TOOL_ERASER,
+	MT_TOOL_ERASER,
 	//TODO MT_TOOL_THERMO,
 };
 
@@ -90,6 +90,13 @@ struct MsgToolBrush {
 	enum MessageType mt;
 	enum Mat         mat;
 	float            t;
+	uint32_t         x;
+	uint32_t         y;
+	uint32_t         radius;
+};
+
+struct MsgToolEraser {
+	enum MessageType mt;
 	uint32_t         x;
 	uint32_t         y;
 	uint32_t         radius;
@@ -192,6 +199,12 @@ Client_use_brush(struct Client  *c,
                  const int       x,
                  const int       y,
                  const int       radius);
+
+void
+Client_use_eraser(struct Client  *c,
+                  const int       x,
+                  const int       y,
+                  const int       radius);
 
 void
 Client_use_spawner(struct Client  *c,
@@ -585,6 +598,22 @@ Client_use_brush(struct Client  *c,
 }
 
 void
+Client_use_eraser(struct Client  *c,
+                  const int       x,
+                  const int       y,
+                  const int       radius)
+{
+	struct MsgToolEraser msg = {
+		.mt = MT_TOOL_ERASER,
+		.x = x,
+		.y = y,
+		.radius = radius,
+	};
+
+	send(c->sockfd, &msg, sizeof(msg), 0);
+}
+
+void
 Client_use_spawner(struct Client  *c,
                    const enum Mat  m,
                    const int       x,
@@ -895,9 +924,10 @@ Server_handle_message(struct Server         *s,
 	enum MessageType      recv_mt = 0;
 	char                  send_buf[NET_MEDIUM_MSG_SIZE];
 	enum MessageType      send_mt;
-	struct MsgWorldInfo   mwi;
 	struct MsgToolBrush   mtb;
+	struct MsgToolEraser  mte;
 	struct MsgToolSpawner mts;
+	struct MsgWorldInfo   mwi;
 
 	if (recv_addr.sa_family != AF_INET &&
 	    recv_addr.sa_family != AF_INET6) {
@@ -1033,6 +1063,17 @@ Server_handle_message(struct Server         *s,
 
 		w->spawner[mts.x][mts.y] = true;
 		w->spawner_mat[mts.x][mts.y] = mts.mat;
+		break;
+
+	case MT_TOOL_ERASER:
+		i = Server_get_client_id(s, recv_addr, recv_addr_len);
+		if (i >= s->cl_slots) {
+			NET_logln("Invalid signal %i from %s\n", recv_mt, ip);
+			return;
+		}
+
+		mte = *(struct MsgToolEraser*) ((void*) recv_buf);
+		World_use_eraser(w, mte.x, mte.y, mte.radius);
 		break;
 
 	default:

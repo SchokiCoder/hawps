@@ -176,15 +176,15 @@ test_network(void)
 
 	assert(MAT_NONE == w_sv.dot[0][WORLD_H - 1]);
 	assert(MAT_NONE == w_sv.dot[WORLD_W - 1][WORLD_H - 1]);
-	assert(MAT_NONE == w_sv.dot[WORLD_W / 2][WORLD_H / 2]);
+	assert(MAT_NONE == w_sv.dot[WORLD_W / 2 - 2][WORLD_H / 2 - 2]);
 
 	Client_use_brush(&cl, bmat, WORLD_TEMPERATURE,
 	                 WORLD_W / 2, WORLD_H / 2, 2);
-	Client_use_spawner(&cl, smat,
-	                   0, WORLD_H - 2);
+	Client_use_eraser(&cl, WORLD_W / 2, WORLD_H / 2, 1);
+	Client_use_spawner(&cl, smat, 0, WORLD_H - 2);
 	sleep(1);
 
-	assert(bmat == w_sv.dot[WORLD_W / 2][WORLD_H / 2]);
+	assert(MAT_NONE == w_sv.dot[WORLD_W / 2][WORLD_H / 2]);
 	assert(bmat == w_sv.dot[WORLD_W / 2 - 2][WORLD_H / 2 - 2]);
 	assert(bmat == w_sv.dot[WORLD_W / 2 + 2][WORLD_H / 2 + 2]);
 	assert(MAT_NONE == w_sv.dot[WORLD_W / 2 - 3][WORLD_H / 2 - 3]);
