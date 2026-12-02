@@ -683,13 +683,27 @@ World_sim_chemical_reaction(struct World *w,
                             const int     dx,
                             const int     dy)
 {
+	float acid_backfire;
+	float acid_damage;
 	float th;
 
-	w->dissol[x][y] += MAT_ACIDITY[w->dot[dx][dy]] *
-	                   MAT_ACID_VULN[w->dot[x][y]];
-	if (w->dissol[x][y] >= 1.0) {
-		w->dissol[x][y] = 0.0;
-		World_clear_dot(w, x, y);
+	acid_damage = MAT_ACIDITY[w->dot[dx][dy]] * MAT_ACID_VULN[w->dot[x][y]];
+	if (acid_damage > 0.0) {
+		acid_backfire = MAT_ACIDITY[w->dot[dx][dy]] *
+		                (1.0 - MAT_ACID_VULN[w->dot[x][y]]) *
+		                0.1;
+
+		w->dissol[x][y] += acid_damage;
+		w->dissol[dx][dy] += acid_backfire;
+
+		if (w->dissol[x][y] >= 1.0) {
+			w->dissol[x][y] = 0.0;
+			World_clear_dot(w, x, y);
+		}
+		if (w->dissol[dx][dy] >= 1.0) {
+			w->dissol[dx][dy] = 0.0;
+			World_clear_dot(w, dx, dy);
+		}
 	}
 
 	if (MAT_OXYGEN == w->dot[dx][dy] &&

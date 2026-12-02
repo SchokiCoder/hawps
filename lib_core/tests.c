@@ -339,50 +339,58 @@ test_spawner(void)
 void
 test_acidity(void)
 {
+	const enum Mat acid = MAT_SULFURIC_ACID;
 	const int ax = 0;
 	const int ay = WORLD_H - 1;
 	const int vx = ax + 1;
 	const int vy = ay;
 
-	enum Mat acid = 0;
-	bool     acid_found = false;
-	int      i;
+	size_t i;
 	enum Mat vuln = 0;
-	bool     vuln_found = false;
-
-	while (vuln < MAT_COUNT) {
-		if (MAT_ACID_VULN[vuln] <= 0.0f) {
-			vuln++;
-		} else {
-			vuln_found = true;
-			break;
-		}
-
-	}
-	assert(vuln_found);
-
-	while (acid < MAT_COUNT) {
-		if (MAT_ACIDITY[acid] <= 0.0f) {
-			acid++;
-		} else {
-			acid_found = true;
-			break;
-		}
-	}
-
-	assert(acid_found);
 
 	World_clear(&world);
+	vuln = MAT_GLASS;
+	World_use_brush(&world, vuln, WORLD_TEMPERATURE, vx, vy, 0);
+	World_use_brush(&world, acid, WORLD_TEMPERATURE, ax, ay, 0);
 
+	for (i = 0; i < 9999; i++) {
+		tick_world();
+	}
+	assert(vuln == world.dot[vx][vy]);
+	assert(acid == world.dot[ax][ay]);
+
+	World_clear(&world);
+	vuln = MAT_IRON;
 	World_use_brush(&world, vuln, WORLD_TEMPERATURE, vx, vy, 0);
 	World_use_brush(&world, acid, WORLD_TEMPERATURE, ax, ay, 0);
 
 	for (i = 0; i < (1.0 / (MAT_ACIDITY[acid] * MAT_ACID_VULN[vuln])); i++) {
 		tick_world();
 	}
-
 	assert(MAT_NONE == world.dot[vx][vy]);
-	assert(acid     == world.dot[ax][ay]);
+	assert(acid == world.dot[ax][ay]);
+
+	World_clear(&world);
+	vuln = MAT_SULFUR;
+	World_use_brush(&world, vuln, WORLD_TEMPERATURE, vx, vy, 0);
+	World_use_brush(&world, acid, WORLD_TEMPERATURE, ax, ay, 0);
+
+	for (i = 0; i < (1.0 / (MAT_ACIDITY[acid] * MAT_ACID_VULN[vuln])); i++) {
+		tick_world();
+	}
+	assert(vuln == world.dot[vx][vy]);
+	assert(MAT_NONE == world.dot[ax][ay]);
+
+	World_clear(&world);
+	vuln = MAT_IRON_OXIDE;
+	World_use_brush(&world, vuln, WORLD_TEMPERATURE, vx, vy, 0);
+	World_use_brush(&world, acid, WORLD_TEMPERATURE, ax, ay, 0);
+
+	for (i = 0; i < (1.0 / (MAT_ACIDITY[acid] * MAT_ACID_VULN[vuln])); i++) {
+		tick_world();
+	}
+	assert(MAT_NONE == world.dot[vx][vy]);
+	assert(acid == world.dot[ax][ay]);
 }
 
 void

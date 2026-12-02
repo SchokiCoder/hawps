@@ -293,11 +293,13 @@ This way clients can make changes to the world.
 - [x] desktop client: add deny msg to simspeed keys during connections
 - [x] desktop client: add deny msg to pause key during connections
 
+- [x] sim: reworked acidity so that acids are no longer invincible
+- [ ] sim: add diluting acid in water?
+`MAT_ACIDITY` -> `MAT_BASE_ACIDITY` + w->acidity + sim-math
+
 - [ ] server: add tickrate flag
 - [ ] server: add net_tickrate flag
 - [ ] server: add client updaterate flag
-
-- [ ] sim: acid is invincible, it shouldn't be
 
 - [ ] server: add world saving
 - [ ] server: add kick command
