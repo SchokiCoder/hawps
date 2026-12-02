@@ -2237,6 +2237,12 @@ handle_advanced_command(const char            *cmd,
 		}
 	} else if (strcmp(cmd, CMD_TEMPERATURE) == 0 ||
 	           strcmp(cmd, CMD_TEMPERATURE_SHORT) == 0) {
+		if (NULL != na->host) {
+			set_feedback(feedback, feedback_expiration, now,
+				     FEEDBACK_FEATURE_DISABLED_NET);
+			return;
+		}
+
 		errno = 0;
 		f = strtof(arg, NULL);
 
@@ -2248,6 +2254,12 @@ handle_advanced_command(const char            *cmd,
 		}
 	} else if (strcmp(cmd, CMD_TEMPERATUREK) == 0 ||
 	           strcmp(cmd, CMD_TEMPERATUREK_SHORT) == 0) {
+		if (NULL != na->host) {
+			set_feedback(feedback, feedback_expiration, now,
+				     FEEDBACK_FEATURE_DISABLED_NET);
+			return;
+		}
+
 		errno = 0;
 		f = strtof(arg, NULL);
 
