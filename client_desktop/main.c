@@ -2203,6 +2203,12 @@ handle_advanced_command(const char            *cmd,
 		             "Material not recognized.");
 	} else if (strcmp(cmd, CMD_SPAWNTEMPERATURE) == 0 ||
 	           strcmp(cmd, CMD_SPAWNTEMPERATURE_SHORT) == 0) {
+		if (NULL != na->host) {
+			set_feedback(feedback, feedback_expiration, now,
+				     FEEDBACK_FEATURE_DISABLED_NET);
+			return;
+		}
+
 		errno = 0;
 		f = strtof(arg, NULL);
 
@@ -2214,6 +2220,12 @@ handle_advanced_command(const char            *cmd,
 		}
 	} else if (strcmp(cmd, CMD_SPAWNTEMPERATUREK) == 0 ||
 	           strcmp(cmd, CMD_SPAWNTEMPERATUREK_SHORT) == 0) {
+		if (NULL != na->host) {
+			set_feedback(feedback, feedback_expiration, now,
+				     FEEDBACK_FEATURE_DISABLED_NET);
+			return;
+		}
+
 		errno = 0;
 		f = strtof(arg, NULL);
 
