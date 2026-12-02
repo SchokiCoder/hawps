@@ -895,9 +895,11 @@ handle_input(
 
 #ifdef BACKEND_SDL
 void
-handle_mouse_state(const float           delta,
+handle_mouse_state(struct Client        *cl,
+                   const float           delta,
                    int                  *drag_start_x,
                    int                  *drag_start_y,
+                   const struct NetAddr  na,
                    struct ToolOptions   *tool_opts,
                    SDL_Window           *win,
                    struct World         *world,
@@ -957,25 +959,27 @@ handle_normal_csi_input(const char         *in,
  * Returns true if the input had been fully handled.
  */
 bool
-handle_normal_input(const char         *in,
+handle_normal_input(const char           *in,
 #ifdef BACKEND_SDL
-                    const size_t        world_area_w,
-                    const size_t        world_area_h,
-                    SDL_FRect          *world_dst,
-                    const size_t        world_scale,
+                    const size_t          world_area_w,
+                    const size_t          world_area_h,
+                    SDL_FRect            *world_dst,
+                    const size_t          world_scale,
 #else
-                    struct Rect        *world_draw,
+                    struct Rect          *world_draw,
 #endif
-                    bool               *active,
-                    const float         delta,
-                    enum InputMode     *input_mode,
-                    NSecs              *last_key_use,
-                    const NSecs         now,
-                    bool               *paused,
-                    float              *tickrate,
-                    bool               *th_vision,
-                    struct ToolOptions *tool_opts,
-                    struct World       *world);
+                    bool                 *active,
+                    struct Client        *cl,
+                    const float           delta,
+                    enum InputMode       *input_mode,
+                    NSecs                *last_key_use,
+                    const struct NetAddr  na,
+                    const NSecs           now,
+                    bool                 *paused,
+                    float                *tickrate,
+                    bool                 *th_vision,
+                    struct ToolOptions   *tool_opts,
+                    struct World         *world);
 
 #ifdef BACKEND_SDL
 void
@@ -1161,9 +1165,11 @@ struct ToolOptions
 ToolOptions_new(void);
 
 void
-use_tool(const float         delta,
-         struct ToolOptions  tool_opts,
-         struct World       *world);
+use_tool(struct Client        *cl,
+         const float           delta,
+         const struct NetAddr  na,
+         struct ToolOptions    tool_opts,
+         struct World         *world);
 
 void
 world_name_from_path(char         *path,
@@ -3034,9 +3040,11 @@ handle_input(
 				                    world_dst,
 				                    world_scale,
 				                    active,
+				                    cl,
 				                    delta,
 				                    input_mode,
 				                    last_key_use,
+				                    *na,
 				                    now,
 				                    paused,
 				                    tickrate,
@@ -3069,9 +3077,11 @@ handle_input(
 		}
 	}
 
-	handle_mouse_state(delta,
+	handle_mouse_state(cl,
+	                   delta,
 	                   drag_start_x,
 	                   drag_start_y,
+	                   *na,
 	                   tool_opts,
 	                   win,
 	                   world,
@@ -3166,9 +3176,11 @@ handle_input(
 
 #ifdef BACKEND_SDL
 void
-handle_mouse_state(const float           delta,
+handle_mouse_state(struct Client        *cl,
+                   const float           delta,
                    int                  *drag_start_x,
                    int                  *drag_start_y,
+                   const struct NetAddr  na,
                    struct ToolOptions   *tool_opts,
                    SDL_Window           *win,
                    struct World         *world,
@@ -3188,7 +3200,7 @@ handle_mouse_state(const float           delta,
 
 	switch (mbf) {
 	case SDL_BUTTON_LMASK:
-		use_tool(delta, *tool_opts, world);
+		use_tool(cl, delta, na, *tool_opts, world);
 		break;
 
 	case SDL_BUTTON_MMASK:
@@ -3268,7 +3280,7 @@ handle_mouse_input(const char         *in,
 	case CSI_MB_LEFT_DRAG:
 		tool_opts->x = x + world_draw->x;
 		tool_opts->y = y + world_draw->y;
-		use_tool(delta, *tool_opts, world);
+		use_tool(cl, delta, na, *tool_opts, world);
 
 		if ('M' == pressed) {
 			*lmb_pressed = true;
@@ -3462,25 +3474,27 @@ handle_normal_csi_input(const char         *in,
 #endif /* BACKEND_SDL */
 
 bool
-handle_normal_input(const char         *in,
+handle_normal_input(const char           *in,
 #ifdef BACKEND_SDL
-                    const size_t        world_area_w,
-                    const size_t        world_area_h,
-                    SDL_FRect          *world_dst,
-                    const size_t        world_scale,
+                    const size_t          world_area_w,
+                    const size_t          world_area_h,
+                    SDL_FRect            *world_dst,
+                    const size_t          world_scale,
 #else
-                    struct Rect        *world_draw,
+                    struct Rect          *world_draw,
 #endif
-                    bool               *active,
-                    const float         delta,
-                    enum InputMode     *input_mode,
-                    NSecs              *last_key_use,
-                    const NSecs         now,
-                    bool               *paused,
-                    float              *tickrate,
-                    bool               *th_vision,
-                    struct ToolOptions *tool_opts,
-                    struct World       *world)
+                    bool                 *active,
+                    struct Client        *cl,
+                    const float           delta,
+                    enum InputMode       *input_mode,
+                    NSecs                *last_key_use,
+                    const struct NetAddr  na,
+                    const NSecs           now,
+                    bool                 *paused,
+                    float                *tickrate,
+                    bool                 *th_vision,
+                    struct ToolOptions   *tool_opts,
+                    struct World         *world)
 {
 	float use_tool_delta;
 
@@ -3495,7 +3509,7 @@ handle_normal_input(const char         *in,
 		if (use_tool_delta > KEY_USE_THERMO_CONTINUE_LIMIT) {
 			use_tool_delta = delta;
 		}
-		use_tool(use_tool_delta, *tool_opts, world);
+		use_tool(cl, use_tool_delta, na, *tool_opts, world);
 		*last_key_use = now;
 		break;
 
@@ -4663,10 +4677,58 @@ ToolOptions_new(void)
 }
 
 void
-use_tool(const float         delta,
-         struct ToolOptions  tool_opts,
-         struct World       *world)
+use_tool(struct Client        *cl,
+         const float           delta,
+         const struct NetAddr  na,
+         struct ToolOptions    tool_opts,
+         struct World         *world)
 {
+	if (NULL != na.host) {
+		switch (tool_opts.sel_tool) {
+		case TOOL_BRUSH:
+			Client_use_brush(cl,
+			                 tool_opts.brush_mat,
+			                 tool_opts.spawn_temperature,
+			                 tool_opts.x,
+			                 tool_opts.y,
+			                 tool_opts.brush_radius);
+			break;
+
+		case TOOL_SPAWNER:
+			Client_use_spawner(cl,
+			                   tool_opts.spawner_mat,
+			                   tool_opts.x,
+			                   tool_opts.y);
+			break;
+
+		case TOOL_ERASER:
+			Client_use_eraser(cl,
+			                  tool_opts.x,
+			                  tool_opts.y,
+			                  tool_opts.eraser_radius);
+			break;
+
+		case TOOL_HEATER:
+			Client_use_heater(cl,
+			                  tool_opts.thermo_rate * delta,
+			                  tool_opts.x,
+			                  tool_opts.y,
+			                  tool_opts.thermo_radius);
+			break;
+
+		case TOOL_COOLER:
+			Client_use_cooler(cl,
+			                  tool_opts.thermo_rate * delta,
+			                  tool_opts.x,
+			                  tool_opts.y,
+			                  tool_opts.thermo_radius);
+			break;
+
+		case TOOL_COUNT:
+			break;
+		}
+	}
+
 	switch (tool_opts.sel_tool) {
 	case TOOL_BRUSH:
 		World_use_brush(world,
@@ -5287,7 +5349,7 @@ main(int    argc,
 #ifdef BACKEND_SDL
 #else
 		if (lmb_pressed) {
-			use_tool(delta, tool_opts, &world);
+			use_tool(cl, delta, na, tool_opts, &world);
 		}
 #endif
 		if (now - last_tick >= (NSecs) (NANOS_PER_SEC / tickrate)) {

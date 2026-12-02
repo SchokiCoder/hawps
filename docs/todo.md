@@ -278,20 +278,24 @@ Could cause undefined behavior.
 - [x] libextra net: add cooler tool signal
 - [x] libextra net: add heater tool signal
 
-- [ ] server: add actual world sim loop
-
-- [ ] desktop client: implement tool signals
+- [x] desktop client: implement tool signals
 This way clients can make changes to the world.
 
 - [ ] libextra net: rename `MT_WAT_*` to `MT_WLDARR_*`
 
-- [ ] server: add pausing
+- [ ] server: add pausing?
 - [ ] server: make tickrates configurable as flags
 - [ ] server: make client updaterate configurable as flags
 
 - [ ] sim: acid is invincible, it shouldn't be
 
 - [ ] desktop client: add flag to enable hosting a server?
+
+- [ ] server: add world saving
+- [ ] server: add kick command
+- [ ] server: add ban command
+- [ ] server: add unban command
+- [ ] server: add list command (list connections and activity status)
 
 - [ ] libextra net: "localhost" works but "127.0.0.1" doesn't?
 do any IPs work?
