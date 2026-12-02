@@ -2300,6 +2300,12 @@ handle_advanced_command(const char            *cmd,
 		tool_opts->thermo_rate = f;
 	} else if (strcmp(cmd, CMD_TICKRATE) == 0 ||
 	           strcmp(cmd, CMD_TICKRATE_SHORT) == 0) {
+		if (NULL != na->host) {
+			set_feedback(feedback, feedback_expiration, now,
+				     FEEDBACK_FEATURE_DISABLED_NET);
+			return;
+		}
+
 		errno = 0;
 		f = strtof(arg, NULL);
 
