@@ -83,13 +83,22 @@ enum MessageType {
 	MT_TOOL_BRUSH,
 	MT_TOOL_SPAWNER,
 	MT_TOOL_ERASER,
-	//TODO MT_TOOL_THERMO,
+	//TODO MT_TOOL_HEATER,
+	MT_TOOL_COOLER,
 };
 
 struct MsgToolBrush {
 	enum MessageType mt;
 	enum Mat         mat;
 	float            t;
+	uint32_t         x;
+	uint32_t         y;
+	uint32_t         radius;
+};
+
+struct MsgToolCooler {
+	enum MessageType mt;
+	float            delta;
 	uint32_t         x;
 	uint32_t         y;
 	uint32_t         radius;
@@ -199,6 +208,13 @@ Client_use_brush(struct Client  *c,
                  const int       x,
                  const int       y,
                  const int       radius);
+
+void
+Client_use_cooler(struct Client  *c,
+                  const float     delta,
+                  const int       x,
+                  const int       y,
+                  const int       radius);
 
 void
 Client_use_eraser(struct Client  *c,
@@ -598,6 +614,24 @@ Client_use_brush(struct Client  *c,
 }
 
 void
+Client_use_cooler(struct Client  *c,
+                  const float     delta,
+                  const int       x,
+                  const int       y,
+                  const int       radius)
+{
+	struct MsgToolCooler msg = {
+		.mt = MT_TOOL_COOLER,
+		.delta = delta,
+		.x = x,
+		.y = y,
+		.radius = radius,
+	};
+
+	send(c->sockfd, &msg, sizeof(msg), 0);
+}
+
+void
 Client_use_eraser(struct Client  *c,
                   const int       x,
                   const int       y,
@@ -925,6 +959,7 @@ Server_handle_message(struct Server         *s,
 	char                  send_buf[NET_MEDIUM_MSG_SIZE];
 	enum MessageType      send_mt;
 	struct MsgToolBrush   mtb;
+	struct MsgToolCooler  mtc;
 	struct MsgToolEraser  mte;
 	struct MsgToolSpawner mts;
 	struct MsgWorldInfo   mwi;
@@ -1074,6 +1109,17 @@ Server_handle_message(struct Server         *s,
 
 		mte = *(struct MsgToolEraser*) ((void*) recv_buf);
 		World_use_eraser(w, mte.x, mte.y, mte.radius);
+		break;
+
+	case MT_TOOL_COOLER:
+		i = Server_get_client_id(s, recv_addr, recv_addr_len);
+		if (i >= s->cl_slots) {
+			NET_logln("Invalid signal %i from %s\n", recv_mt, ip);
+			return;
+		}
+
+		mtc = *(struct MsgToolCooler*) ((void*) recv_buf);
+		World_use_cooler(w, mtc.delta, mtc.x, mtc.y, mtc.radius);
 		break;
 
 	default:

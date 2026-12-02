@@ -194,6 +194,19 @@ test_network(void)
 	assert(smat == w_sv.dot[0][WORLD_H - 1]);
 	assert(smat == w_sv.dot[WORLD_W - 1][WORLD_H - 1]);
 
+	assert(WORLD_TEMPERATURE + 1.0 > w_sv.thermo[0][WORLD_H - 1]);
+	assert(WORLD_TEMPERATURE - 1.0 < w_sv.thermo[0][WORLD_H - 1]);
+	assert(WORLD_TEMPERATURE + 1.0 > w_sv.thermo[WORLD_W - 1][WORLD_H - 1]);
+	assert(WORLD_TEMPERATURE - 1.0 < w_sv.thermo[WORLD_W - 1][WORLD_H - 1]);
+
+	Client_use_cooler(&cl, WORLD_TEMPERATURE * 2,
+	                  WORLD_W / 2, WORLD_H * 1.495, WORLD_W / 2);
+	sleep(1);
+	assert(WORLD_TEMPERATURE > w_sv.thermo[0][WORLD_H - 1]);
+	assert(-1.0 < w_sv.thermo[0][WORLD_H - 1]);
+	assert(1.0 > w_sv.thermo[WORLD_W - 1][WORLD_H - 1]);
+	assert(-1.0 < w_sv.thermo[WORLD_W - 1][WORLD_H - 1]);
+
 	active = false;
 	pthread_join(th_sv, NULL);
 
