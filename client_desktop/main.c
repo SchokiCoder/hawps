@@ -3871,6 +3871,12 @@ handle_normal_input(const char           *in,
 		break;
 
 	case KEY_PAUSE:
+		if (NULL != na.host) {
+			set_feedback(feedback, feedback_expiration, now,
+				     FEEDBACK_FEATURE_DISABLED_NET);
+			break;
+		}
+
 		if (*paused)
 			*paused = false;
 		else
