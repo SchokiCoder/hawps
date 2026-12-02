@@ -52,6 +52,8 @@ struct Client {
 };
 
 enum MessageType {
+	MT_NULL,
+
 	/* handshake signals
 	 */
 	MT_CONNECT,
@@ -272,7 +274,7 @@ Client_connect(struct Client *c,
 	size_t               i;
 	size_t               pos;
 	char                 recv_buf[NET_MEDIUM_MSG_SIZE] = "\0";
-	enum MessageType     recv_mt;
+	enum MessageType     recv_mt = 0;
 	char                 send_buf[NET_MEDIUM_MSG_SIZE] = "\0";
 	enum MessageType     send_mt;
 	struct MsgWorldInfo  mwi;
@@ -423,7 +425,7 @@ void
 Client_handle_message(struct Client  *c,
                       struct World   *w)
 {
-	enum MessageType     recv_mt;
+	enum MessageType     recv_mt = 0;
 	size_t               pos;
 	size_t               ret = 0;
 	struct MsgWorldInfo  mwi;
@@ -817,7 +819,7 @@ Server_handle_message(struct Server         *s,
 {
 	size_t               i;
 	char                 ip[NET_IPSTR_LEN];
-	enum MessageType     recv_mt;
+	enum MessageType     recv_mt = 0;
 	char                 send_buf[NET_MEDIUM_MSG_SIZE];
 	enum MessageType     send_mt;
 	struct MsgWorldInfo  mwi;

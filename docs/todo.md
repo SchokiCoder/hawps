@@ -269,8 +269,8 @@ This would make it unrealistic for the first `recv` attempt to get something.
 By adding a small sleep between `send` and `recv`, this is fixed.
 I would use 0.2 to 0.5 seconds but `sleep` only takes seconds as integer.
 
-- [ ] libextra net: fix uninitialized `recv_mt` vars
-Could cause undefined behavior
+- [x] libextra net: fix uninitialized `recv_mt` vars
+Could cause undefined behavior.
 
 - [ ] libextra net: add tool signals
 This way clients can make changes to the world.
