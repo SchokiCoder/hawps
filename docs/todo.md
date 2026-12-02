@@ -285,7 +285,7 @@ This way clients can make changes to the world.
 
 - [x] desktop client: add deny msg to clear cmds during connections
 - [x] desktop client: adjust defaults cmd for connections
-- [ ] desktop client: add deny msg to pause cmd during connections
+- [x] desktop client: add deny msg to pause cmd during connections
 - [ ] desktop client: add deny msg to spawntemperature cmds during connections
 - [ ] desktop client: add deny msg to temperature cmds during connections
 - [ ] desktop client: add deny msg to tickrate cmd during connections

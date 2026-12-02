@@ -4111,6 +4111,12 @@ handle_simple_command(const char             *cmdline,
 		*th_vision = false;
 	} else if (strcmp(cmdline, CMD_PAUSE) == 0 ||
 	           strcmp(cmdline, CMD_PAUSE_SHORT) == 0) {
+		if (NULL != na->host) {
+			set_feedback(feedback, feedback_expiration, now,
+				     FEEDBACK_FEATURE_DISABLED_NET);
+			return;
+		}
+
 		if (*paused) {
 			*paused = false;
 		} else {
