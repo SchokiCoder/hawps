@@ -32,8 +32,9 @@
 #define NET_SERVER_HOUSEKEEPRATE        0.2
 #define NET_SERVER_SLOT_DEACTIVATE_TIME 30   /* seconds */
 #define NET_SERVER_SLOT_DISCONNECT_TIME 20   /* seconds */
-#define NET_UPDATERATE                  1.0
 #define NET_WORLD_AE_BYTES              8
+
+#define STD_NET_SENDRATE                1.0  /* seconds */
 
 /* Types
  */
@@ -157,6 +158,7 @@ struct Server {
 	NSecs            last_housekeep;
 	size_t           sendbuf_size;
 	char            *sendbuf;
+	float            sendrate;
 	int              sockfd;
 
 	size_t           cl_slots;
@@ -908,6 +910,7 @@ Server_new(struct Server *s,
 		return NE_COULDNT_BIND_SOCKET;
 	}
 
+	s->sendrate = STD_NET_SENDRATE;
 	s->sendbuf_size = sizeof(enum MessageType) +
 	                  (NET_WORLD_AE_BYTES * wld_w * wld_h) +
 	                  1;
@@ -1290,9 +1293,10 @@ Server_tick(struct Server  *s,
 
 	for (i = 0; i < s->active_cls; i++) {
 		if (now - s->cl_last_update[s->active_cl[i]] <
-		    (NSecs) (NANOS_PER_SEC / NET_UPDATERATE)) {
+		    (NSecs) (NANOS_PER_SEC / s->sendrate)) {
 			continue;
 		}
+
 		s->cl_last_update[s->active_cl[i]] = now;
 
 		Server_send_worldarr(s,

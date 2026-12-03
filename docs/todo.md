@@ -297,8 +297,8 @@ This way clients can make changes to the world.
 
 - [x] server: add tickrate flag
 - [x] server: add net tickrate flag
-- [ ] server: add client updaterate flag
-- [ ] server: add client slots flag
+- [x] server: add net sendrate flag
+- [ ] server: add net slots flag
 - [ ] server: add port flag
 - [ ] server: add world width flag
 - [ ] server: add world height flag
@@ -311,8 +311,8 @@ find out with -O3
 
 - [ ] server: add world saving
 - [ ] server: add tickrate command
-- [ ] server: add net_tickrate command
-- [ ] server: add client updaterate command
+- [ ] server: add net tickrate command
+- [ ] server: add net sendrate command
 - [ ] server: add kick command
 - [ ] server: add ban command
 - [ ] server: add unban command

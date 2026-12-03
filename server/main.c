@@ -18,14 +18,16 @@
 #define CMD_QUIT       "quit"
 #define CMD_QUIT_SHORT "q"
 
-#define FLAG_ABOUT              "-about"
-#define FLAG_ABOUT_SHORT        "-a"
-#define FLAG_HELP               "-help"
-#define FLAG_HELP_SHORT         "-h"
-#define FLAG_NET_TICKRATE       "-net_tickrate"
-#define FLAG_NET_TICKRATE_SHORT "-ntr"
-#define FLAG_TICKRATE           "-tickrate"
-#define FLAG_TICKRATE_SHORT     "-tr"
+#define FLAG_ABOUT               "-about"
+#define FLAG_ABOUT_SHORT         "-a"
+#define FLAG_HELP                "-help"
+#define FLAG_HELP_SHORT          "-h"
+#define FLAG_NET_SENDRATE        "-net_sendrate"
+#define FLAG_NET_SENDRATE_SHORT  "-nsr"
+#define FLAG_NET_TICKRATE        "-net_tickrate"
+#define FLAG_NET_TICKRATE_SHORT  "-ntr"
+#define FLAG_TICKRATE            "-tickrate"
+#define FLAG_TICKRATE_SHORT      "-tr"
 
 #define SLOTS       16
 
@@ -87,6 +89,11 @@ static const char APP_HELP_FLAGS[] = "Options:\n"
 "    " FLAG_HELP_SHORT " " FLAG_HELP "\n"
 "        prints this message then exits\n"
 "\n"
+"    " FLAG_NET_SENDRATE_SHORT " " FLAG_NET_SENDRATE " DECIMAL\n"
+"        sets the rate for updating each client's world per second\n"
+"        consider touching this only if absolutely necessary\n"
+"        default: %.2f\n"
+"\n"
 "    " FLAG_NET_TICKRATE_SHORT " " FLAG_NET_TICKRATE " DECIMAL\n"
 "        sets the rate for net handlings per second\n"
 "        consider touching this only if absolutely necessary\n"
@@ -107,6 +114,7 @@ static const char APP_HELP_FLAGS[] = "Options:\n"
 bool
 handle_args(int    argc,
             char **argv,
+            float *net_sendrate,
             float *net_tickrate,
             float *tickrate)
 {
@@ -120,9 +128,20 @@ handle_args(int    argc,
 		} else if (strcmp(argv[i], FLAG_HELP_SHORT) == 0 ||
 		           strcmp(argv[i], FLAG_HELP) == 0) {
 			printf(APP_HELP, argv[0]);
-			printf(APP_HELP_FLAGS, STD_NET_TICKRATE, STD_TICKRATE);
+			printf(APP_HELP_FLAGS,
+			       STD_NET_SENDRATE,
+			       STD_NET_TICKRATE,
+			       STD_TICKRATE);
 			printf(APP_HELP_COMMANDS);
 			return false;
+		} else if (strcmp(argv[i], FLAG_NET_SENDRATE_SHORT) == 0 ||
+		           strcmp(argv[i], FLAG_NET_SENDRATE) == 0) {
+			if (!handle_flag_number_arg(argc, argv,
+			                            &i,
+			                            net_sendrate,
+			                            NR_POSITIVE)) {
+				return false;
+			}
 		} else if (strcmp(argv[i], FLAG_NET_TICKRATE_SHORT) == 0 ||
 		           strcmp(argv[i], FLAG_NET_TICKRATE) == 0) {
 			if (!handle_flag_number_arg(argc, argv,
@@ -200,6 +219,7 @@ main(int    argc,
 	char               *input = NULL;
 	size_t              input_len = 64;
 	float               net_tickrate = STD_NET_TICKRATE;
+	float               temp_net_sendrate = STD_NET_SENDRATE;
 	pthread_t           th_sv = 0;
 	struct ThServerArgs th_sva;
 	pthread_t           th_w = 0;
@@ -208,7 +228,10 @@ main(int    argc,
 	struct Server       sv;
 	struct World        w;
 
-	if (handle_args(argc, argv, &net_tickrate, &tickrate) == false) {
+	if (handle_args(argc, argv,
+	                &temp_net_sendrate,
+	                &net_tickrate,
+	                &tickrate) == false) {
 		return 0;
 	}
 
@@ -229,6 +252,7 @@ main(int    argc,
 		fprintf(stderr, "Couldn't set up server\n");
 		goto cleanup;
 	}
+	sv.sendrate = temp_net_sendrate;
 
 	if (pthread_create(&th_w, NULL, threadfn_world, &th_wa) != 0 ||
 	    pthread_create(&th_sv, NULL, threadfn_server, &th_sva) != 0) {
