@@ -24,13 +24,14 @@
 #define FLAG_HELP_SHORT          "-h"
 #define FLAG_NET_SENDRATE        "-net_sendrate"
 #define FLAG_NET_SENDRATE_SHORT  "-nsr"
+#define FLAG_NET_SLOTS           "-net_slots"
+#define FLAG_NET_SLOTS_SHORT     "-nsl"
 #define FLAG_NET_TICKRATE        "-net_tickrate"
 #define FLAG_NET_TICKRATE_SHORT  "-ntr"
 #define FLAG_TICKRATE            "-tickrate"
 #define FLAG_TICKRATE_SHORT      "-tr"
 
-#define SLOTS       16
-
+#define STD_NET_SLOTS    16
 #define STD_NET_TICKRATE 24.0
 #define STD_TICKRATE     24.0
 
@@ -94,6 +95,10 @@ static const char APP_HELP_FLAGS[] = "Options:\n"
 "        consider touching this only if absolutely necessary\n"
 "        default: %.2f\n"
 "\n"
+"    " FLAG_NET_SLOTS_SHORT " " FLAG_NET_SLOTS " NUMBER\n"
+"        sets the amount of slots to which clients can connect\n"
+"        default: %i\n"
+"\n"
 "    " FLAG_NET_TICKRATE_SHORT " " FLAG_NET_TICKRATE " DECIMAL\n"
 "        sets the rate for net handlings per second\n"
 "        consider touching this only if absolutely necessary\n"
@@ -112,13 +117,15 @@ static const char APP_HELP_FLAGS[] = "Options:\n"
  */
 
 bool
-handle_args(int    argc,
-            char **argv,
-            float *net_sendrate,
-            float *net_tickrate,
-            float *tickrate)
+handle_args(int      argc,
+            char   **argv,
+            float    *net_sendrate,
+            size_t   *net_slots,
+            float    *net_tickrate,
+            float    *tickrate)
 {
 	int i;
+	float f;
 
 	for (i = 1; i < argc; i++) {
 		if (strcmp(argv[i], FLAG_ABOUT_SHORT) == 0 ||
@@ -130,6 +137,7 @@ handle_args(int    argc,
 			printf(APP_HELP, argv[0]);
 			printf(APP_HELP_FLAGS,
 			       STD_NET_SENDRATE,
+			       STD_NET_SLOTS,
 			       STD_NET_TICKRATE,
 			       STD_TICKRATE);
 			printf(APP_HELP_COMMANDS);
@@ -142,6 +150,15 @@ handle_args(int    argc,
 			                            NR_POSITIVE)) {
 				return false;
 			}
+		} else if (strcmp(argv[i], FLAG_NET_SLOTS_SHORT) == 0 ||
+		           strcmp(argv[i], FLAG_NET_SLOTS) == 0) {
+			if (!handle_flag_number_arg(argc, argv,
+			                            &i,
+			                            &f,
+			                            NR_POSITIVE)) {
+				return false;
+			}
+			*net_slots = f;
 		} else if (strcmp(argv[i], FLAG_NET_TICKRATE_SHORT) == 0 ||
 		           strcmp(argv[i], FLAG_NET_TICKRATE) == 0) {
 			if (!handle_flag_number_arg(argc, argv,
@@ -218,6 +235,7 @@ main(int    argc,
 	size_t              i;
 	char               *input = NULL;
 	size_t              input_len = 64;
+	size_t              net_slots = STD_NET_SLOTS;
 	float               net_tickrate = STD_NET_TICKRATE;
 	float               temp_net_sendrate = STD_NET_SENDRATE;
 	pthread_t           th_sv = 0;
@@ -230,6 +248,7 @@ main(int    argc,
 
 	if (handle_args(argc, argv,
 	                &temp_net_sendrate,
+	                &net_slots,
 	                &net_tickrate,
 	                &tickrate) == false) {
 		return 0;
@@ -248,7 +267,7 @@ main(int    argc,
 	th_sva.w = &w;
 
 	w = World_new(WORLD_W, WORLD_H);
-	if (Server_new(&sv, SLOTS, PORT, WORLD_W, WORLD_H) != NE_OKAY) {
+	if (Server_new(&sv, net_slots, PORT, WORLD_W, WORLD_H) != NE_OKAY) {
 		fprintf(stderr, "Couldn't set up server\n");
 		goto cleanup;
 	}

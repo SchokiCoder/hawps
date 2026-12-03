@@ -298,7 +298,7 @@ This way clients can make changes to the world.
 - [x] server: add tickrate flag
 - [x] server: add net tickrate flag
 - [x] server: add net sendrate flag
-- [ ] server: add net slots flag
+- [x] server: add net slots flag
 - [ ] server: add port flag
 - [ ] server: add world width flag
 - [ ] server: add world height flag
