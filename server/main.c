@@ -15,6 +15,8 @@
 
 #define CMD_HELP       "help"
 #define CMD_HELP_SHORT "h"
+#define CMD_SAVE       "save"
+#define CMD_SAVE_SHORT "sv"
 #define CMD_QUIT       "quit"
 #define CMD_QUIT_SHORT "q"
 
@@ -88,6 +90,9 @@ static const char APP_HELP_COMMANDS[] = "Commands:\n"
 "\n"
 "    " CMD_HELP_SHORT " " CMD_HELP "\n"
 "        prints this text, duh\n"
+"\n"
+"    " CMD_SAVE_SHORT " " CMD_SAVE "\n"
+"        saves the current world state\n"
 "\n"
 "    " CMD_QUIT_SHORT " " CMD_QUIT "\n"
 "        gracefully shuts down the server\n"
@@ -376,7 +381,7 @@ main(int    argc,
 	    0 == w.h) {
 		w = World_new(new_world_w, new_world_h);
 	} else {
-		printf("World successfully loaded.\n");
+		printf("World successfully loaded\n");
 	}
 
 	if (Server_new(&sv, net_slots, net_port, w.w, w.h) != NE_OKAY) {
@@ -409,8 +414,19 @@ main(int    argc,
 		if (input_len <= 1) {
 			/* empty, do nothing */
 		} else if (strcmp(input, CMD_HELP) == 0 ||
-		    strcmp(input, CMD_HELP_SHORT) == 0) {
+		           strcmp(input, CMD_HELP_SHORT) == 0) {
 			printf(APP_HELP_COMMANDS);
+		} else if (strcmp(input, CMD_SAVE) == 0 ||
+		           strcmp(input, CMD_SAVE_SHORT) == 0) {
+			file = fopen(world_path, "w");
+			if (NULL == file) {
+				printf("World could not be saved\n");
+			}
+
+			World_save(w, file);
+			fclose(file);
+
+			printf("World saved\n");
 		} else if (strcmp(input, CMD_QUIT) == 0 ||
 		           strcmp(input, CMD_QUIT_SHORT) == 0) {
 			active = false;

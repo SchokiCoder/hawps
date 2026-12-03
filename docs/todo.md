@@ -304,11 +304,8 @@ This way clients can make changes to the world.
 - [x] server: add world filepath flag
 - [x] server: add world temperature flag
 
-- [ ] server: volatile, a necessary qualifier or waste of space?
-find out with -O3
-(It probably just needs to be used on the whole Args struct)
-
-- [ ] server: add world saving
+- [x] server: add world save command
+- [ ] server: add world autosave
 - [ ] server: add tickrate command
 - [ ] server: add net tickrate command
 - [ ] server: add net sendrate command
@@ -323,6 +320,10 @@ find out with -O3
 
 - [ ] libcore: add diluting acid in water?
 `MAT_ACIDITY` -> `MAT_BASE_ACIDITY` + w->acidity + sim-math
+
+- [ ] server: volatile, a necessary qualifier or waste of space?
+find out with -O3
+(It probably just needs to be used on the whole Args struct)
 
 - [ ] libextra net: "localhost" works but "127.0.0.1" doesn't?
 do any IPs work?
