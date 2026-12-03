@@ -18,36 +18,37 @@
 #define CMD_QUIT       "quit"
 #define CMD_QUIT_SHORT "q"
 
-#define FLAG_ABOUT               "-about"
-#define FLAG_ABOUT_SHORT         "-a"
-#define FLAG_HELP                "-help"
-#define FLAG_HELP_SHORT          "-h"
-#define FLAG_NET_PORT            "-net_port"
-#define FLAG_NET_PORT_SHORT      "-np"
-#define FLAG_NET_SENDRATE        "-net_sendrate"
-#define FLAG_NET_SENDRATE_SHORT  "-nsr"
-#define FLAG_NET_SLOTS           "-net_slots"
-#define FLAG_NET_SLOTS_SHORT     "-nsl"
-#define FLAG_NET_TICKRATE        "-net_tickrate"
-#define FLAG_NET_TICKRATE_SHORT  "-ntr"
-#define FLAG_TICKRATE            "-tickrate"
-#define FLAG_TICKRATE_SHORT      "-tr"
-#define FLAG_WORLD_PATH          "-world_path"
-#define FLAG_WORLD_PATH_SHORT    "-wldfp"
-#define FLAG_WORLD_W             "-world_w"
-#define FLAG_WORLD_W_SHORT       "-wldw"
-#define FLAG_WORLD_H             "-world_h"
-#define FLAG_WORLD_H_SHORT       "-wldh"
+#define FLAG_ABOUT                   "-about"
+#define FLAG_ABOUT_SHORT             "-a"
+#define FLAG_HELP                    "-help"
+#define FLAG_HELP_SHORT              "-h"
+#define FLAG_NET_PORT                "-net_port"
+#define FLAG_NET_PORT_SHORT          "-np"
+#define FLAG_NET_SENDRATE            "-net_sendrate"
+#define FLAG_NET_SENDRATE_SHORT      "-nsr"
+#define FLAG_NET_SLOTS               "-net_slots"
+#define FLAG_NET_SLOTS_SHORT         "-nsl"
+#define FLAG_NET_TICKRATE            "-net_tickrate"
+#define FLAG_NET_TICKRATE_SHORT      "-ntr"
+#define FLAG_TICKRATE                "-tickrate"
+#define FLAG_TICKRATE_SHORT          "-tr"
+#define FLAG_WORLD_PATH              "-world_path"
+#define FLAG_WORLD_PATH_SHORT        "-wldfp"
+#define FLAG_WORLD_TEMPERATURE       "-world_temperature"
+#define FLAG_WORLD_TEMPERATURE_SHORT "-wldth"
+#define FLAG_WORLD_W                 "-world_w"
+#define FLAG_WORLD_W_SHORT           "-wldw"
+#define FLAG_WORLD_H                 "-world_h"
+#define FLAG_WORLD_H_SHORT           "-wldh"
 
-#define STD_NET_PORT     25565
-#define STD_NET_SLOTS    16
-#define STD_NET_TICKRATE 24.0
-#define STD_NEW_WORLD_W  32
-#define STD_NEW_WORLD_H  24
-#define STD_TICKRATE     24.0
-#define STD_WORLD_PATH   "server.wld"
-
-#define TEMPERATURE (20.0 + CELSIUS_TO_KELVIN)
+#define STD_NET_PORT          25565
+#define STD_NET_SLOTS         16
+#define STD_NET_TICKRATE      24.0
+#define STD_NEW_WORLD_W       32
+#define STD_NEW_WORLD_H       24
+#define STD_TICKRATE          24.0
+#define STD_WORLD_PATH        "server.wld"
+#define STD_WORLD_TEMPERATURE (20.0 + CELSIUS_TO_KELVIN)
 
 /* Types
  */
@@ -63,6 +64,7 @@ struct ThWorldArgs {
 	volatile bool *active;
 	float         *tickrate;
 	struct World  *w;
+	float         *world_temperature;
 };
 
 /* Constants
@@ -127,6 +129,11 @@ static const char APP_HELP_FLAGS[] = "Options:\n"
 "        if a world already exists under that path, it will be loaded\n"
 "        default: '" STD_WORLD_PATH "'\n"
 "\n"
+"    " FLAG_WORLD_TEMPERATURE_SHORT " " FLAG_WORLD_TEMPERATURE " DECIMAL\n"
+"        sets the temperature for dots from spawners in Kelvin\n"
+"        0 °C == %.2f K\n"
+"        default: %.2f\n"
+"\n"
 "    " FLAG_WORLD_W_SHORT " " FLAG_WORLD_W " NUMBER\n"
 "        sets the width of new worlds\n"
 "        default: %i\n"
@@ -152,7 +159,8 @@ handle_args(int      argc,
             int      *new_world_w,
             int      *new_world_h,
             float    *tickrate,
-            char    **world_path)
+            char    **world_path,
+            float    *world_temperature)
 {
 	int i;
 	float f;
@@ -171,6 +179,8 @@ handle_args(int      argc,
 			       STD_NET_SLOTS,
 			       STD_NET_TICKRATE,
 			       STD_TICKRATE,
+			       CELSIUS_TO_KELVIN,
+			       STD_WORLD_TEMPERATURE,
 			       STD_NEW_WORLD_W,
 			       STD_NEW_WORLD_H);
 			printf(APP_HELP_COMMANDS);
@@ -224,6 +234,14 @@ handle_args(int      argc,
 			}
 			i++;
 			*world_path = argv[i];
+		} else if (strcmp(argv[i], FLAG_WORLD_TEMPERATURE_SHORT) == 0 ||
+		           strcmp(argv[i], FLAG_WORLD_TEMPERATURE) == 0) {
+			if (!handle_flag_number_arg(argc, argv,
+			                            &i,
+			                            world_temperature,
+			                            NR_POSITIVE)) {
+				return false;
+			}
 		} else if (strcmp(argv[i], FLAG_WORLD_W_SHORT) == 0 ||
 		           strcmp(argv[i], FLAG_WORLD_W) == 0) {
 			if (!handle_flag_number_arg(argc, argv,
@@ -287,7 +305,7 @@ threadfn_world(void *arg)
 		}
 		last_tick = now;
 
-		World_update(args->w, TEMPERATURE);
+		World_update(args->w, *args->world_temperature);
 		World_sim(args->w);
 	};
 
@@ -317,6 +335,7 @@ main(int    argc,
 	struct Server       sv;
 	struct World        w;
 	char               *world_path = STD_WORLD_PATH;
+	float               world_temperature = STD_WORLD_TEMPERATURE;
 
 	if (handle_args(argc, argv,
 	                &net_port,
@@ -326,7 +345,8 @@ main(int    argc,
 	                &new_world_w,
 	                &new_world_h,
 	                &tickrate,
-	                &world_path) == false) {
+	                &world_path,
+	                &world_temperature) == false) {
 		return 0;
 	}
 
@@ -336,6 +356,7 @@ main(int    argc,
 	th_wa.active = &active;
 	th_wa.tickrate = &tickrate;
 	th_wa.w = &w;
+	th_wa.world_temperature = &world_temperature;
 
 	th_sva.active = &active;
 	th_sva.sv = &sv;
