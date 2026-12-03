@@ -306,7 +306,7 @@ This way clients can make changes to the world.
 
 - [x] server: add world save command
 - [x] server: add world autosave
-- [ ] server: add autosave interval flag
+- [x] server: add autosave interval flag
 
 - [ ] server: add tickrate command
 - [ ] server: add net tickrate command

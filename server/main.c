@@ -13,8 +13,6 @@
 /* Constant defines
  */
 
-#define AUTOSAVE_INTERVAL 20.0 /* seconds */
-
 #define CMD_HELP       "help"
 #define CMD_HELP_SHORT "h"
 #define CMD_SAVE       "save"
@@ -24,6 +22,8 @@
 
 #define FLAG_ABOUT                   "-about"
 #define FLAG_ABOUT_SHORT             "-a"
+#define FLAG_AUTOSAVE_INTERVAL       "-autosave_interval"
+#define FLAG_AUTOSAVE_INTERVAL_SHORT "-asvi"
 #define FLAG_HELP                    "-help"
 #define FLAG_HELP_SHORT              "-h"
 #define FLAG_NET_PORT                "-net_port"
@@ -45,6 +45,7 @@
 #define FLAG_WORLD_H                 "-world_h"
 #define FLAG_WORLD_H_SHORT           "-wldh"
 
+#define STD_AUTOSAVE_INTERVAL 30    /* seconds */
 #define STD_NET_PORT          25565
 #define STD_NET_SLOTS         16
 #define STD_NET_TICKRATE      24.0
@@ -66,6 +67,7 @@ struct ThServerArgs {
 
 struct ThWorldArgs {
 	volatile bool *active;
+	int           *autosave_interval;
 	float         *tickrate;
 	struct World  *w;
 	char         **world_path;
@@ -105,6 +107,11 @@ static const char APP_HELP_FLAGS[] = "Options:\n"
 "\n"
 "    " FLAG_ABOUT_SHORT " " FLAG_ABOUT "\n"
 "        prints program name, version, license and repository information then exits\n"
+"\n"
+"    " FLAG_AUTOSAVE_INTERVAL_SHORT " " FLAG_AUTOSAVE_INTERVAL " NUMBER\n"
+"        sets the time in between each autosave\n"
+"        if set to zero, autosave will be disabled\n"
+"        default: %i\n"
 "\n"
 "    " FLAG_HELP_SHORT " " FLAG_HELP "\n"
 "        prints this message then exits\n"
@@ -164,6 +171,7 @@ save_world(const struct World *w,
 bool
 handle_args(int      argc,
             char   **argv,
+            int      *autosave_interval,
             int      *net_port,
             float    *net_sendrate,
             size_t   *net_slots,
@@ -182,10 +190,20 @@ handle_args(int      argc,
 		    strcmp(argv[i], FLAG_ABOUT) == 0) {
 			printf(APP_ABOUT);
 			return false;
+		} else if (strcmp(argv[i], FLAG_AUTOSAVE_INTERVAL_SHORT) == 0 ||
+		           strcmp(argv[i], FLAG_AUTOSAVE_INTERVAL) == 0) {
+			if (!handle_flag_number_arg(argc, argv,
+			                            &i,
+			                            &f,
+			                            NR_NOT_NEGATIVE)) {
+				return false;
+			}
+			*autosave_interval = f;
 		} else if (strcmp(argv[i], FLAG_HELP_SHORT) == 0 ||
 		           strcmp(argv[i], FLAG_HELP) == 0) {
 			printf(APP_HELP, argv[0]);
 			printf(APP_HELP_FLAGS,
+			       STD_AUTOSAVE_INTERVAL,
 			       STD_NET_PORT,
 			       STD_NET_SENDRATE,
 			       STD_NET_SLOTS,
@@ -339,7 +357,9 @@ threadfn_world(void *arg)
 		World_update(args->w, *args->world_temperature);
 		World_sim(args->w);
 
-		if (now - last_autosave >= NANOS_PER_SEC * AUTOSAVE_INTERVAL) {
+		if (*args->autosave_interval > 0 &&
+		    now - last_autosave >=
+		    NANOS_PER_SEC * *args->autosave_interval) {
 			save_world(args->w, *args->world_path);
 			last_autosave = now;
 		}
@@ -353,6 +373,7 @@ main(int    argc,
      char **argv)
 {
 	volatile bool       active = true;
+	int                 autosave_interval = STD_AUTOSAVE_INTERVAL;
 	FILE               *file = NULL;
 	size_t              i;
 	char               *input = NULL;
@@ -374,6 +395,7 @@ main(int    argc,
 	float               world_temperature = STD_WORLD_TEMPERATURE;
 
 	if (handle_args(argc, argv,
+	                &autosave_interval,
 	                &net_port,
 	                &temp_net_sendrate,
 	                &net_slots,
@@ -390,6 +412,7 @@ main(int    argc,
 	hawps_extra_init();
 
 	th_wa.active = &active;
+	th_wa.autosave_interval = &autosave_interval;
 	th_wa.tickrate = &tickrate;
 	th_wa.w = &w;
 	th_wa.world_path = &world_path;
