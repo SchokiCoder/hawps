@@ -13,12 +13,14 @@
 /* Constant defines
  */
 
-#define CMD_HELP       "help"
-#define CMD_HELP_SHORT "h"
-#define CMD_SAVE       "save"
-#define CMD_SAVE_SHORT "sv"
-#define CMD_QUIT       "quit"
-#define CMD_QUIT_SHORT "q"
+#define CMD_HELP           "help"
+#define CMD_HELP_SHORT     "h"
+#define CMD_SAVE           "save"
+#define CMD_SAVE_SHORT     "sv"
+#define CMD_TICKRATE       "tickrate"
+#define CMD_TICKRATE_SHORT "tr"
+#define CMD_QUIT           "quit"
+#define CMD_QUIT_SHORT     "q"
 
 #define FLAG_ABOUT                   "-about"
 #define FLAG_ABOUT_SHORT             "-a"
@@ -98,6 +100,10 @@ static const char APP_HELP_COMMANDS[] = "Commands:\n"
 "\n"
 "    " CMD_SAVE_SHORT " " CMD_SAVE "\n"
 "        saves the current world state\n"
+"\n"
+"    " CMD_TICKRATE_SHORT " " CMD_TICKRATE " DECIMAL\n"
+"        sets the rate for world simulations per second,\n"
+"        affecting the visible speed of the simulation\n"
 "\n"
 "    " CMD_QUIT_SHORT " " CMD_QUIT "\n"
 "        gracefully shuts down the server\n"
@@ -302,6 +308,67 @@ handle_args(int      argc,
 }
 
 void
+handle_command_input(char               *input,
+                     size_t              input_len,
+                     bool               *active,
+                     struct Server      *sv,
+                     float              *tickrate,
+                     const struct World  wld,
+                     const char         *world_path)
+{
+	char *arg = NULL;
+	char *cmd = input;
+	size_t i;
+	float f;
+
+	for (i = 0; i < input_len; i++) {
+		if (' ' == input[i]) {
+			input[i] = '\0';
+			i++;
+			if (i < input_len) {
+				arg = &input[i];
+			} else {
+				arg = NULL;
+			}
+		} else if ('\n' == input[i]) {
+			input[i] = '\0';
+			input_len = i + 1;
+			break;
+		}
+	}
+
+	if (input_len <= 1) {
+		/* empty, do nothing */
+	} else if (strcmp(cmd, CMD_HELP) == 0 ||
+	           strcmp(cmd, CMD_HELP_SHORT) == 0) {
+		printf(APP_HELP_COMMANDS);
+	} else if (strcmp(cmd, CMD_SAVE) == 0 ||
+	           strcmp(cmd, CMD_SAVE_SHORT) == 0) {
+		save_world(&wld, world_path);
+	} else if (strcmp(cmd, CMD_TICKRATE) == 0 ||
+	           strcmp(cmd, CMD_TICKRATE_SHORT) == 0) {
+		errno = 0;
+		f = strtof(arg, NULL);
+		if (errno != 0) {
+			printf("Number is invalid");
+			return;
+		}
+		if (f <= 0.0) {
+			printf("Number must be positive");
+			return;
+		}
+
+		*tickrate = f;
+	} else if (strcmp(cmd, CMD_QUIT) == 0 ||
+	           strcmp(cmd, CMD_QUIT_SHORT) == 0) {
+		*active = false;
+		Server_shutdown(sv);
+	} else {
+		printf("Command not recognized\n");
+	}
+}
+
+void
 save_world(const struct World *w,
            const char         *world_path)
 {
@@ -372,7 +439,7 @@ int
 main(int    argc,
      char **argv)
 {
-	volatile bool       active = true;
+	bool                active = true;
 	int                 autosave_interval = STD_AUTOSAVE_INTERVAL;
 	FILE               *file = NULL;
 	size_t              i;
@@ -458,30 +525,8 @@ main(int    argc,
 	while (active) {
 		printf("> ");
 		getline(&input, &input_len, stdin);
-		for (i = 0; i < input_len; i++) {
-			if ('\n' == input[i]) {
-				input[i] = '\0';
-				input_len = i + 1;
-				break;
-			}
-		}
-
-		if (input_len <= 1) {
-			/* empty, do nothing */
-		} else if (strcmp(input, CMD_HELP) == 0 ||
-		           strcmp(input, CMD_HELP_SHORT) == 0) {
-			printf(APP_HELP_COMMANDS);
-		} else if (strcmp(input, CMD_SAVE) == 0 ||
-		           strcmp(input, CMD_SAVE_SHORT) == 0) {
-			save_world(&w, world_path);
-		} else if (strcmp(input, CMD_QUIT) == 0 ||
-		           strcmp(input, CMD_QUIT_SHORT) == 0) {
-			active = false;
-			Server_shutdown(&sv);
-		} else {
-			printf("Command not recognized\n");
-		}
-
+		handle_command_input(input, input_len,
+		                     &active, &sv, &tickrate, w, world_path);
 		free(input);
 		input = NULL;
 	}

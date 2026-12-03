@@ -308,7 +308,7 @@ This way clients can make changes to the world.
 - [x] server: add world autosave
 - [x] server: add autosave interval flag
 
-- [ ] server: add tickrate command
+- [x] server: add tickrate command
 - [ ] server: add net tickrate command
 - [ ] server: add net sendrate command
 - [ ] server: add kick command
@@ -317,6 +317,7 @@ This way clients can make changes to the world.
 - [ ] server: add world temperature command
 - [ ] server: add list command (list connections and activity status)
 
+- [ ] server: use `NET_logln` instead of printf
 - [ ] server: add log filepath flag
 
 - [ ] libextra net: server needs to tell clients the world simrate
