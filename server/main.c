@@ -32,6 +32,8 @@
 #define FLAG_NET_TICKRATE_SHORT  "-ntr"
 #define FLAG_TICKRATE            "-tickrate"
 #define FLAG_TICKRATE_SHORT      "-tr"
+#define FLAG_WORLD_PATH          "-world_path"
+#define FLAG_WORLD_PATH_SHORT    "-wldfp"
 #define FLAG_WORLD_W             "-world_w"
 #define FLAG_WORLD_W_SHORT       "-wldw"
 #define FLAG_WORLD_H             "-world_h"
@@ -43,6 +45,7 @@
 #define STD_NEW_WORLD_W  32
 #define STD_NEW_WORLD_H  24
 #define STD_TICKRATE     24.0
+#define STD_WORLD_PATH   "server.wld"
 
 #define TEMPERATURE (20.0 + CELSIUS_TO_KELVIN)
 
@@ -119,6 +122,11 @@ static const char APP_HELP_FLAGS[] = "Options:\n"
 "        affecting the visible speed of the simulation\n"
 "        default: %.2f\n"
 "\n"
+"    " FLAG_WORLD_PATH_SHORT " " FLAG_WORLD_PATH " TEXT\n"
+"        sets the filepath of the world\n"
+"        if a world already exists under that path, it will be loaded\n"
+"        default: '" STD_WORLD_PATH "'\n"
+"\n"
 "    " FLAG_WORLD_W_SHORT " " FLAG_WORLD_W " NUMBER\n"
 "        sets the width of new worlds\n"
 "        default: %i\n"
@@ -143,7 +151,8 @@ handle_args(int      argc,
             float    *net_tickrate,
             int      *new_world_w,
             int      *new_world_h,
-            float    *tickrate)
+            float    *tickrate,
+            char    **world_path)
 {
 	int i;
 	float f;
@@ -208,6 +217,13 @@ handle_args(int      argc,
 			                            NR_POSITIVE)) {
 				return false;
 			}
+		} else if (strcmp(argv[i], FLAG_WORLD_PATH) == 0 ||
+		           strcmp(argv[i], FLAG_WORLD_PATH_SHORT) == 0) {
+			if (!check_flag_arg(argc, argv, i)) {
+				return false;
+			}
+			i++;
+			*world_path = argv[i];
 		} else if (strcmp(argv[i], FLAG_WORLD_W_SHORT) == 0 ||
 		           strcmp(argv[i], FLAG_WORLD_W) == 0) {
 			if (!handle_flag_number_arg(argc, argv,
@@ -283,6 +299,7 @@ main(int    argc,
      char **argv)
 {
 	volatile bool       active = true;
+	FILE               *file = NULL;
 	size_t              i;
 	char               *input = NULL;
 	size_t              input_len = 64;
@@ -299,6 +316,7 @@ main(int    argc,
 	float               tickrate = STD_TICKRATE;
 	struct Server       sv;
 	struct World        w;
+	char               *world_path = STD_WORLD_PATH;
 
 	if (handle_args(argc, argv,
 	                &net_port,
@@ -307,7 +325,8 @@ main(int    argc,
 	                &net_tickrate,
 	                &new_world_w,
 	                &new_world_h,
-	                &tickrate) == false) {
+	                &tickrate,
+	                &world_path) == false) {
 		return 0;
 	}
 
@@ -323,7 +342,22 @@ main(int    argc,
 	th_sva.tickrate = &net_tickrate;
 	th_sva.w = &w;
 
-	w = World_new(new_world_w, new_world_h);
+	file = fopen(world_path, "r");
+	if (NULL == file) {
+		w.w = 0;
+		w.h = 0;
+	} else {
+		w = World_load(file);
+		fclose(file);
+	}
+
+	if (0 == w.w ||
+	    0 == w.h) {
+		w = World_new(new_world_w, new_world_h);
+	} else {
+		printf("World successfully loaded.\n");
+	}
+
 	if (Server_new(&sv, net_slots, net_port, w.w, w.h) != NE_OKAY) {
 		fprintf(stderr, "Couldn't set up server\n");
 		goto cleanup;

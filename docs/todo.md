@@ -301,7 +301,7 @@ This way clients can make changes to the world.
 - [x] server: add net slots flag
 - [x] server: add port flag
 - [x] server: add world width and height flags
-- [ ] server: add world filepath flag
+- [x] server: add world filepath flag
 - [ ] server: add world temperature flag
 
 - [ ] server: volatile, a necessary qualifier or waste of space?
@@ -317,6 +317,8 @@ find out with -O3
 - [ ] server: add unban command
 - [ ] server: add world temperature command
 - [ ] server: add list command (list connections and activity status)
+
+- [ ] libextra net: server needs to tell clients the world simrate
 
 - [ ] libcore: add diluting acid in water?
 `MAT_ACIDITY` -> `MAT_BASE_ACIDITY` + w->acidity + sim-math
