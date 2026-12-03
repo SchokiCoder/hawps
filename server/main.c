@@ -22,6 +22,8 @@
 #define FLAG_ABOUT_SHORT         "-a"
 #define FLAG_HELP                "-help"
 #define FLAG_HELP_SHORT          "-h"
+#define FLAG_NET_PORT            "-net_port"
+#define FLAG_NET_PORT_SHORT      "-np"
 #define FLAG_NET_SENDRATE        "-net_sendrate"
 #define FLAG_NET_SENDRATE_SHORT  "-nsr"
 #define FLAG_NET_SLOTS           "-net_slots"
@@ -31,12 +33,12 @@
 #define FLAG_TICKRATE            "-tickrate"
 #define FLAG_TICKRATE_SHORT      "-tr"
 
+#define STD_NET_PORT     25565
 #define STD_NET_SLOTS    16
 #define STD_NET_TICKRATE 24.0
 #define STD_TICKRATE     24.0
 
 #define TEMPERATURE (20.0 + CELSIUS_TO_KELVIN)
-#define PORT        25565
 #define WORLD_W     24
 #define WORLD_H     24
 
@@ -90,6 +92,10 @@ static const char APP_HELP_FLAGS[] = "Options:\n"
 "    " FLAG_HELP_SHORT " " FLAG_HELP "\n"
 "        prints this message then exits\n"
 "\n"
+"    " FLAG_NET_PORT_SHORT " " FLAG_NET_PORT "\n"
+"        sets the network port\n"
+"        default: %i\n"
+"\n"
 "    " FLAG_NET_SENDRATE_SHORT " " FLAG_NET_SENDRATE " DECIMAL\n"
 "        sets the rate for updating each client's world per second\n"
 "        consider touching this only if absolutely necessary\n"
@@ -119,6 +125,7 @@ static const char APP_HELP_FLAGS[] = "Options:\n"
 bool
 handle_args(int      argc,
             char   **argv,
+            int      *net_port,
             float    *net_sendrate,
             size_t   *net_slots,
             float    *net_tickrate,
@@ -136,12 +143,22 @@ handle_args(int      argc,
 		           strcmp(argv[i], FLAG_HELP) == 0) {
 			printf(APP_HELP, argv[0]);
 			printf(APP_HELP_FLAGS,
+			       STD_NET_PORT,
 			       STD_NET_SENDRATE,
 			       STD_NET_SLOTS,
 			       STD_NET_TICKRATE,
 			       STD_TICKRATE);
 			printf(APP_HELP_COMMANDS);
 			return false;
+		} else if (strcmp(argv[i], FLAG_NET_PORT_SHORT) == 0 ||
+		           strcmp(argv[i], FLAG_NET_PORT) == 0) {
+			if (!handle_flag_number_arg(argc, argv,
+			                            &i,
+			                            &f,
+			                            NR_POSITIVE)) {
+				return false;
+			}
+			*net_port = f;
 		} else if (strcmp(argv[i], FLAG_NET_SENDRATE_SHORT) == 0 ||
 		           strcmp(argv[i], FLAG_NET_SENDRATE) == 0) {
 			if (!handle_flag_number_arg(argc, argv,
@@ -235,6 +252,7 @@ main(int    argc,
 	size_t              i;
 	char               *input = NULL;
 	size_t              input_len = 64;
+	int                 net_port = STD_NET_PORT;
 	size_t              net_slots = STD_NET_SLOTS;
 	float               net_tickrate = STD_NET_TICKRATE;
 	float               temp_net_sendrate = STD_NET_SENDRATE;
@@ -247,6 +265,7 @@ main(int    argc,
 	struct World        w;
 
 	if (handle_args(argc, argv,
+	                &net_port,
 	                &temp_net_sendrate,
 	                &net_slots,
 	                &net_tickrate,
@@ -267,7 +286,7 @@ main(int    argc,
 	th_sva.w = &w;
 
 	w = World_new(WORLD_W, WORLD_H);
-	if (Server_new(&sv, net_slots, PORT, WORLD_W, WORLD_H) != NE_OKAY) {
+	if (Server_new(&sv, net_slots, net_port, WORLD_W, WORLD_H) != NE_OKAY) {
 		fprintf(stderr, "Couldn't set up server\n");
 		goto cleanup;
 	}

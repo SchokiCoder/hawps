@@ -299,7 +299,7 @@ This way clients can make changes to the world.
 - [x] server: add net tickrate flag
 - [x] server: add net sendrate flag
 - [x] server: add net slots flag
-- [ ] server: add port flag
+- [x] server: add port flag
 - [ ] server: add world width flag
 - [ ] server: add world height flag
 - [ ] server: add world filepath flag
