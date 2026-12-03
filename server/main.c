@@ -13,6 +13,8 @@
 /* Constant defines
  */
 
+#define AUTOSAVE_INTERVAL 20.0 /* seconds */
+
 #define CMD_HELP       "help"
 #define CMD_HELP_SHORT "h"
 #define CMD_SAVE       "save"
@@ -66,6 +68,7 @@ struct ThWorldArgs {
 	volatile bool *active;
 	float         *tickrate;
 	struct World  *w;
+	char         **world_path;
 	float         *world_temperature;
 };
 
@@ -150,6 +153,10 @@ static const char APP_HELP_FLAGS[] = "Options:\n"
 
 /* Function declarations
  */
+
+void
+save_world(const struct World *w,
+           const char         *world_path);
 
 /* Function definitions
  */
@@ -276,6 +283,24 @@ handle_args(int      argc,
 	return true;
 }
 
+void
+save_world(const struct World *w,
+           const char         *world_path)
+{
+	FILE *file = NULL;
+
+	file = fopen(world_path, "w");
+	if (NULL == file) {
+		printf("World could not be saved\n");
+		return;
+	}
+
+	World_save(*w, file);
+	fclose(file);
+
+	printf("World saved\n");
+}
+
 void*
 threadfn_server(void *arg)
 {
@@ -301,6 +326,7 @@ threadfn_world(void *arg)
 {
 	struct ThWorldArgs *args = arg;
 	NSecs               last_tick = 0;
+	NSecs               last_autosave = 0;
 	NSecs               now = 0;
 
 	while (*args->active) {
@@ -312,6 +338,11 @@ threadfn_world(void *arg)
 
 		World_update(args->w, *args->world_temperature);
 		World_sim(args->w);
+
+		if (now - last_autosave >= NANOS_PER_SEC * AUTOSAVE_INTERVAL) {
+			save_world(args->w, *args->world_path);
+			last_autosave = now;
+		}
 	};
 
 	return NULL;
@@ -361,6 +392,7 @@ main(int    argc,
 	th_wa.active = &active;
 	th_wa.tickrate = &tickrate;
 	th_wa.w = &w;
+	th_wa.world_path = &world_path;
 	th_wa.world_temperature = &world_temperature;
 
 	th_sva.active = &active;
@@ -418,15 +450,7 @@ main(int    argc,
 			printf(APP_HELP_COMMANDS);
 		} else if (strcmp(input, CMD_SAVE) == 0 ||
 		           strcmp(input, CMD_SAVE_SHORT) == 0) {
-			file = fopen(world_path, "w");
-			if (NULL == file) {
-				printf("World could not be saved\n");
-			}
-
-			World_save(w, file);
-			fclose(file);
-
-			printf("World saved\n");
+			save_world(&w, world_path);
 		} else if (strcmp(input, CMD_QUIT) == 0 ||
 		           strcmp(input, CMD_QUIT_SHORT) == 0) {
 			active = false;

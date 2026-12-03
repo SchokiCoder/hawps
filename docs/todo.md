@@ -305,7 +305,9 @@ This way clients can make changes to the world.
 - [x] server: add world temperature flag
 
 - [x] server: add world save command
-- [ ] server: add world autosave
+- [x] server: add world autosave
+- [ ] server: add autosave interval flag
+
 - [ ] server: add tickrate command
 - [ ] server: add net tickrate command
 - [ ] server: add net sendrate command
@@ -314,6 +316,8 @@ This way clients can make changes to the world.
 - [ ] server: add unban command
 - [ ] server: add world temperature command
 - [ ] server: add list command (list connections and activity status)
+
+- [ ] server: add log filepath flag
 
 - [ ] libextra net: server needs to tell clients the world simrate
 - [ ] libextra net: server needs to tell clients the world temperature
