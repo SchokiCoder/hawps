@@ -296,7 +296,7 @@ This way clients can make changes to the world.
 - [x] libcore: reworked acidity so that acids are no longer invincible
 
 - [x] server: add tickrate flag
-- [ ] server: add net tickrate flag
+- [x] server: add net tickrate flag
 - [ ] server: add client updaterate flag
 - [ ] server: add client slots flag
 - [ ] server: add port flag

@@ -18,16 +18,19 @@
 #define CMD_QUIT       "quit"
 #define CMD_QUIT_SHORT "q"
 
-#define FLAG_ABOUT          "-about"
-#define FLAG_ABOUT_SHORT    "-a"
-#define FLAG_HELP           "-help"
-#define FLAG_HELP_SHORT     "-h"
-#define FLAG_TICKRATE       "-tickrate"
-#define FLAG_TICKRATE_SHORT "-tr"
+#define FLAG_ABOUT              "-about"
+#define FLAG_ABOUT_SHORT        "-a"
+#define FLAG_HELP               "-help"
+#define FLAG_HELP_SHORT         "-h"
+#define FLAG_NET_TICKRATE       "-net_tickrate"
+#define FLAG_NET_TICKRATE_SHORT "-ntr"
+#define FLAG_TICKRATE           "-tickrate"
+#define FLAG_TICKRATE_SHORT     "-tr"
 
 #define SLOTS       16
 
-#define STD_TICKRATE 24.0
+#define STD_NET_TICKRATE 24.0
+#define STD_TICKRATE     24.0
 
 #define TEMPERATURE (20.0 + CELSIUS_TO_KELVIN)
 #define PORT        25565
@@ -40,6 +43,7 @@
 struct ThServerArgs {
 	volatile bool *active;
 	struct Server *sv;
+	float         *tickrate;
 	struct World  *w;
 };
 
@@ -83,9 +87,14 @@ static const char APP_HELP_FLAGS[] = "Options:\n"
 "    " FLAG_HELP_SHORT " " FLAG_HELP "\n"
 "        prints this message then exits\n"
 "\n"
+"    " FLAG_NET_TICKRATE_SHORT " " FLAG_NET_TICKRATE " DECIMAL\n"
+"        sets the rate for net handlings per second\n"
+"        consider touching this only if absolutely necessary\n"
+"        default: %.2f\n"
+"\n"
 "    " FLAG_TICKRATE_SHORT " " FLAG_TICKRATE " DECIMAL\n"
 "        sets the rate for world simulations per second,\n"
-"        affecting the visible speed of the simulation"
+"        affecting the visible speed of the simulation\n"
 "        default: %.2f\n"
 "\n";
 
@@ -98,6 +107,7 @@ static const char APP_HELP_FLAGS[] = "Options:\n"
 bool
 handle_args(int    argc,
             char **argv,
+            float *net_tickrate,
             float *tickrate)
 {
 	int i;
@@ -110,9 +120,17 @@ handle_args(int    argc,
 		} else if (strcmp(argv[i], FLAG_HELP_SHORT) == 0 ||
 		           strcmp(argv[i], FLAG_HELP) == 0) {
 			printf(APP_HELP, argv[0]);
-			printf(APP_HELP_FLAGS, STD_TICKRATE);
+			printf(APP_HELP_FLAGS, STD_NET_TICKRATE, STD_TICKRATE);
 			printf(APP_HELP_COMMANDS);
 			return false;
+		} else if (strcmp(argv[i], FLAG_NET_TICKRATE_SHORT) == 0 ||
+		           strcmp(argv[i], FLAG_NET_TICKRATE) == 0) {
+			if (!handle_flag_number_arg(argc, argv,
+			                            &i,
+			                            net_tickrate,
+			                            NR_POSITIVE)) {
+				return false;
+			}
 		} else if (strcmp(argv[i], FLAG_TICKRATE_SHORT) == 0 ||
 		           strcmp(argv[i], FLAG_TICKRATE) == 0) {
 			if (!handle_flag_number_arg(argc, argv,
@@ -141,7 +159,7 @@ threadfn_server(void *arg)
 
 	while (*args->active) {
 		now = get_now();
-		if (now - last_tick < (NSecs) (NANOS_PER_SEC / STD_TICKRATE)) {
+		if (now - last_tick < (NSecs) (NANOS_PER_SEC / *args->tickrate)) {
 			continue;
 		}
 		last_tick = now;
@@ -181,6 +199,7 @@ main(int    argc,
 	size_t              i;
 	char               *input = NULL;
 	size_t              input_len = 64;
+	float               net_tickrate = STD_NET_TICKRATE;
 	pthread_t           th_sv = 0;
 	struct ThServerArgs th_sva;
 	pthread_t           th_w = 0;
@@ -189,7 +208,7 @@ main(int    argc,
 	struct Server       sv;
 	struct World        w;
 
-	if (handle_args(argc, argv, &tickrate) == false) {
+	if (handle_args(argc, argv, &net_tickrate, &tickrate) == false) {
 		return 0;
 	}
 
@@ -202,6 +221,7 @@ main(int    argc,
 
 	th_sva.active = &active;
 	th_sva.sv = &sv;
+	th_sva.tickrate = &net_tickrate;
 	th_sva.w = &w;
 
 	w = World_new(WORLD_W, WORLD_H);
