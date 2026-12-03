@@ -535,11 +535,6 @@ static const char *FONTPATH[] = {
 /* Function declarations
  */
 
-bool
-check_flag_arg(int         argc,
-               char      **argv,
-               const int   idx);
-
 void
 command_connect(bool                   *active,
                 struct Client          *cl,
@@ -833,13 +828,6 @@ handle_command_input(const char            *in,
                      int                   *world_draw_space_h,
                      char                  *world_name);
 #endif /* BACKEND_SDL */
-
-bool
-handle_flag_number_arg(int                            argc,
-                       char                         **argv,
-                       int                           *idx,
-                       float                         *out,
-                       const enum NumberRequirement   requirement);
 
 void
 handle_input(
@@ -1198,21 +1186,6 @@ write_tool_hint(char                     *out,
 
 /* Function definitions
  */
-
-bool
-check_flag_arg(int         argc,
-               char      **argv,
-               const int   idx)
-{
-	if (argc <= idx + 1) {
-		fprintf(stderr,
-		        "The argument \"%s\" needs to be followed by a value\n",
-		        argv[idx]);
-		return false;
-	}
-
-	return true;
-}
 
 void
 command_connect(bool                   *active,
@@ -2829,56 +2802,6 @@ handle_command_input(const char            *in,
 	}
 }
 #endif /* BACKEND_SDL */
-
-bool
-handle_flag_number_arg(int                            argc,
-                       char                         **argv,
-                       int                           *idx,
-                       float                         *out,
-                       const enum NumberRequirement   requirement)
-{
-	float val;
-
-	if (!check_flag_arg(argc, argv, *idx)) {
-		return false;
-	}
-	*idx += 1;
-
-	errno = 0;
-	val = strtof(argv[*idx], NULL);
-	if (errno != 0) {
-		fprintf(stderr,
-		        "The value for \"%s\" is malformed\n",
-		        argv[*idx - 1]);
-		return false;
-	}
-
-	switch (requirement) {
-	case NR_NONE:
-		break;
-
-	case NR_NOT_NEGATIVE:
-		if (val < 0.0) {
-			fprintf(stderr,
-			        "The value for \"%s\" must not be negative\n",
-			        argv[*idx - 1]);
-				return false;
-		}
-		break;
-
-	case NR_POSITIVE:
-		if (val <= 0.0) {
-			fprintf(stderr,
-			        "The value for \"%s\" must be positive\n",
-			        argv[*idx - 1]);
-				return false;
-		}
-		break;
-	}
-
-	*out = val;
-	return true;
-}
 
 void
 handle_input(

@@ -293,19 +293,34 @@ This way clients can make changes to the world.
 - [x] desktop client: add deny msg to simspeed keys during connections
 - [x] desktop client: add deny msg to pause key during connections
 
-- [x] sim: reworked acidity so that acids are no longer invincible
-- [ ] sim: add diluting acid in water?
-`MAT_ACIDITY` -> `MAT_BASE_ACIDITY` + w->acidity + sim-math
+- [x] libcore: reworked acidity so that acids are no longer invincible
 
-- [ ] server: add tickrate flag
-- [ ] server: add net_tickrate flag
+- [x] server: add tickrate flag
+- [ ] server: add net tickrate flag
 - [ ] server: add client updaterate flag
+- [ ] server: add client slots flag
+- [ ] server: add port flag
+- [ ] server: add world width flag
+- [ ] server: add world height flag
+- [ ] server: add world filepath flag
+- [ ] server: add world temperature flag
+
+- [ ] server: volatile, a necessary qualifier or waste of space?
+find out with -O3
+(It probably just needs to be used on the whole Args struct)
 
 - [ ] server: add world saving
+- [ ] server: add tickrate command
+- [ ] server: add net_tickrate command
+- [ ] server: add client updaterate command
 - [ ] server: add kick command
 - [ ] server: add ban command
 - [ ] server: add unban command
+- [ ] server: add world temperature command
 - [ ] server: add list command (list connections and activity status)
+
+- [ ] libcore: add diluting acid in water?
+`MAT_ACIDITY` -> `MAT_BASE_ACIDITY` + w->acidity + sim-math
 
 - [ ] libextra net: "localhost" works but "127.0.0.1" doesn't?
 do any IPs work?

@@ -18,14 +18,18 @@
 #define CMD_QUIT       "quit"
 #define CMD_QUIT_SHORT "q"
 
-#define FLAG_ABOUT       "-about"
-#define FLAG_ABOUT_SHORT "-a"
-#define FLAG_HELP        "-help"
-#define FLAG_HELP_SHORT  "-h"
+#define FLAG_ABOUT          "-about"
+#define FLAG_ABOUT_SHORT    "-a"
+#define FLAG_HELP           "-help"
+#define FLAG_HELP_SHORT     "-h"
+#define FLAG_TICKRATE       "-tickrate"
+#define FLAG_TICKRATE_SHORT "-tr"
 
 #define SLOTS       16
+
+#define STD_TICKRATE 24.0
+
 #define TEMPERATURE (20.0 + CELSIUS_TO_KELVIN)
-#define TICKRATE    24.0
 #define PORT        25565
 #define WORLD_W     24
 #define WORLD_H     24
@@ -41,6 +45,7 @@ struct ThServerArgs {
 
 struct ThWorldArgs {
 	volatile bool *active;
+	float         *tickrate;
 	struct World  *w;
 };
 
@@ -77,6 +82,11 @@ static const char APP_HELP_FLAGS[] = "Options:\n"
 "\n"
 "    " FLAG_HELP_SHORT " " FLAG_HELP "\n"
 "        prints this message then exits\n"
+"\n"
+"    " FLAG_TICKRATE_SHORT " " FLAG_TICKRATE " DECIMAL\n"
+"        sets the rate for world simulations per second,\n"
+"        affecting the visible speed of the simulation"
+"        default: %.2f\n"
 "\n";
 
 /* Function declarations
@@ -87,7 +97,8 @@ static const char APP_HELP_FLAGS[] = "Options:\n"
 
 bool
 handle_args(int    argc,
-            char **argv)
+            char **argv,
+            float *tickrate)
 {
 	int i;
 
@@ -97,10 +108,23 @@ handle_args(int    argc,
 			printf(APP_ABOUT);
 			return false;
 		} else if (strcmp(argv[i], FLAG_HELP_SHORT) == 0 ||
-		    strcmp(argv[i], FLAG_HELP) == 0) {
+		           strcmp(argv[i], FLAG_HELP) == 0) {
 			printf(APP_HELP, argv[0]);
-			printf(APP_HELP_FLAGS);
+			printf(APP_HELP_FLAGS, STD_TICKRATE);
 			printf(APP_HELP_COMMANDS);
+			return false;
+		} else if (strcmp(argv[i], FLAG_TICKRATE_SHORT) == 0 ||
+		           strcmp(argv[i], FLAG_TICKRATE) == 0) {
+			if (!handle_flag_number_arg(argc, argv,
+			                            &i,
+			                            tickrate,
+			                            NR_POSITIVE)) {
+				return false;
+			}
+		} else {
+			fprintf(stderr,
+			        "Argument \"%s\" is not recognized\n",
+			        argv[i]);
 			return false;
 		}
 	}
@@ -117,7 +141,7 @@ threadfn_server(void *arg)
 
 	while (*args->active) {
 		now = get_now();
-		if (now - last_tick < (NSecs) (NANOS_PER_SEC / TICKRATE)) {
+		if (now - last_tick < (NSecs) (NANOS_PER_SEC / STD_TICKRATE)) {
 			continue;
 		}
 		last_tick = now;
@@ -137,7 +161,7 @@ threadfn_world(void *arg)
 
 	while (*args->active) {
 		now = get_now();
-		if (now - last_tick < (NSecs) (NANOS_PER_SEC / TICKRATE)) {
+		if (now - last_tick < (NSecs) (NANOS_PER_SEC / *args->tickrate)) {
 			continue;
 		}
 		last_tick = now;
@@ -161,10 +185,11 @@ main(int    argc,
 	struct ThServerArgs th_sva;
 	pthread_t           th_w = 0;
 	struct ThWorldArgs  th_wa;
+	float               tickrate = STD_TICKRATE;
 	struct Server       sv;
 	struct World        w;
 
-	if (handle_args(argc, argv) == false) {
+	if (handle_args(argc, argv, &tickrate) == false) {
 		return 0;
 	}
 
@@ -172,6 +197,7 @@ main(int    argc,
 	hawps_extra_init();
 
 	th_wa.active = &active;
+	th_wa.tickrate = &tickrate;
 	th_wa.w = &w;
 
 	th_sva.active = &active;

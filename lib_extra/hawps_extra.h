@@ -21,8 +21,26 @@
 /* Types
  */
 
+enum NumberRequirement {
+	NR_NONE,
+	NR_NOT_NEGATIVE,
+	NR_POSITIVE,
+};
+
 /* Function declarations
  */
+
+bool
+check_flag_arg(int         argc,
+               char      **argv,
+               const int   idx);
+
+bool
+handle_flag_number_arg(int                            argc,
+                       char                         **argv,
+                       int                           *idx,
+                       float                         *out,
+                       const enum NumberRequirement   requirement);
 
 void
 hawps_extra_init(void);
@@ -31,6 +49,71 @@ hawps_extra_init(void);
  */
 
 #ifdef HAWPS_IMPL
+
+bool
+check_flag_arg(int         argc,
+               char      **argv,
+               const int   idx)
+{
+	if (argc <= idx + 1) {
+		fprintf(stderr,
+		        "The argument \"%s\" needs to be followed by a value\n",
+		        argv[idx]);
+		return false;
+	}
+
+	return true;
+}
+
+bool
+handle_flag_number_arg(int                            argc,
+                       char                         **argv,
+                       int                           *idx,
+                       float                         *out,
+                       const enum NumberRequirement   requirement)
+{
+	float val;
+
+	if (!check_flag_arg(argc, argv, *idx)) {
+		return false;
+	}
+	*idx += 1;
+
+	errno = 0;
+	val = strtof(argv[*idx], NULL);
+	if (errno != 0) {
+		fprintf(stderr,
+		        "The value for \"%s\" is malformed\n",
+		        argv[*idx - 1]);
+		return false;
+	}
+
+	switch (requirement) {
+	case NR_NONE:
+		break;
+
+	case NR_NOT_NEGATIVE:
+		if (val < 0.0) {
+			fprintf(stderr,
+			        "The value for \"%s\" must not be negative\n",
+			        argv[*idx - 1]);
+				return false;
+		}
+		break;
+
+	case NR_POSITIVE:
+		if (val <= 0.0) {
+			fprintf(stderr,
+			        "The value for \"%s\" must be positive\n",
+			        argv[*idx - 1]);
+				return false;
+		}
+		break;
+	}
+
+	*out = val;
+	return true;
+}
 
 void
 hawps_extra_init(void)
