@@ -32,15 +32,19 @@
 #define FLAG_NET_TICKRATE_SHORT  "-ntr"
 #define FLAG_TICKRATE            "-tickrate"
 #define FLAG_TICKRATE_SHORT      "-tr"
+#define FLAG_WORLD_W             "-world_w"
+#define FLAG_WORLD_W_SHORT       "-wldw"
+#define FLAG_WORLD_H             "-world_h"
+#define FLAG_WORLD_H_SHORT       "-wldh"
 
 #define STD_NET_PORT     25565
 #define STD_NET_SLOTS    16
 #define STD_NET_TICKRATE 24.0
+#define STD_NEW_WORLD_W  32
+#define STD_NEW_WORLD_H  24
 #define STD_TICKRATE     24.0
 
 #define TEMPERATURE (20.0 + CELSIUS_TO_KELVIN)
-#define WORLD_W     24
-#define WORLD_H     24
 
 /* Types
  */
@@ -114,6 +118,14 @@ static const char APP_HELP_FLAGS[] = "Options:\n"
 "        sets the rate for world simulations per second,\n"
 "        affecting the visible speed of the simulation\n"
 "        default: %.2f\n"
+"\n"
+"    " FLAG_WORLD_W_SHORT " " FLAG_WORLD_W " NUMBER\n"
+"        sets the width of new worlds\n"
+"        default: %i\n"
+"\n"
+"    " FLAG_WORLD_H_SHORT " " FLAG_WORLD_H " NUMBER\n"
+"        sets the height of new worlds\n"
+"        default: %i\n"
 "\n";
 
 /* Function declarations
@@ -129,6 +141,8 @@ handle_args(int      argc,
             float    *net_sendrate,
             size_t   *net_slots,
             float    *net_tickrate,
+            int      *new_world_w,
+            int      *new_world_h,
             float    *tickrate)
 {
 	int i;
@@ -147,7 +161,9 @@ handle_args(int      argc,
 			       STD_NET_SENDRATE,
 			       STD_NET_SLOTS,
 			       STD_NET_TICKRATE,
-			       STD_TICKRATE);
+			       STD_TICKRATE,
+			       STD_NEW_WORLD_W,
+			       STD_NEW_WORLD_H);
 			printf(APP_HELP_COMMANDS);
 			return false;
 		} else if (strcmp(argv[i], FLAG_NET_PORT_SHORT) == 0 ||
@@ -192,6 +208,24 @@ handle_args(int      argc,
 			                            NR_POSITIVE)) {
 				return false;
 			}
+		} else if (strcmp(argv[i], FLAG_WORLD_W_SHORT) == 0 ||
+		           strcmp(argv[i], FLAG_WORLD_W) == 0) {
+			if (!handle_flag_number_arg(argc, argv,
+			                            &i,
+			                            &f,
+			                            NR_POSITIVE)) {
+				return false;
+			}
+			*new_world_w = f;
+		} else if (strcmp(argv[i], FLAG_WORLD_H_SHORT) == 0 ||
+		           strcmp(argv[i], FLAG_WORLD_H) == 0) {
+			if (!handle_flag_number_arg(argc, argv,
+			                            &i,
+			                            &f,
+			                            NR_POSITIVE)) {
+				return false;
+			}
+			*new_world_h = f;
 		} else {
 			fprintf(stderr,
 			        "Argument \"%s\" is not recognized\n",
@@ -255,6 +289,8 @@ main(int    argc,
 	int                 net_port = STD_NET_PORT;
 	size_t              net_slots = STD_NET_SLOTS;
 	float               net_tickrate = STD_NET_TICKRATE;
+	int                 new_world_w = STD_NEW_WORLD_W;
+	int                 new_world_h = STD_NEW_WORLD_H;
 	float               temp_net_sendrate = STD_NET_SENDRATE;
 	pthread_t           th_sv = 0;
 	struct ThServerArgs th_sva;
@@ -269,6 +305,8 @@ main(int    argc,
 	                &temp_net_sendrate,
 	                &net_slots,
 	                &net_tickrate,
+	                &new_world_w,
+	                &new_world_h,
 	                &tickrate) == false) {
 		return 0;
 	}
@@ -285,8 +323,8 @@ main(int    argc,
 	th_sva.tickrate = &net_tickrate;
 	th_sva.w = &w;
 
-	w = World_new(WORLD_W, WORLD_H);
-	if (Server_new(&sv, net_slots, net_port, WORLD_W, WORLD_H) != NE_OKAY) {
+	w = World_new(new_world_w, new_world_h);
+	if (Server_new(&sv, net_slots, net_port, w.w, w.h) != NE_OKAY) {
 		fprintf(stderr, "Couldn't set up server\n");
 		goto cleanup;
 	}

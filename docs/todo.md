@@ -300,8 +300,7 @@ This way clients can make changes to the world.
 - [x] server: add net sendrate flag
 - [x] server: add net slots flag
 - [x] server: add port flag
-- [ ] server: add world width flag
-- [ ] server: add world height flag
+- [x] server: add world width and height flags
 - [ ] server: add world filepath flag
 - [ ] server: add world temperature flag
 
