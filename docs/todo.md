@@ -27,6 +27,7 @@ Add a roomtemperature?
 - [ ] desktop client: use proper identifier for SDL backend
 
 - resolve all todos
+- `git tag v1.0`
 
 # Android Stuff
 
@@ -46,6 +47,9 @@ which is kinda sad.
 - [ ] change conduction so that the conductivity describes the rate at which a mat **loses** temperature?
 A metal rod (high cond.) can ignite a gas (low cond.) quickly this way.
 Thus redo all the conductivity values to remove the artifical flattening?
+
+- [ ] libcore: add diluting acid in water?
+`MAT_ACIDITY` -> `MAT_BASE_ACIDITY` + w->acidity + sim-math
 
 - [ ] load image files instead of embedding them
 - [ ] move mat property table to json or csv and provide an init function for package mat
@@ -315,23 +319,30 @@ This way clients can make changes to the world.
 - [ ] server: add ban command
 - [ ] server: add unban command
 - [ ] server: add world temperature command
-- [ ] server: add list command (list connections and activity status)
+
+- [ ] cast ThreadArgs structs to volatile ptrs in thrdfns
+eg desktop/main.c:
+```
+void*
+thrdfn_cl(void *arg)
+{
+-	struct ThArgsClient *args = arg;
++	volatile struct ThArgsClient *args = arg;
+```
+This must be done in server, desktop client, and libextra test
 
 - [ ] server: use `NET_logln` instead of printf
 - [ ] server: add log filepath flag
 
+- [ ] server: add list command (list connections and activity status)
+
 - [ ] libextra net: server needs to tell clients the world simrate
 - [ ] libextra net: server needs to tell clients the world temperature
 
-- [ ] libcore: add diluting acid in water?
-`MAT_ACIDITY` -> `MAT_BASE_ACIDITY` + w->acidity + sim-math
-
-- [ ] server: volatile, a necessary qualifier or waste of space?
-find out with -O3
-(It probably just needs to be used on the whole Args struct)
-
 - [ ] libextra net: "localhost" works but "127.0.0.1" doesn't?
 do any IPs work?
+
+- [ ] terminal client: do I compile? I don't, don't I?
 
 - [ ] desktop client: update help text
 - [ ] update README

@@ -61,14 +61,14 @@
  */
 
 struct ThServerArgs {
-	volatile bool *active;
+	bool          *active;
 	struct Server *sv;
 	float         *tickrate;
 	struct World  *w;
 };
 
 struct ThWorldArgs {
-	volatile bool *active;
+	bool          *active;
 	int           *autosave_interval;
 	float         *tickrate;
 	struct World  *w;

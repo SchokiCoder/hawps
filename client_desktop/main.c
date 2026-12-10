@@ -143,7 +143,7 @@
  */
 
 struct ThArgsClient {
-	volatile bool          *active;
+	bool                   *active;
 	struct Client          *cl;
 	char                  **feedback;
 	NSecs                  *feedback_expiration;
@@ -153,7 +153,7 @@ struct ThArgsClient {
 	struct NetAddr         *na;
 	size_t                 *statusbar_elems;
 	enum StatusbarElement  *statusbar_elem;
-	volatile bool          *thrd_active;
+	bool                   *thrd_active;
 	struct World           *w;
 	int                    *win_w;
 	char                   *world_name;

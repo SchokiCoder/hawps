@@ -18,7 +18,7 @@
 #define WORLD_TEMPERATURE (273.15 + 20)
 
 struct ThArgsServer {
-	volatile bool *active;
+	bool          *active;
 	struct Server *sv;
 	struct World  *w;
 };
