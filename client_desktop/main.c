@@ -536,11 +536,15 @@ static const char *FONTPATH[] = {
  */
 
 void
-command_connect(bool                   *active,
+command_connect(
+#ifdef BACKEND_SDL
+                TTF_Font               *font,
+#else
+#endif
+                bool                   *active,
                 struct Client          *cl,
                 char                  **restrict feedback,
                 NSecs                  *feedback_expiration,
-                TTF_Font               *font,
                 struct NetAddr         *na,
                 const NSecs             now,
                 size_t                 *statusbar_elems,
@@ -807,8 +811,7 @@ handle_command_input(const char            *in,
                      NSecs                 *feedback_expiration,
                      float                 *framerate,
                      enum InputMode        *input_mode,
-                     char                 **restrict net_host,
-                     char                 **restrict net_port,
+                     struct NetAddr        *na,
                      bool                  *no_glowcolor,
                      NSecs                  now,
                      bool                  *paused,
@@ -836,7 +839,6 @@ handle_input(
              const size_t           font_size,
              SDL_Renderer          *renderer,
              SDL_Window            *win,
-             int                   *win_w,
              int                   *win_h,
              size_t                *world_area_w,
              size_t                *world_area_h,
@@ -849,7 +851,6 @@ handle_input(
              const size_t           dot_depth,
              bool                  *lmb_pressed,
              const bool             no_color,
-             const int              win_w,
              const int              win_h,
              struct Rect           *world_draw,
              int                   *world_draw_space_w,
@@ -880,6 +881,7 @@ handle_input(
              pthread_t             *thrd_cl,
              bool                  *thrd_cl_active,
              struct ToolOptions    *tool_opts,
+             int                   *win_w,
              struct World          *world,
              char                  *world_name);
 
@@ -900,37 +902,47 @@ handle_mouse_state(struct Client        *cl,
 #else
 
 void
-handle_mouse_input(const char         *in,
-                   const float         delta,
-                   int                *drag_start_x,
-                   int                *drag_start_y,
-                   bool               *lmb_pressed,
-                   struct ToolOptions *tool_opts,
-                   struct World       *world,
-                   struct Rect        *world_draw);
+handle_mouse_input(const char           *in,
+                   struct Client        *cl,
+                   const float           delta,
+                   int                  *drag_start_x,
+                   int                  *drag_start_y,
+                   bool                 *lmb_pressed,
+                   const struct NetAddr  na,
+                   struct ToolOptions   *tool_opts,
+                   struct World         *world,
+                   struct Rect          *world_draw);
 #endif /* BACKEND_SDL */
 
 #ifdef BACKEND_SDL
 #else
 void
-handle_normal_csi_input(const char         *in,
-                        const char         *cwd,
-                        const float         delta,
-                        const size_t        display_size,
-                        const size_t        dot_depth,
-                        int                *drag_start_x,
-                        int                *drag_start_y,
-                        char              **feedback,
-                        NSecs              *feedback_expiration,
-                        bool               *lmb_pressed,
-                        const bool          no_color,
-                        const bool          no_glowcolor,
-                        const NSecs         now,
-                        const bool          th_vision,
-                        struct ToolOptions *tool_opts,
-                        struct World       *world,
-                        struct Rect        *world_draw,
-                        const char         *world_name);
+handle_normal_csi_input(const char            *in,
+                        bool                  *active,
+                        struct Client         *cl,
+                        const char            *cwd,
+                        const float            delta,
+                        const size_t           display_size,
+                        const size_t           dot_depth,
+                        int                   *drag_start_x,
+                        int                   *drag_start_y,
+                        char                 **feedback,
+                        NSecs                 *feedback_expiration,
+                        bool                  *lmb_pressed,
+                        struct NetAddr        *na,
+                        const bool             no_color,
+                        const bool             no_glowcolor,
+                        const NSecs            now,
+                        size_t                *statusbar_elems,
+                        enum StatusbarElement *statusbar_elem,
+                        const bool             th_vision,
+                        pthread_t             *thrd_cl,
+                        bool                  *thrd_cl_active,
+                        struct ToolOptions    *tool_opts,
+                        const int              win_w,
+                        struct World          *world,
+                        struct Rect           *world_draw,
+                        const char            *world_name);
 #endif /* BACKEND_SDL */
 
 /* @in: Input.
@@ -1008,6 +1020,7 @@ handle_resize(const size_t            cmdline_len,
 void
 handle_simple_command(const char             *cmdline,
 #ifdef BACKEND_SDL
+                      TTF_Font               *font,
                       SDL_Renderer           *renderer,
                       const size_t            world_area_w,
                       const size_t            world_area_h,
@@ -1025,7 +1038,6 @@ handle_simple_command(const char             *cmdline,
                       const char             *cwd,
                       char                  **feedback,
                       NSecs                  *feedback_expiration,
-                      TTF_Font               *font,
                       float                  *framerate,
                       struct NetAddr         *na,
                       bool                   *no_glowcolor,
@@ -1188,11 +1200,15 @@ write_tool_hint(char                     *out,
  */
 
 void
-command_connect(bool                   *active,
+command_connect(
+#ifdef BACKEND_SDL
+                TTF_Font               *font,
+#else
+#endif
+                bool                   *active,
                 struct Client          *cl,
                 char                  **restrict feedback,
                 NSecs                  *feedback_expiration,
-                TTF_Font               *font,
                 struct NetAddr         *na,
                 const NSecs             now,
                 size_t                 *statusbar_elems,
@@ -2014,11 +2030,15 @@ handle_advanced_command(const char            *cmd,
 		                        thrd_cl_active);
 
 		*na = NetAddr_from_str(arg);
-		command_connect(active,
+		command_connect(
+#ifdef BACKEND_SDL
+		                font,
+#else
+#endif
+		                active,
 		                cl,
 		                feedback,
 		                feedback_expiration,
-		                font,
 		                na,
 		                now,
 		                statusbar_elems,
@@ -2109,7 +2129,7 @@ handle_advanced_command(const char            *cmd,
 		                    world_scale,
 		                    world_tx,
 #else
-		                    win_w,
+		                    *win_w,
 		                    win_h,
 		                    world_draw,
 		                    world_draw_space_w,
@@ -2667,6 +2687,7 @@ handle_command(char                  *cmdline,
 
 	handle_simple_command(cmdline,
 #ifdef BACKEND_SDL
+	                      font,
 	                      renderer,
 	                      world_area_w,
 	                      world_area_h,
@@ -2684,7 +2705,6 @@ handle_command(char                  *cmdline,
 	                      cwd,
 	                      feedback,
 	                      feedback_expiration,
-	                      font,
 	                      framerate,
 	                      na,
 	                      no_glowcolor,
@@ -2717,8 +2737,7 @@ handle_command_input(const char            *in,
                      NSecs                 *feedback_expiration,
                      float                 *framerate,
                      enum InputMode        *input_mode,
-                     char                 **restrict net_host,
-                     char                 **restrict net_port,
+                     struct NetAddr        *na,
                      bool                  *no_glowcolor,
                      NSecs                  now,
                      bool                  *paused,
@@ -2746,7 +2765,7 @@ handle_command_input(const char            *in,
 			*cmdline_len -= 1;
 			handle_cmdline_shift(*cmdline_len,
 			                     cmdline_shift,
-			                     win_w);
+			                     *win_w);
 		}
 		break;
 
@@ -2763,8 +2782,7 @@ handle_command_input(const char            *in,
 		               feedback,
 		               feedback_expiration,
 		               framerate,
-		               net_host,
-		               net_port,
+		               na,
 		               no_glowcolor,
 		               now,
 		               paused,
@@ -2787,7 +2805,7 @@ handle_command_input(const char            *in,
 		*input_mode = IM_NORMAL;
 		handle_cmdline_shift(*cmdline_len,
 		                     cmdline_shift,
-		                     win_w);
+		                     *win_w);
 		break;
 
 	default:
@@ -2797,7 +2815,7 @@ handle_command_input(const char            *in,
 			*cmdline_len += 1;
 			handle_cmdline_shift(*cmdline_len,
 			                     cmdline_shift,
-			                     win_w);
+			                     *win_w);
 		}
 	}
 }
@@ -2810,7 +2828,6 @@ handle_input(
              const size_t           font_size,
              SDL_Renderer          *renderer,
              SDL_Window            *win,
-             int                   *win_w,
              int                   *win_h,
              size_t                *world_area_w,
              size_t                *world_area_h,
@@ -2823,7 +2840,6 @@ handle_input(
              const size_t           dot_depth,
              bool                  *lmb_pressed,
              const bool             no_color,
-             const int              win_w,
              const int              win_h,
              struct Rect           *world_draw,
              int                   *world_draw_space_w,
@@ -2854,6 +2870,7 @@ handle_input(
              pthread_t             *thrd_cl,
              bool                  *thrd_cl_active,
              struct ToolOptions    *tool_opts,
+             int                   *win_w,
              struct World          *world,
              char                  *world_name)
 {
@@ -3063,11 +3080,13 @@ handle_input(
 			if (!handle_normal_input(input,
 			                         world_draw,
 			                         active,
+			                         cl,
 			                         delta,
 			                         feedback,
 				                 feedback_expiration,
 			                         input_mode,
 			                         last_key_use,
+			                         *na,
 			                         now,
 			                         paused,
 			                         tickrate,
@@ -3075,6 +3094,8 @@ handle_input(
 			                         tool_opts,
 			                         world)) {
 				handle_normal_csi_input(input,
+				                        active,
+				                        cl,
 				                        cwd,
 				                        delta,
 				                        display_size,
@@ -3084,11 +3105,17 @@ handle_input(
 				                        feedback,
 				                        feedback_expiration,
 				                        lmb_pressed,
+				                        na,
 				                        no_color,
 				                        no_glowcolor,
 				                        now,
+				                        statusbar_elems,
+				                        statusbar_elem,
 				                        *th_vision,
+				                        thrd_cl,
+				                        thrd_cl_active,
 				                        tool_opts,
+				                        *win_w,
 				                        world,
 				                        world_draw,
 				                        world_name);
@@ -3109,8 +3136,7 @@ handle_input(
 			                     feedback_expiration,
 			                     framerate,
 			                     input_mode,
-			                     net_host,
-			                     net_port,
+			                     na,
 			                     no_glowcolor,
 			                     now,
 			                     paused,
@@ -3207,14 +3233,16 @@ handle_mouse_state(struct Client        *cl,
 #else
 
 void
-handle_mouse_input(const char         *in,
-                   const float         delta,
-                   int                *drag_start_x,
-                   int                *drag_start_y,
-                   bool               *lmb_pressed,
-                   struct ToolOptions *tool_opts,
-                   struct World       *world,
-                   struct Rect        *world_draw)
+handle_mouse_input(const char           *in,
+                   struct Client        *cl,
+                   const float           delta,
+                   int                  *drag_start_x,
+                   int                  *drag_start_y,
+                   bool                 *lmb_pressed,
+                   const struct NetAddr  na,
+                   struct ToolOptions   *tool_opts,
+                   struct World         *world,
+                   struct Rect          *world_draw)
 {
 	unsigned int  b;
 	size_t        i;
@@ -3317,24 +3345,32 @@ handle_mouse_input(const char         *in,
 #ifdef BACKEND_SDL
 #else
 void
-handle_normal_csi_input(const char         *in,
-                        const char         *cwd,
-                        const float         delta,
-                        const size_t        display_size,
-                        const size_t        dot_depth,
-                        int                *drag_start_x,
-                        int                *drag_start_y,
-                        char              **feedback,
-                        NSecs              *feedback_expiration,
-                        bool               *lmb_pressed,
-                        const bool          no_color,
-                        const bool          no_glowcolor,
-                        const NSecs         now,
-                        const bool          th_vision,
-                        struct ToolOptions *tool_opts,
-                        struct World       *world,
-                        struct Rect        *world_draw,
-                        const char         *world_name)
+handle_normal_csi_input(const char            *in,
+                        bool                  *active,
+                        struct Client         *cl,
+                        const char            *cwd,
+                        const float            delta,
+                        const size_t           display_size,
+                        const size_t           dot_depth,
+                        int                   *drag_start_x,
+                        int                   *drag_start_y,
+                        char                 **feedback,
+                        NSecs                 *feedback_expiration,
+                        bool                  *lmb_pressed,
+                        struct NetAddr        *na,
+                        const bool             no_color,
+                        const bool             no_glowcolor,
+                        const NSecs            now,
+                        size_t                *statusbar_elems,
+                        enum StatusbarElement *statusbar_elem,
+                        const bool             th_vision,
+                        pthread_t             *thrd_cl,
+                        bool                  *thrd_cl_active,
+                        struct ToolOptions    *tool_opts,
+                        const int              win_w,
+                        struct World          *world,
+                        struct Rect           *world_draw,
+                        const char            *world_name)
 {
 	if (strcmp(in, CSI_KEY_LEFT) == 0) {
 		if (tool_opts->x > 0) {
@@ -3396,7 +3432,7 @@ handle_normal_csi_input(const char         *in,
 		handle_statusbar_resize(na->host,
 		                        statusbar_elems,
 		                        statusbar_elem,
-		                        *win_w,
+		                        win_w,
 		                        world_name);
 	} else if (strcmp(in, CSI_KEY_HOME) == 0) {
 		tool_opts->x = 0;
@@ -3423,10 +3459,12 @@ handle_normal_csi_input(const char         *in,
 	} else if (in[1] == '[' &&
 	           in[2] == '<') {
 		handle_mouse_input(in,
+		                   cl,
 		                   delta,
 		                   drag_start_x,
 		                   drag_start_y,
 		                   lmb_pressed,
+		                   *na,
 		                   tool_opts,
 		                   world,
 		                   world_draw);
@@ -3906,6 +3944,7 @@ handle_resize(const size_t            cmdline_len,
 void
 handle_simple_command(const char             *cmdline,
 #ifdef BACKEND_SDL
+                      TTF_Font               *font,
                       SDL_Renderer           *renderer,
                       const size_t            world_area_w,
                       const size_t            world_area_h,
@@ -3923,7 +3962,6 @@ handle_simple_command(const char             *cmdline,
                       const char             *cwd,
                       char                  **feedback,
                       NSecs                  *feedback_expiration,
-                      TTF_Font               *font,
                       float                  *framerate,
                       struct NetAddr         *na,
                       bool                   *no_glowcolor,
@@ -3980,11 +4018,15 @@ handle_simple_command(const char             *cmdline,
 
 		na->host = STD_NET_HOST;
 		na->port = STD_NET_PORT;
-		command_connect(active,
+		command_connect(
+#ifdef BACKEND_SDL
+		                font,
+#else
+#endif
+		                active,
 		                cl,
 		                feedback,
 		                feedback_expiration,
-		                font,
 		                na,
 		                now,
 		                statusbar_elems,
@@ -4075,7 +4117,7 @@ handle_simple_command(const char             *cmdline,
 		            world_scale,
 		            world_tx,
 #else
-		            win_w,
+		            *win_w,
 		            win_h,
 		            world_draw,
 		            world_draw_space_w,
@@ -4935,7 +4977,6 @@ write_tool_hint(char                     *out,
 bool
 main_init(
 #ifdef BACKEND_SDL
-              struct Client          *cl,
               TTF_Font              **font,
               const char             *font_path,
               const size_t            font_size,
@@ -4958,6 +4999,7 @@ main_init(
               int                    *world_draw_space_w,
               int                    *world_draw_space_h,
 #endif /* BACKEND_SDL */
+              struct Client          *cl,
               char                   *cwd,
               const struct NetAddr    na,
               size_t                 *statusbar_elems,
@@ -5066,7 +5108,7 @@ main_init(
 		      display_size,
 		      *dot_depth,
 		      input_mode,
-		      net_host,
+		      na.host,
 		      statusbar_elems,
 		      statusbar_elem,
 		      tool_opts,
@@ -5184,7 +5226,6 @@ main(int    argc,
 
 	if (main_init(
 #ifdef BACKEND_SDL
-	              &cl,
 	              &font,
 	              font_path,
 	              font_size,
@@ -5207,6 +5248,7 @@ main(int    argc,
 	              &world_draw_space_w,
 	              &world_draw_space_h,
 #endif /* BACKEND_SDL */
+	              &cl,
 	              cwd,
 	              na,
 	              &statusbar_elems,
@@ -5221,11 +5263,15 @@ main(int    argc,
 	now = get_now();
 
 	if (na.host != NULL) {
-		command_connect(&active,
+		command_connect(
+#ifdef BACKEND_SDL
+		                font,
+#else
+#endif
+		                &active,
 		                &cl,
 		                &feedback,
 		                &feedback_expiration,
-		                font,
 		                &na,
 		                now,
 		                &statusbar_elems,
@@ -5312,7 +5358,6 @@ main(int    argc,
 		             font_size,
 		             renderer,
 		             win,
-		             &win_w,
 		             &win_h,
 		             &world_area_w,
 		             &world_area_h,
@@ -5325,7 +5370,6 @@ main(int    argc,
 		             dot_depth,
 		             &lmb_pressed,
 		             no_color,
-		             win_w,
 		             win_h,
 		             &world_draw,
 		             &world_draw_space_w,
@@ -5356,13 +5400,14 @@ main(int    argc,
 		             &thrd_cl,
 		             &thrd_cl_active,
 		             &tool_opts,
+		             &win_w,
 		             &world,
 		             world_name);
 
 #ifdef BACKEND_SDL
 #else
 		if (lmb_pressed) {
-			use_tool(cl, delta, na, tool_opts, &world);
+			use_tool(&cl, delta, na, tool_opts, &world);
 		}
 #endif
 		if (now - last_tick >= (NSecs) (NANOS_PER_SEC / tickrate)) {
@@ -5419,7 +5464,7 @@ main(int    argc,
 				      &display_size,
 				      dot_depth,
 				      input_mode,
-				      net_host,
+				      na.host,
 				      &statusbar_elems,
 				      statusbar_elem,
 				      &tool_opts,
@@ -5439,7 +5484,7 @@ main(int    argc,
 			     dot_depth,
 			     feedback,
 			     input_mode,
-			     net_host,
+			     na.host,
 			     no_color,
 			     no_glowcolor,
 			     paused,
