@@ -314,7 +314,7 @@ This way clients can make changes to the world.
 
 - [x] server: add tickrate command
 - [x] server: add net tickrate command
-- [ ] server: add net sendrate command
+- [x] server: add net sendrate command
 - [ ] server: add kick command
 - [ ] server: add ban command
 - [ ] server: add unban command

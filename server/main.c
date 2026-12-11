@@ -15,6 +15,8 @@
 
 #define CMD_HELP               "help"
 #define CMD_HELP_SHORT         "h"
+#define CMD_NET_SENDRATE       "net_sendrate"
+#define CMD_NET_SENDRATE_SHORT "nsr"
 #define CMD_NET_TICKRATE       "net_tickrate"
 #define CMD_NET_TICKRATE_SHORT "ntr"
 #define CMD_SAVE               "save"
@@ -100,9 +102,14 @@ static const char APP_HELP_COMMANDS[] = "Commands:\n"
 "    " CMD_HELP_SHORT " " CMD_HELP "\n"
 "        prints this text, duh\n"
 "\n"
-"    " CMD_NET_TICKRATE_SHORT " " CMD_NET_TICKRATE "\n"
+"    " CMD_NET_SENDRATE_SHORT " " CMD_NET_SENDRATE " DECIMAL\n"
+"        sets the rate for updating each client's world per second\n"
+"        consider touching this only if absolutely necessary\n"
+"\n"
+"    " CMD_NET_TICKRATE_SHORT " " CMD_NET_TICKRATE " DECIMAL\n"
 "        sets the rate for net handlings per second\n"
 "        consider touching this only if absolutely necessary\n"
+"\n"
 "    " CMD_SAVE_SHORT " " CMD_SAVE "\n"
 "        saves the current world state\n"
 "\n"
@@ -316,6 +323,7 @@ void
 handle_command_input(char               *input,
                      size_t              input_len,
                      bool               *active,
+                     float              *net_sendrate,
                      float              *net_tickrate,
                      struct Server      *sv,
                      float              *tickrate,
@@ -348,6 +356,9 @@ handle_command_input(char               *input,
 	} else if (strcmp(cmd, CMD_HELP) == 0 ||
 	           strcmp(cmd, CMD_HELP_SHORT) == 0) {
 		printf(APP_HELP_COMMANDS);
+	} else if (strcmp(cmd, CMD_NET_SENDRATE) == 0 ||
+	           strcmp(cmd, CMD_NET_SENDRATE_SHORT) == 0) {
+		handle_number_arg(cmd, arg, net_sendrate, NR_POSITIVE);
 	} else if (strcmp(cmd, CMD_NET_TICKRATE) == 0 ||
 	           strcmp(cmd, CMD_NET_TICKRATE_SHORT) == 0) {
 		handle_number_arg(cmd, arg, net_tickrate, NR_POSITIVE);
@@ -525,6 +536,7 @@ main(int    argc,
 		getline(&input, &input_len, stdin);
 		handle_command_input(input, input_len,
 		                     &active,
+		                     &sv.sendrate,
 		                     &net_tickrate,
 		                     &sv,
 		                     &tickrate,
