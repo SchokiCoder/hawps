@@ -69,6 +69,12 @@ enum MessageType {
 	MT_STILL_ALIVE,
 	MT_DISCONNECT,
 
+	/* disconnect reasons
+	 */
+	MT_SHUTDOWN,
+	MT_TIMEOUT,
+	MT_KICK,
+
 	/* Tells which array is being sent/received.
 	 * Those commented out, don't need to exist,
 	 * as they can be calculated on client side. */
@@ -272,6 +278,11 @@ Server_new(struct Server *s,
            const int      wld_w,
            const int      wld_h);
 
+void
+Server_disconnect_client(struct Server          *s,
+                         const size_t            cid,
+                         const enum MessageType  reason);
+
 bool
 Server_get_client_active(struct Server *s,
                          const size_t   cid);
@@ -299,6 +310,10 @@ Server_handle_message(struct Server         *s,
 void
 Server_housekeeping(struct Server  *s,
                     const NSecs     now);
+
+void
+Server_remove_client(struct Server *s,
+                     const size_t   cid);
 
 void
 Server_send_worldarr(struct Server          *s,
@@ -521,8 +536,18 @@ Client_handle_message(struct Client  *c,
 	pos = sizeof(recv_mt);
 
 	switch (recv_mt) {
-	case MT_DISCONNECT:
+	case MT_KICK:
+		NET_logln("You got kicked from the server"); /* too bad :) */
+		Client_disconnect(c);
+		break;
+
+	case MT_SHUTDOWN:
 		NET_logln("Server shutting down");
+		Client_disconnect(c);
+		break;
+
+	case MT_TIMEOUT:
+		NET_logln("Your connection timed out");
 		Client_disconnect(c);
 		break;
 
@@ -937,19 +962,18 @@ Server_new(struct Server *s,
 }
 
 void
-Server_disconnect_client(struct Server *s,
-                         const size_t   cid)
+Server_disconnect_client(struct Server          *s,
+                         const size_t            cid,
+                         const enum MessageType  reason)
 {
 	if (cid > s->cl_slots) {
 		return;
 	}
 
-	Server_set_client_active(s, cid, false);
-	memset(&s->cl_addr[cid], 0, sizeof(s->cl_addr[cid]));
-	s->cl_addr_len[cid] = 0;
-	s->cl_connected[cid] = false;
-	s->cl_last_seen[cid] = 0;
-	s->cl_last_update[cid] = 0;
+	sendto(s->sockfd, &reason, sizeof(reason), 0,
+	       &s->cl_addr[cid], s->cl_addr_len[cid]);
+
+	Server_remove_client(s, cid);
 }
 
 bool
@@ -1088,7 +1112,7 @@ Server_handle_message(struct Server         *s,
 		}
 
 		NET_logln("Client %s disconnected", s->cl_ip[i]);
-		Server_disconnect_client(s, i);
+		Server_remove_client(s, i);
 		break;
 
 	case MT_REQ_WORLDINFO:
@@ -1202,10 +1226,26 @@ Server_housekeeping(struct Server  *s,
 		} else {
 			if ((now - s->cl_last_seen[i]) / NANOS_PER_SEC >
 			     NET_SERVER_SLOT_DISCONNECT_TIME) {
-				Server_disconnect_client(s, i);
+				Server_disconnect_client(s, i, MT_TIMEOUT);
 			}
 		}
 	}
+}
+
+void
+Server_remove_client(struct Server *s,
+                     const size_t   cid)
+{
+	if (cid > s->cl_slots) {
+		return;
+	}
+
+	Server_set_client_active(s, cid, false);
+	memset(&s->cl_addr[cid], 0, sizeof(s->cl_addr[cid]));
+	s->cl_addr_len[cid] = 0;
+	s->cl_connected[cid] = false;
+	s->cl_last_seen[cid] = 0;
+	s->cl_last_update[cid] = 0;
 }
 
 void
@@ -1267,17 +1307,12 @@ Server_set_client_active(struct Server *s,
 void
 Server_shutdown(struct Server *s)
 {
-	const enum MessageType send_mt = MT_DISCONNECT;
+	const enum MessageType dc_reason = MT_SHUTDOWN;
 
 	size_t i;
 
 	for (i = 0; i < s->cl_slots; i++) {
-		if (false == s->cl_connected[i]) {
-			continue;
-		}
-
-		sendto(s->sockfd, &send_mt, sizeof(send_mt), 0,
-		       &s->cl_addr[i], s->cl_addr_len[i]);
+		Server_disconnect_client(s, i, dc_reason);
 	}
 }
 

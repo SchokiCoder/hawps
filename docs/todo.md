@@ -315,6 +315,8 @@ This way clients can make changes to the world.
 - [x] server: add tickrate command
 - [x] server: add net tickrate command
 - [x] server: add net sendrate command
+
+- [x] libextra net: add disconnect reason signals
 - [ ] server: add kick command
 - [ ] server: add ban command
 - [ ] server: add unban command
