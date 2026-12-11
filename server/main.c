@@ -15,6 +15,10 @@
 
 #define CMD_HELP               "help"
 #define CMD_HELP_SHORT         "h"
+#define CMD_BAN                "ban"
+#define CMD_BAN_SHORT          "b"
+#define CMD_KICK               "kick"
+#define CMD_KICK_SHORT         "k"
 #define CMD_NET_SENDRATE       "net_sendrate"
 #define CMD_NET_SENDRATE_SHORT "nsr"
 #define CMD_NET_TICKRATE       "net_tickrate"
@@ -23,6 +27,8 @@
 #define CMD_SAVE_SHORT         "sv"
 #define CMD_TICKRATE           "tickrate"
 #define CMD_TICKRATE_SHORT     "tr"
+#define CMD_UNBAN              "unban"
+#define CMD_UNBAN_SHORT        "ub"
 #define CMD_QUIT               "quit"
 #define CMD_QUIT_SHORT         "q"
 
@@ -102,6 +108,12 @@ static const char APP_HELP_COMMANDS[] = "Commands:\n"
 "    " CMD_HELP_SHORT " " CMD_HELP "\n"
 "        prints this text, duh\n"
 "\n"
+"    " CMD_BAN_SHORT " " CMD_BAN " TEXT\n"
+"        removes nasty people from your space via given IP address... forever\n"
+"\n"
+"    " CMD_KICK_SHORT " " CMD_KICK " TEXT\n"
+"        removes nasty people from your space via given IP address\n"
+"\n"
 "    " CMD_NET_SENDRATE_SHORT " " CMD_NET_SENDRATE " DECIMAL\n"
 "        sets the rate for updating each client's world per second\n"
 "        consider touching this only if absolutely necessary\n"
@@ -116,6 +128,9 @@ static const char APP_HELP_COMMANDS[] = "Commands:\n"
 "    " CMD_TICKRATE_SHORT " " CMD_TICKRATE " DECIMAL\n"
 "        sets the rate for world simulations per second,\n"
 "        affecting the visible speed of the simulation\n"
+"\n"
+"    " CMD_UNBAN_SHORT " " CMD_UNBAN " TEXT\n"
+"        redeems someone from your shitlist via given IP address\n"
 "\n"
 "    " CMD_QUIT_SHORT " " CMD_QUIT "\n"
 "        gracefully shuts down the server\n"
@@ -332,6 +347,7 @@ handle_command_input(char               *input,
 {
 	char *arg = NULL;
 	char *cmd = input;
+	size_t cl_id = -1;
 	size_t i;
 	float f;
 
@@ -356,6 +372,34 @@ handle_command_input(char               *input,
 	} else if (strcmp(cmd, CMD_HELP) == 0 ||
 	           strcmp(cmd, CMD_HELP_SHORT) == 0) {
 		printf(APP_HELP_COMMANDS);
+	} else if (strcmp(cmd, CMD_BAN) == 0 ||
+	           strcmp(cmd, CMD_BAN_SHORT) == 0) {
+		if (NULL == arg) {
+			printf("No IP address given\n");
+			return;
+		}
+
+		cl_id = Server_get_client_id_by_ip(sv, arg);
+		if (cl_id > sv->cl_slots) {
+			printf("Client \"%s\" not found\n", arg);
+			return;
+		}
+
+		Server_ban_client(sv, cl_id);
+	} else if (strcmp(cmd, CMD_KICK) == 0 ||
+	           strcmp(cmd, CMD_KICK_SHORT) == 0) {
+		if (NULL == arg) {
+			printf("No IP address given\n");
+			return;
+		}
+
+		cl_id = Server_get_client_id_by_ip(sv, arg);
+		if (cl_id > sv->cl_slots) {
+			printf("Client \"%s\" not found\n", arg);
+			return;
+		}
+
+		Server_disconnect_client(sv, cl_id, MT_KICK);
 	} else if (strcmp(cmd, CMD_NET_SENDRATE) == 0 ||
 	           strcmp(cmd, CMD_NET_SENDRATE_SHORT) == 0) {
 		handle_number_arg(cmd, arg, net_sendrate, NR_POSITIVE);
@@ -368,6 +412,14 @@ handle_command_input(char               *input,
 	} else if (strcmp(cmd, CMD_TICKRATE) == 0 ||
 	           strcmp(cmd, CMD_TICKRATE_SHORT) == 0) {
 		handle_number_arg(cmd, arg, tickrate, NR_POSITIVE);
+	} else if (strcmp(cmd, CMD_UNBAN) == 0 ||
+	           strcmp(cmd, CMD_UNBAN_SHORT) == 0) {
+		if (NULL == arg) {
+			printf("No IP address given\n");
+			return;
+		}
+
+		Server_unban_ip(sv, arg);
 	} else if (strcmp(cmd, CMD_QUIT) == 0 ||
 	           strcmp(cmd, CMD_QUIT_SHORT) == 0) {
 		*active = false;

@@ -74,6 +74,7 @@ enum MessageType {
 	MT_SHUTDOWN,
 	MT_TIMEOUT,
 	MT_KICK,
+	MT_BAN,
 
 	/* Tells which array is being sent/received.
 	 * Those commented out, don't need to exist,
@@ -148,16 +149,17 @@ struct NetAddr {
 
 enum NetError {
 	NE_OKAY,
-	NE_COULDNT_GET_ADDRINFO,
-	NE_COULDNT_CONNECT_SOCKET,
-	NE_SERVER_UNREACHABLE,
-	NE_INCOMPATIBLE_VERSIONS,
-	NE_SERVER_IS_FULL,
-	NE_IRREGULAR_RESPONSE,
-	NE_COULDNT_GET_SOCKET,
-	NE_COULDNT_DISABLE_IPV6ONLY,
+	NE_CLIENT_DOESNT_EXIST,
 	NE_COULDNT_BIND_SOCKET,
+	NE_COULDNT_CONNECT_SOCKET,
+	NE_COULDNT_DISABLE_IPV6ONLY,
+	NE_COULDNT_GET_ADDRINFO,
+	NE_COULDNT_GET_SOCKET,
+	NE_INCOMPATIBLE_VERSIONS,
+	NE_IRREGULAR_RESPONSE,
 	NE_SERVER_DOESNT_RESPOND,
+	NE_SERVER_IS_FULL,
+	NE_SERVER_UNREACHABLE,
 };
 
 struct Server {
@@ -166,6 +168,10 @@ struct Server {
 	char            *sendbuf;
 	float            sendrate;
 	int              sockfd;
+
+	size_t   banned_ips;
+	size_t   banned_ipssize;
+	char   **banned_ip;
 
 	size_t           cl_slots;
 	struct sockaddr *cl_addr;
@@ -279,6 +285,14 @@ Server_new(struct Server *s,
            const int      wld_h);
 
 void
+Server_ban_client(struct Server *s,
+                  const size_t   cid);
+
+void
+Server_ban_ip(struct Server *s,
+              const char    *ip);
+
+void
 Server_disconnect_client(struct Server          *s,
                          const size_t            cid,
                          const enum MessageType  reason);
@@ -298,6 +312,10 @@ size_t
 Server_get_client_id(struct Server         *s,
                      const struct sockaddr  addr,
                      const socklen_t        addr_len);
+
+size_t
+Server_get_client_id_by_ip(struct Server *s,
+                           const char    *ip);
 
 void
 Server_handle_message(struct Server         *s,
@@ -333,18 +351,17 @@ Server_tick(struct Server  *s,
             struct World   *w);
 
 void
+Server_unban_ip(struct Server *s,
+                const char    *ip);
+
+void
 Server_free(struct Server *s);
 
-/* @str: strint to examine
- * @host: will receive hostname or ip address
- * @port: will receive port or NULL
- *
- * The output pointers need to be freed by you.
- */
-void
-strtoaddr(const char  *restrict str,
-          char       **restrict host,
-          char       **restrict port);
+bool
+sockaddr_equal(const struct sockaddr a,
+               const socklen_t       a_len,
+               const struct sockaddr b,
+               const socklen_t       b_len);
 
 /* Function definitions
  */
@@ -536,6 +553,11 @@ Client_handle_message(struct Client  *c,
 	pos = sizeof(recv_mt);
 
 	switch (recv_mt) {
+	case MT_BAN:
+		NET_logln("You got banned from the server"); /* sucks to suck */
+		Client_disconnect(c);
+		break;
+
 	case MT_KICK:
 		NET_logln("You got kicked from the server"); /* too bad :) */
 		Client_disconnect(c);
@@ -944,6 +966,9 @@ Server_new(struct Server *s,
 	}
 	s->sendbuf = malloc(s->sendbuf_size);
 
+	s->banned_ipssize = 8;
+	s->banned_ip = calloc(s->banned_ipssize, sizeof(char*));
+
 	s->cl_slots = max_clients;
 	s->cl_addr = calloc(s->cl_slots, sizeof(struct sockaddr));
 	s->cl_addr_len = calloc(s->cl_slots, sizeof(socklen_t));
@@ -959,6 +984,42 @@ Server_new(struct Server *s,
 	s->active_cl = calloc(s->cl_slots, sizeof(size_t));
 
 	return NE_OKAY;
+}
+
+void
+Server_ban_client(struct Server *s,
+                  const size_t   cid)
+{
+	if (cid > s->cl_slots) {
+		return;
+	}
+
+	Server_disconnect_client(s, cid, MT_BAN);
+	Server_ban_ip(s, s->cl_ip[cid]);
+}
+
+void
+Server_ban_ip(struct Server *s,
+              const char    *ip)
+{
+	size_t i;
+	size_t ip_len;
+
+	if (s->banned_ips + 1 > s->banned_ipssize) {
+		s->banned_ipssize *= 2;
+		s->banned_ip = realloc(s->banned_ip,
+		                       s->banned_ipssize * sizeof(char*));
+
+		for (i = s->banned_ips; i < s->banned_ipssize; i++) {
+			s->banned_ip[i] = NULL;
+		}
+	}
+
+	ip_len = strlen(ip);
+	s->banned_ip[s->banned_ips] = malloc(ip_len + 1);
+	strcpy(s->banned_ip[s->banned_ips], ip);
+	s->banned_ip[s->banned_ips][ip_len] = '\0';
+	s->banned_ips += 1;
 }
 
 void
@@ -999,9 +1060,27 @@ Server_get_client_id(struct Server         *s,
 	size_t i;
 
 	for (i = 0; i < s->cl_slots; i++) {
-		if (addr_len == s->cl_addr_len[i] &&
-		    addr.sa_family == s->cl_addr[i].sa_family &&
-		    strcmp(addr.sa_data, s->cl_addr[i].sa_data) == 0) {
+		if (sockaddr_equal(addr, addr_len,
+		                   s->cl_addr[i], s->cl_addr_len[i]) == true) {
+			return i;
+		}
+	}
+
+	return -1;
+}
+
+size_t
+Server_get_client_id_by_ip(struct Server *s,
+                           const char    *ip)
+{
+	size_t i;
+
+	for (i = 0; i < s->cl_slots; i++) {
+		if (NULL == s->cl_ip[i]) {
+			continue;
+		}
+
+		if (strcmp(s->cl_ip[i], ip) == 0) {
 			return i;
 		}
 	}
@@ -1038,8 +1117,23 @@ Server_handle_message(struct Server         *s,
 	switch (recv_mt) {
 	case MT_CONNECT:
 		i = Server_get_client_id(s, recv_addr, recv_addr_len);
+		inet_ntop(recv_addr.sa_family,
+		          &recv_addr,
+		          ip,
+		          NET_IPSTR_LEN);
+
 		if (i < s->cl_slots) {
+			NET_logln("Invalid signal %i from %s\n", recv_mt, ip);
 			return;
+		}
+
+		for (i = 0; i < s->banned_ips; i++) {
+			if (strcmp(s->banned_ip[i], ip) == 0) {
+				send_mt = MT_BAN;
+				sendto(s->sockfd, &send_mt, sizeof(send_mt), 0,
+				       &recv_addr, recv_addr_len);
+				return;
+			}
 		}
 
 		if (strcmp(&recv_buf[sizeof(recv_mt)], APP_VERSION) != 0) {
@@ -1376,6 +1470,34 @@ Server_tick(struct Server  *s,
 }
 
 void
+Server_unban_ip(struct Server *s,
+                const char    *ip)
+{
+	size_t i;
+	size_t idx = -1;
+
+	for (i = 0; i < s->banned_ips; i++) {
+		if (strcmp(ip, s->banned_ip[i]) == 0) {
+			idx = i;
+			break;
+		}
+	}
+
+	if (idx > s->banned_ips) {
+		return;
+	}
+
+	free(s->banned_ip[i]);
+	s->banned_ip[i] = NULL;
+
+	memmove(&s->banned_ip[idx],
+	        &s->banned_ip[idx + 1],
+	        sizeof(s->banned_ip[0]));
+
+	s->banned_ips -= 1;
+}
+
+void
 Server_free(struct Server *s)
 {
 	size_t i;
@@ -1383,6 +1505,13 @@ Server_free(struct Server *s)
 	if (s->sendbuf != NULL) {
 		free(s->sendbuf);
 		s->sendbuf = NULL;
+	}
+	if (s->banned_ip != NULL) {
+		for (i = 0; i < s->banned_ips; i++) {
+			free(s->banned_ip[i]);
+		}
+		free(s->banned_ip);
+		s->banned_ip = NULL;
 	}
 	if (s->cl_addr != NULL) {
 		free(s->cl_addr);
@@ -1421,6 +1550,21 @@ Server_free(struct Server *s)
 	s->sockfd = -1;
 
 	memset(s, 0, sizeof(*s));
+}
+
+bool
+sockaddr_equal(const struct sockaddr a,
+               const socklen_t       a_len,
+               const struct sockaddr b,
+               const socklen_t       b_len)
+{
+	if (a_len == b_len &&
+	    a.sa_family == b.sa_family &&
+	    strcmp(a.sa_data, b.sa_data) == 0) {
+		return true;
+	}
+
+	return false;
 }
 
 #endif /* HAWPS_IMPL */

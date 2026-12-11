@@ -317,9 +317,7 @@ This way clients can make changes to the world.
 - [x] server: add net sendrate command
 
 - [x] libextra net: add disconnect reason signals
-- [ ] server: add kick command
-- [ ] server: add ban command
-- [ ] server: add unban command
+- [x] server: add ban, kick, unban commands
 - [ ] server: add world temperature command
 
 - [ ] cast ThreadArgs structs to volatile ptrs in thrdfns
@@ -333,7 +331,7 @@ thrdfn_cl(void *arg)
 ```
 This must be done in server, desktop client, and libextra test
 
-- [ ] server: use `NET_logln` instead of printf
+- [ ] server: use `NET_logln` instead of printf, for errors (this is not a purge)
 - [ ] server: add log filepath flag
 
 - [ ] server: add list command (list connections and activity status)
