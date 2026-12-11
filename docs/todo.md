@@ -313,7 +313,7 @@ This way clients can make changes to the world.
 - [x] server: add autosave interval flag
 
 - [x] server: add tickrate command
-- [ ] server: add net tickrate command
+- [x] server: add net tickrate command
 - [ ] server: add net sendrate command
 - [ ] server: add kick command
 - [ ] server: add ban command

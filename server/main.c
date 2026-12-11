@@ -13,14 +13,16 @@
 /* Constant defines
  */
 
-#define CMD_HELP           "help"
-#define CMD_HELP_SHORT     "h"
-#define CMD_SAVE           "save"
-#define CMD_SAVE_SHORT     "sv"
-#define CMD_TICKRATE       "tickrate"
-#define CMD_TICKRATE_SHORT "tr"
-#define CMD_QUIT           "quit"
-#define CMD_QUIT_SHORT     "q"
+#define CMD_HELP               "help"
+#define CMD_HELP_SHORT         "h"
+#define CMD_NET_TICKRATE       "net_tickrate"
+#define CMD_NET_TICKRATE_SHORT "ntr"
+#define CMD_SAVE               "save"
+#define CMD_SAVE_SHORT         "sv"
+#define CMD_TICKRATE           "tickrate"
+#define CMD_TICKRATE_SHORT     "tr"
+#define CMD_QUIT               "quit"
+#define CMD_QUIT_SHORT         "q"
 
 #define FLAG_ABOUT                   "-about"
 #define FLAG_ABOUT_SHORT             "-a"
@@ -98,6 +100,9 @@ static const char APP_HELP_COMMANDS[] = "Commands:\n"
 "    " CMD_HELP_SHORT " " CMD_HELP "\n"
 "        prints this text, duh\n"
 "\n"
+"    " CMD_NET_TICKRATE_SHORT " " CMD_NET_TICKRATE "\n"
+"        sets the rate for net handlings per second\n"
+"        consider touching this only if absolutely necessary\n"
 "    " CMD_SAVE_SHORT " " CMD_SAVE "\n"
 "        saves the current world state\n"
 "\n"
@@ -311,6 +316,7 @@ void
 handle_command_input(char               *input,
                      size_t              input_len,
                      bool               *active,
+                     float              *net_tickrate,
                      struct Server      *sv,
                      float              *tickrate,
                      const struct World  wld,
@@ -342,23 +348,15 @@ handle_command_input(char               *input,
 	} else if (strcmp(cmd, CMD_HELP) == 0 ||
 	           strcmp(cmd, CMD_HELP_SHORT) == 0) {
 		printf(APP_HELP_COMMANDS);
+	} else if (strcmp(cmd, CMD_NET_TICKRATE) == 0 ||
+	           strcmp(cmd, CMD_NET_TICKRATE_SHORT) == 0) {
+		handle_number_arg(cmd, arg, net_tickrate, NR_POSITIVE);
 	} else if (strcmp(cmd, CMD_SAVE) == 0 ||
 	           strcmp(cmd, CMD_SAVE_SHORT) == 0) {
 		save_world(&wld, world_path);
 	} else if (strcmp(cmd, CMD_TICKRATE) == 0 ||
 	           strcmp(cmd, CMD_TICKRATE_SHORT) == 0) {
-		errno = 0;
-		f = strtof(arg, NULL);
-		if (errno != 0) {
-			printf("Number is invalid");
-			return;
-		}
-		if (f <= 0.0) {
-			printf("Number must be positive");
-			return;
-		}
-
-		*tickrate = f;
+		handle_number_arg(cmd, arg, tickrate, NR_POSITIVE);
 	} else if (strcmp(cmd, CMD_QUIT) == 0 ||
 	           strcmp(cmd, CMD_QUIT_SHORT) == 0) {
 		*active = false;
@@ -526,7 +524,12 @@ main(int    argc,
 		printf("> ");
 		getline(&input, &input_len, stdin);
 		handle_command_input(input, input_len,
-		                     &active, &sv, &tickrate, w, world_path);
+		                     &active,
+		                     &net_tickrate,
+		                     &sv,
+		                     &tickrate,
+		                     w,
+		                     world_path);
 		free(input);
 		input = NULL;
 	}

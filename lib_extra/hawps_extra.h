@@ -42,6 +42,12 @@ handle_flag_number_arg(int                            argc,
                        float                         *out,
                        const enum NumberRequirement   requirement);
 
+bool
+handle_number_arg(const char                    *parent,
+                  const char                    *arg,
+                  float                         *out,
+                  const enum NumberRequirement   requirement);
+
 void
 hawps_extra_init(void);
 
@@ -72,19 +78,35 @@ handle_flag_number_arg(int                            argc,
                        float                         *out,
                        const enum NumberRequirement   requirement)
 {
-	float val;
-
 	if (!check_flag_arg(argc, argv, *idx)) {
 		return false;
 	}
 	*idx += 1;
 
+	return handle_number_arg(argv[*idx - 1], argv[*idx], out, requirement);
+}
+
+bool
+handle_number_arg(const char                    *parent,
+                  const char                    *arg,
+                  float                         *out,
+                  const enum NumberRequirement   requirement)
+{
+	float val;
+
+	if (NULL == arg) {
+		fprintf(stderr,
+		        "The argument \"%s\" needs to be followed by a value\n",
+		        parent);
+		return false;
+	}
+
 	errno = 0;
-	val = strtof(argv[*idx], NULL);
+	val = strtof(arg, NULL);
 	if (errno != 0) {
 		fprintf(stderr,
 		        "The value for \"%s\" is malformed\n",
-		        argv[*idx - 1]);
+		        parent);
 		return false;
 	}
 
@@ -96,8 +118,8 @@ handle_flag_number_arg(int                            argc,
 		if (val < 0.0) {
 			fprintf(stderr,
 			        "The value for \"%s\" must not be negative\n",
-			        argv[*idx - 1]);
-				return false;
+			        parent);
+			return false;
 		}
 		break;
 
@@ -105,8 +127,8 @@ handle_flag_number_arg(int                            argc,
 		if (val <= 0.0) {
 			fprintf(stderr,
 			        "The value for \"%s\" must be positive\n",
-			        argv[*idx - 1]);
-				return false;
+			        parent);
+			return false;
 		}
 		break;
 	}
