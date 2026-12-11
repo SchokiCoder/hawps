@@ -13,24 +13,26 @@
 /* Constant defines
  */
 
-#define CMD_HELP               "help"
-#define CMD_HELP_SHORT         "h"
-#define CMD_BAN                "ban"
-#define CMD_BAN_SHORT          "b"
-#define CMD_KICK               "kick"
-#define CMD_KICK_SHORT         "k"
-#define CMD_NET_SENDRATE       "net_sendrate"
-#define CMD_NET_SENDRATE_SHORT "nsr"
-#define CMD_NET_TICKRATE       "net_tickrate"
-#define CMD_NET_TICKRATE_SHORT "ntr"
-#define CMD_SAVE               "save"
-#define CMD_SAVE_SHORT         "sv"
-#define CMD_TICKRATE           "tickrate"
-#define CMD_TICKRATE_SHORT     "tr"
-#define CMD_UNBAN              "unban"
-#define CMD_UNBAN_SHORT        "ub"
-#define CMD_QUIT               "quit"
-#define CMD_QUIT_SHORT         "q"
+#define CMD_HELP                    "help"
+#define CMD_HELP_SHORT              "h"
+#define CMD_BAN                     "ban"
+#define CMD_BAN_SHORT               "b"
+#define CMD_KICK                    "kick"
+#define CMD_KICK_SHORT              "k"
+#define CMD_NET_SENDRATE            "net_sendrate"
+#define CMD_NET_SENDRATE_SHORT      "nsr"
+#define CMD_NET_TICKRATE            "net_tickrate"
+#define CMD_NET_TICKRATE_SHORT      "ntr"
+#define CMD_QUIT                    "quit"
+#define CMD_QUIT_SHORT              "q"
+#define CMD_SAVE                    "save"
+#define CMD_SAVE_SHORT              "sv"
+#define CMD_TICKRATE                "tickrate"
+#define CMD_TICKRATE_SHORT          "tr"
+#define CMD_UNBAN                   "unban"
+#define CMD_UNBAN_SHORT             "ub"
+#define CMD_WORLD_TEMPERATURE       "world_temperature"
+#define CMD_WORLD_TEMPERATURE_SHORT "wldth"
 
 #define FLAG_ABOUT                   "-about"
 #define FLAG_ABOUT_SHORT             "-a"
@@ -122,6 +124,9 @@ static const char APP_HELP_COMMANDS[] = "Commands:\n"
 "        sets the rate for net handlings per second\n"
 "        consider touching this only if absolutely necessary\n"
 "\n"
+"    " CMD_QUIT_SHORT " " CMD_QUIT "\n"
+"        gracefully shuts down the server\n"
+"\n"
 "    " CMD_SAVE_SHORT " " CMD_SAVE "\n"
 "        saves the current world state\n"
 "\n"
@@ -132,8 +137,8 @@ static const char APP_HELP_COMMANDS[] = "Commands:\n"
 "    " CMD_UNBAN_SHORT " " CMD_UNBAN " TEXT\n"
 "        redeems someone from your shitlist via given IP address\n"
 "\n"
-"    " CMD_QUIT_SHORT " " CMD_QUIT "\n"
-"        gracefully shuts down the server\n"
+"    " CMD_WORLD_TEMPERATURE_SHORT " " CMD_WORLD_TEMPERATURE " DECIMAL\n"
+"        sets the temperature for dots from spawners in Kelvin\n"
 "\n";
 
 static const char APP_HELP_FLAGS[] = "Options:\n"
@@ -343,7 +348,8 @@ handle_command_input(char               *input,
                      struct Server      *sv,
                      float              *tickrate,
                      const struct World  wld,
-                     const char         *world_path)
+                     const char         *world_path,
+                     float              *world_temperature)
 {
 	char *arg = NULL;
 	char *cmd = input;
@@ -406,6 +412,10 @@ handle_command_input(char               *input,
 	} else if (strcmp(cmd, CMD_NET_TICKRATE) == 0 ||
 	           strcmp(cmd, CMD_NET_TICKRATE_SHORT) == 0) {
 		handle_number_arg(cmd, arg, net_tickrate, NR_POSITIVE);
+	} else if (strcmp(cmd, CMD_QUIT) == 0 ||
+	           strcmp(cmd, CMD_QUIT_SHORT) == 0) {
+		*active = false;
+		Server_shutdown(sv);
 	} else if (strcmp(cmd, CMD_SAVE) == 0 ||
 	           strcmp(cmd, CMD_SAVE_SHORT) == 0) {
 		save_world(&wld, world_path);
@@ -420,10 +430,9 @@ handle_command_input(char               *input,
 		}
 
 		Server_unban_ip(sv, arg);
-	} else if (strcmp(cmd, CMD_QUIT) == 0 ||
-	           strcmp(cmd, CMD_QUIT_SHORT) == 0) {
-		*active = false;
-		Server_shutdown(sv);
+	} else if (strcmp(cmd, CMD_WORLD_TEMPERATURE) == 0 ||
+	           strcmp(cmd, CMD_WORLD_TEMPERATURE_SHORT) == 0) {
+		handle_number_arg(cmd, arg, world_temperature, NR_NOT_NEGATIVE);
 	} else {
 		printf("Command not recognized\n");
 	}
@@ -593,7 +602,8 @@ main(int    argc,
 		                     &sv,
 		                     &tickrate,
 		                     w,
-		                     world_path);
+		                     world_path,
+		                     &world_temperature);
 		free(input);
 		input = NULL;
 	}

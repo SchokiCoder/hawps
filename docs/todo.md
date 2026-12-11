@@ -318,7 +318,7 @@ This way clients can make changes to the world.
 
 - [x] libextra net: add disconnect reason signals
 - [x] server: add ban, kick, unban commands
-- [ ] server: add world temperature command
+- [x] server: add world temperature command
 
 - [ ] cast ThreadArgs structs to volatile ptrs in thrdfns
 eg desktop/main.c:
