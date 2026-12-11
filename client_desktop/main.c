@@ -142,23 +142,6 @@
 /* Types
  */
 
-struct ThArgsClient {
-	bool                   *active;
-	struct Client          *cl;
-	char                  **feedback;
-	NSecs                  *feedback_expiration;
-#ifdef BACKEND_SDL
-	TTF_Font               *font;
-#endif
-	struct NetAddr         *na;
-	size_t                 *statusbar_elems;
-	enum StatusbarElement  *statusbar_elem;
-	bool                   *thrd_active;
-	struct World           *w;
-	int                    *win_w;
-	char                   *world_name;
-};
-
 struct ToolOptions {
 	enum Mat  brush_mat;
 	int       brush_radius;
@@ -541,7 +524,6 @@ command_connect(
                 TTF_Font               *font,
 #else
 #endif
-                bool                   *active,
                 struct Client          *cl,
                 char                  **restrict feedback,
                 NSecs                  *feedback_expiration,
@@ -549,27 +531,18 @@ command_connect(
                 const NSecs             now,
                 size_t                 *statusbar_elems,
                 enum StatusbarElement  *statusbar_elem,
-                struct ThArgsClient    *tha_cl,
-                pthread_t              *thrd_cl,
-                bool                   *thrd_cl_active,
                 int                    *win_w,
                 struct World           *world,
                 char                   *world_name);
 
 void
-command_disconnect_core(bool           *active,
-                        struct Client  *cl,
-                        struct NetAddr *na,
-                        pthread_t      *thrd_cl,
-                        bool           *thrd_cl_active);
+command_disconnect_core(struct Client  *cl,
+                        struct NetAddr *na);
 
 void
-command_load_core(bool           *active,
-                  struct Client  *cl,
+command_load_core(struct Client  *cl,
                   const char     *cwd,
                   struct NetAddr *na,
-                  pthread_t      *thrd_cl,
-                  bool           *thrd_cl_active,
                   struct World   *world,
                   const char     *world_name);
 
@@ -706,7 +679,6 @@ handle_advanced_command(const char            *cmd,
                         int                   *world_draw_space_w,
                         int                   *world_draw_space_h,
 #endif
-                        bool                  *active,
                         struct Client         *cl,
                         const char            *cwd,
                         char                 **feedback,
@@ -716,9 +688,6 @@ handle_advanced_command(const char            *cmd,
                         const NSecs            now,
                         size_t                *statusbar_elems,
                         enum StatusbarElement *statusbar_elem,
-                        struct ThArgsClient   *tha_cl,
-                        pthread_t             *thrd_cl,
-                        bool                  *thrd_cl_active,
                         float                 *tickrate,
                         struct ToolOptions    *tool_opts,
                         int                   *win_w,
@@ -788,9 +757,6 @@ handle_command(char                  *cmdline,
                size_t                *statusbar_elems,
                enum StatusbarElement *statusbar_elem,
                bool                  *th_vision,
-               struct ThArgsClient   *tha_cl,
-               pthread_t             *thrd_cl,
-               bool                  *thrd_cl_active,
                float                 *tickrate,
                struct ToolOptions    *tool_opts,
                int                   *win_w,
@@ -818,9 +784,6 @@ handle_command_input(const char            *in,
                      size_t                *statusbar_elems,
                      enum StatusbarElement *statusbar_elem,
                      bool                  *th_vision,
-                     struct ThArgsClient   *tha_cl,
-                     pthread_t             *thrd_cl,
-                     bool                  *thrd_cl_active,
                      float                 *tickrate,
                      struct ToolOptions    *tool_opts,
                      int                   *win_w,
@@ -877,9 +840,6 @@ handle_input(
              enum StatusbarElement *statusbar_elem,
              float                 *tickrate,
              bool                  *th_vision,
-             struct ThArgsClient   *tha_cl,
-             pthread_t             *thrd_cl,
-             bool                  *thrd_cl_active,
              struct ToolOptions    *tool_opts,
              int                   *win_w,
              struct World          *world,
@@ -918,7 +878,6 @@ handle_mouse_input(const char           *in,
 #else
 void
 handle_normal_csi_input(const char            *in,
-                        bool                  *active,
                         struct Client         *cl,
                         const char            *cwd,
                         const float            delta,
@@ -936,8 +895,6 @@ handle_normal_csi_input(const char            *in,
                         size_t                *statusbar_elems,
                         enum StatusbarElement *statusbar_elem,
                         const bool             th_vision,
-                        pthread_t             *thrd_cl,
-                        bool                  *thrd_cl_active,
                         struct ToolOptions    *tool_opts,
                         const int              win_w,
                         struct World          *world,
@@ -1046,9 +1003,6 @@ handle_simple_command(const char             *cmdline,
                       size_t                 *statusbar_elems,
                       enum StatusbarElement  *statusbar_elem,
                       bool                   *th_vision,
-                      struct ThArgsClient    *tha_cl,
-                      pthread_t              *thrd_cl,
-                      bool                   *thrd_cl_active,
                       float                  *tickrate,
                       struct ToolOptions     *tool_opts,
                       int                    *win_w,
@@ -1096,15 +1050,27 @@ handle_world_resize(
                     const struct World   world);
 
 void
-quickload(bool            *active,
-          struct Client   *cl,
+net_tick(struct Client          *cl,
+         char                  **feedback,
+         NSecs                  *feedback_expiration,
+#ifdef BACKEND_SDL
+         TTF_Font               *font,
+#endif
+         struct NetAddr         *na,
+         const NSecs             now,
+         size_t                 *statusbar_elems,
+         enum StatusbarElement  *statusbar_elem,
+         const int               win_w,
+         struct World           *world,
+         const char             *world_name);
+
+void
+quickload(struct Client   *cl,
           const char      *cwd,
           char           **feedback,
           NSecs           *feedback_expiration,
           struct NetAddr  *na,
           const NSecs      now,
-          pthread_t       *thrd_cl,
-          bool            *thrd_cl_active,
           struct World    *world,
           const char      *world_name);
 
@@ -1158,9 +1124,6 @@ set_feedback(char          **feedback,
              const NSecs     now,
              char           *str);
 
-void*
-thrdfn_cl(void *arg);
-
 void
 tool_radius_add(const int           radius_change,
                 struct ToolOptions *tool_opts);
@@ -1205,7 +1168,6 @@ command_connect(
                 TTF_Font               *font,
 #else
 #endif
-                bool                   *active,
                 struct Client          *cl,
                 char                  **restrict feedback,
                 NSecs                  *feedback_expiration,
@@ -1213,9 +1175,6 @@ command_connect(
                 const NSecs             now,
                 size_t                 *statusbar_elems,
                 enum StatusbarElement  *statusbar_elem,
-                struct ThArgsClient    *tha_cl,
-                pthread_t              *thrd_cl,
-                bool                   *thrd_cl_active,
                 int                    *win_w,
                 struct World           *world,
                 char                   *world_name)
@@ -1241,50 +1200,12 @@ command_connect(
 		na->port = STD_NET_PORT;
 	}
 
-	if (true == *thrd_cl_active) {
-		*active = false;
-		pthread_cancel(*thrd_cl);
-		*active = true;
-	}
-
 	tempwld = *world;
 	memset(world, 0, sizeof(*world));
 
 	if (Client_connect(cl, na->host, na->port, world) != NE_OKAY) {
 		set_feedback(feedback, feedback_expiration, get_now(),
 		             "Could not connect.");
-		NetAddr_free(na);
-		*world = tempwld;
-		handle_statusbar_resize(
-#ifdef BACKEND_SDL
-		                        font,
-#endif
-			                na->host,
-			                statusbar_elems,
-			                statusbar_elem,
-			                *win_w,
-			                world_name);
-		return;
-	}
-
-	tha_cl->active = active;
-	tha_cl->cl = cl;
-	tha_cl->feedback = feedback;
-	tha_cl->feedback_expiration = feedback_expiration;
-#ifdef BACKEND_SDL
-	tha_cl->font = font;
-#endif
-	tha_cl->na = na;
-	tha_cl->statusbar_elems = statusbar_elems;
-	tha_cl->statusbar_elem = statusbar_elem;
-	tha_cl->thrd_active = thrd_cl_active;
-	tha_cl->w = world;
-	tha_cl->win_w = win_w;
-	tha_cl->world_name = world_name;
-
-	if (pthread_create(thrd_cl, NULL, thrdfn_cl, tha_cl) != 0) {
-		set_feedback(feedback, feedback_expiration, now,
-		             "Could not create net thread.");
 		NetAddr_free(na);
 		*world = tempwld;
 		handle_statusbar_resize(
@@ -1313,20 +1234,11 @@ command_connect(
 }
 
 void
-command_disconnect_core(bool           *active,
-                        struct Client  *cl,
-                        struct NetAddr *na,
-                        pthread_t      *thrd_cl,
-                        bool           *thrd_cl_active)
+command_disconnect_core(struct Client  *cl,
+                        struct NetAddr *na)
 {
 	if (NULL == na->host) {
 		return;
-	}
-
-	if (true == *thrd_cl_active) {
-		*active = false;
-		pthread_cancel(*thrd_cl);
-		*active = true;
 	}
 
 	NetAddr_free(na);
@@ -1334,12 +1246,9 @@ command_disconnect_core(bool           *active,
 }
 
 void
-command_load_core(bool           *active,
-                  struct Client  *cl,
+command_load_core(struct Client  *cl,
                   const char     *cwd,
                   struct NetAddr *na,
-                  pthread_t      *thrd_cl,
-                  bool           *thrd_cl_active,
                   struct World   *world,
                   const char     *world_name)
 {
@@ -1359,7 +1268,7 @@ command_load_core(bool           *active,
 		return;
 	}
 
-	command_disconnect_core(active, cl, na, thrd_cl, thrd_cl_active);
+	command_disconnect_core(cl, na);
 	*world = World_load(file);
 	fclose(file);
 }
@@ -1975,7 +1884,6 @@ handle_advanced_command(const char            *cmd,
                         int                   *world_draw_space_w,
                         int                   *world_draw_space_h,
 #endif
-                        bool                  *active,
                         struct Client         *cl,
                         const char            *cwd,
                         char                 **feedback,
@@ -1985,9 +1893,6 @@ handle_advanced_command(const char            *cmd,
                         const NSecs            now,
                         size_t                *statusbar_elems,
                         enum StatusbarElement *statusbar_elem,
-                        struct ThArgsClient   *tha_cl,
-                        pthread_t             *thrd_cl,
-                        bool                  *thrd_cl_active,
                         float                 *tickrate,
                         struct ToolOptions    *tool_opts,
                         int                   *win_w,
@@ -2023,11 +1928,7 @@ handle_advanced_command(const char            *cmd,
 		}
 	} else if (strcmp(cmd, CMD_CONNECT) == 0 ||
 	           strcmp(cmd, CMD_CONNECT_SHORT) == 0) {
-		command_disconnect_core(active,
-		                        cl,
-		                        na,
-		                        thrd_cl,
-		                        thrd_cl_active);
+		command_disconnect_core(cl, na);
 
 		*na = NetAddr_from_str(arg);
 		command_connect(
@@ -2035,7 +1936,6 @@ handle_advanced_command(const char            *cmd,
 		                font,
 #else
 #endif
-		                active,
 		                cl,
 		                feedback,
 		                feedback_expiration,
@@ -2043,9 +1943,6 @@ handle_advanced_command(const char            *cmd,
 		                now,
 		                statusbar_elems,
 		                statusbar_elem,
-		                tha_cl,
-		                thrd_cl,
-		                thrd_cl_active,
 		                win_w,
 		                world,
 		                world_name);
@@ -2087,20 +1984,9 @@ handle_advanced_command(const char            *cmd,
 			return;
 		}
 
-		command_disconnect_core(active,
-		                        cl,
-		                        na,
-		                        thrd_cl,
-		                        thrd_cl_active);
+		command_disconnect_core(cl, na);
 
-		command_load_core(active,
-		                  cl,
-		                  cwd,
-		                  na,
-		                  thrd_cl,
-		                  thrd_cl_active,
-		                  &tempworld,
-		                  world_name);
+		command_load_core(cl, cwd, na, &tempworld, world_name);
 		if (0 == tempworld.w ||
 		    0 == tempworld.h) {
 			set_feedback(feedback, feedback_expiration, now,
@@ -2619,9 +2505,6 @@ handle_command(char                  *cmdline,
                size_t                *statusbar_elems,
                enum StatusbarElement *statusbar_elem,
                bool                  *th_vision,
-               struct ThArgsClient   *tha_cl,
-               pthread_t             *thrd_cl,
-               bool                  *thrd_cl_active,
                float                 *tickrate,
                struct ToolOptions    *tool_opts,
                int                   *win_w,
@@ -2656,7 +2539,6 @@ handle_command(char                  *cmdline,
 			                        world_draw_space_w,
 			                        world_draw_space_h,
 #endif
-			                        active,
 			                        cl,
 			                        cwd,
 			                        feedback,
@@ -2666,9 +2548,6 @@ handle_command(char                  *cmdline,
 			                        now,
 			                        statusbar_elems,
 			                        statusbar_elem,
-			                        tha_cl,
-			                        thrd_cl,
-			                        thrd_cl_active,
 			                        tickrate,
 			                        tool_opts,
 			                        win_w,
@@ -2713,9 +2592,6 @@ handle_command(char                  *cmdline,
 	                      statusbar_elems,
 	                      statusbar_elem,
 	                      th_vision,
-	                      tha_cl,
-	                      thrd_cl,
-	                      thrd_cl_active,
 	                      tickrate,
 	                      tool_opts,
 	                      win_w,
@@ -2744,9 +2620,6 @@ handle_command_input(const char            *in,
                      size_t                *statusbar_elems,
                      enum StatusbarElement *statusbar_elem,
                      bool                  *th_vision,
-                     struct ThArgsClient   *tha_cl,
-                     pthread_t             *thrd_cl,
-                     bool                  *thrd_cl_active,
                      float                 *tickrate,
                      struct ToolOptions    *tool_opts,
                      int                   *win_w,
@@ -2789,9 +2662,6 @@ handle_command_input(const char            *in,
 		               statusbar_elems,
 		               statusbar_elem,
 		               th_vision,
-		               tha_cl,
-		               thrd_cl,
-		               thrd_cl_active,
 		               tickrate,
 		               tool_opts,
 		               win_w,
@@ -2866,9 +2736,6 @@ handle_input(
              enum StatusbarElement *statusbar_elem,
              float                 *tickrate,
              bool                  *th_vision,
-             struct ThArgsClient   *tha_cl,
-             pthread_t             *thrd_cl,
-             bool                  *thrd_cl_active,
              struct ToolOptions    *tool_opts,
              int                   *win_w,
              struct World          *world,
@@ -2932,15 +2799,12 @@ handle_input(
 				break;
 
 			case SDLK_F7:
-				quickload(active,
-				          cl,
+				quickload(cl,
 				          cwd,
 				          feedback,
 				          feedback_expiration,
 				          na,
 				          now,
-				          thrd_cl,
-				          thrd_cl_active,
 				          world,
 				          world_name);
 
@@ -2982,9 +2846,6 @@ handle_input(
 				               statusbar_elems,
 				               statusbar_elem,
 				               th_vision,
-				               tha_cl,
-				               thrd_cl,
-				               thrd_cl_active,
 				               tickrate,
 				               tool_opts,
 				               win_w,
@@ -3094,7 +2955,6 @@ handle_input(
 			                         tool_opts,
 			                         world)) {
 				handle_normal_csi_input(input,
-				                        active,
 				                        cl,
 				                        cwd,
 				                        delta,
@@ -3112,8 +2972,6 @@ handle_input(
 				                        statusbar_elems,
 				                        statusbar_elem,
 				                        *th_vision,
-				                        thrd_cl,
-				                        thrd_cl_active,
 				                        tool_opts,
 				                        *win_w,
 				                        world,
@@ -3143,9 +3001,6 @@ handle_input(
 			                     statusbar_elems,
 			                     statusbar_elem,
 			                     th_vision,
-			                     tha_cl,
-			                     thrd_cl,
-			                     thrd_cl_active,
 			                     tickrate,
 			                     tool_opts,
 			                     win_w,
@@ -3346,7 +3201,6 @@ handle_mouse_input(const char           *in,
 #else
 void
 handle_normal_csi_input(const char            *in,
-                        bool                  *active,
                         struct Client         *cl,
                         const char            *cwd,
                         const float            delta,
@@ -3364,8 +3218,6 @@ handle_normal_csi_input(const char            *in,
                         size_t                *statusbar_elems,
                         enum StatusbarElement *statusbar_elem,
                         const bool             th_vision,
-                        pthread_t             *thrd_cl,
-                        bool                  *thrd_cl_active,
                         struct ToolOptions    *tool_opts,
                         const int              win_w,
                         struct World          *world,
@@ -3417,15 +3269,12 @@ handle_normal_csi_input(const char            *in,
 		command_save_core(cwd, *world, world_name);
 		set_feedback(feedback, feedback_expiration, now, "World saved");
 	} else if (strcmp(in, CSI_KEY_F7) == 0) {
-		quickload(active,
-		          cl,
+		quickload(cl,
 		          cwd,
 		          feedback,
 		          feedback_expiration,
 		          na,
 		          now,
-		          thrd_cl,
-		          thrd_cl_active,
 		          world,
 		          world_name);
 
@@ -3970,9 +3819,6 @@ handle_simple_command(const char             *cmdline,
                       size_t                 *statusbar_elems,
                       enum StatusbarElement  *statusbar_elem,
                       bool                   *th_vision,
-                      struct ThArgsClient    *tha_cl,
-                      pthread_t              *thrd_cl,
-                      bool                   *thrd_cl_active,
                       float                  *tickrate,
                       struct ToolOptions     *tool_opts,
                       int                    *win_w,
@@ -4010,11 +3856,7 @@ handle_simple_command(const char             *cmdline,
 		World_clear(world);
 	} else if (strcmp(cmdline, CMD_CONNECT) == 0 ||
 	           strcmp(cmdline, CMD_CONNECT_SHORT) == 0) {
-		command_disconnect_core(active,
-		                        cl,
-		                        na,
-		                        thrd_cl,
-		                        thrd_cl_active);
+		command_disconnect_core(cl, na);
 
 		na->host = STD_NET_HOST;
 		na->port = STD_NET_PORT;
@@ -4023,7 +3865,6 @@ handle_simple_command(const char             *cmdline,
 		                font,
 #else
 #endif
-		                active,
 		                cl,
 		                feedback,
 		                feedback_expiration,
@@ -4031,9 +3872,6 @@ handle_simple_command(const char             *cmdline,
 		                now,
 		                statusbar_elems,
 		                statusbar_elem,
-		                tha_cl,
-		                thrd_cl,
-		                thrd_cl_active,
 		                win_w,
 		                world,
 		                world_name);
@@ -4061,11 +3899,7 @@ handle_simple_command(const char             *cmdline,
 			return;
 		}
 
-		command_disconnect_core(active,
-		                        cl,
-		                        na,
-		                        thrd_cl,
-		                        thrd_cl_active);
+		command_disconnect_core(cl, na);
 
 		handle_statusbar_resize(
 #ifdef BACKEND_SDL
@@ -4090,23 +3924,16 @@ handle_simple_command(const char             *cmdline,
 		tool_opts->sel_tool = TOOL_HEATER;
 	} else if (strcmp(cmdline, CMD_LOAD) == 0 ||
 	           strcmp(cmdline, CMD_LOAD_SHORT) == 0) {
-		quickload(active,
-		          cl,
+		quickload(cl,
 		          cwd,
 		          feedback,
 		          feedback_expiration,
 		          na,
 		          now,
-		          thrd_cl,
-		          thrd_cl_active,
 		          world,
 		          world_name);
 	} else if (strcmp(cmdline, CMD_NEW) == 0) {
-		command_disconnect_core(active,
-		                        cl,
-		                        na,
-		                        thrd_cl,
-		                        thrd_cl_active);
+		command_disconnect_core(cl, na);
 
 		command_new(
 #ifdef BACKEND_SDL
@@ -4340,28 +4167,52 @@ handle_world_resize(
 }
 
 void
-quickload(bool            *active,
-          struct Client   *cl,
+net_tick(struct Client          *cl,
+         char                  **feedback,
+         NSecs                  *feedback_expiration,
+#ifdef BACKEND_SDL
+         TTF_Font               *font,
+#endif
+         struct NetAddr         *na,
+         const NSecs             now,
+         size_t                 *statusbar_elems,
+         enum StatusbarElement  *statusbar_elem,
+         const int               win_w,
+         struct World           *world,
+         const char             *world_name)
+{
+	if (Client_tick(cl, now, world) != NE_OKAY) {
+		NetAddr_free(na);
+		handle_statusbar_resize(
+#ifdef BACKEND_SDL
+			                font,
+#endif
+			                na->host,
+			                statusbar_elems,
+			                statusbar_elem,
+			                win_w,
+			                world_name);
+
+		set_feedback(feedback,
+			     feedback_expiration,
+			     now,
+			     "Disconnected from server.");
+	}
+}
+
+void
+quickload(struct Client   *cl,
           const char      *cwd,
           char           **feedback,
           NSecs           *feedback_expiration,
           struct NetAddr  *na,
           const NSecs      now,
-          pthread_t       *thrd_cl,
-          bool            *thrd_cl_active,
           struct World    *world,
           const char      *world_name)
 {
 	struct World tempworld;
 
-	command_load_core(active,
-	                  cl,
-	                  cwd,
-	                  na,
-	                  thrd_cl,
-	                  thrd_cl_active,
-	                  &tempworld,
-	                  world_name);
+	command_load_core(cl, cwd, na, &tempworld, world_name);
 	if (0 == tempworld.w ||
 	    0 == tempworld.h) {
 		set_feedback(feedback, feedback_expiration, now,
@@ -4634,47 +4485,6 @@ set_feedback(char          **feedback,
 {
 	*feedback = str;
 	*feedback_expiration = now + (NANOS_PER_SEC * FEEDBACK_LIFETIME);
-}
-
-void*
-thrdfn_cl(void *arg)
-{
-	struct ThArgsClient *args = arg;
-	NSecs                last_tick = 0;
-	NSecs                now = 0;
-
-	*args->thrd_active = true;
-
-	while (*args->active) {
-		now = get_now();
-		if (now - last_tick < (NSecs) (NANOS_PER_SEC / NET_TICKRATE)) {
-			continue;
-		}
-		last_tick = now;
-
-		if (Client_tick(args->cl, now, args->w) != NE_OKAY) {
-			NetAddr_free(args->na);
-			handle_statusbar_resize(
-#ifdef BACKEND_SDL
-			                        args->font,
-#endif
-			                        args->na->host,
-			                        args->statusbar_elems,
-			                        args->statusbar_elem,
-			                        *args->win_w,
-			                        args->world_name);
-
-			set_feedback(args->feedback,
-			             args->feedback_expiration,
-			             now,
-			             "Disconnected from server.");
-			break;
-		}
-	}
-
-	*args->thrd_active = false;
-
-	return NULL;
 }
 
 void
@@ -5154,9 +4964,6 @@ main(int    argc,
 	NSecs                  now = 0;
 	size_t                 statusbar_elems = 0;
 	enum StatusbarElement  statusbar_elem[ARRLEN(STATUSBAR_DISPLAY_PRIORITY)];
-	pthread_t              thrd_cl = 0;
-	bool                   thrd_cl_active = false;
-	struct ThArgsClient    tha_cl;
 	bool                   th_vision = false;
 	float                  tickrate = STD_TICKRATE;
 	struct ToolOptions     tool_opts;
@@ -5268,7 +5075,6 @@ main(int    argc,
 		                font,
 #else
 #endif
-		                &active,
 		                &cl,
 		                &feedback,
 		                &feedback_expiration,
@@ -5276,9 +5082,6 @@ main(int    argc,
 		                now,
 		                &statusbar_elems,
 		                statusbar_elem,
-		                &tha_cl,
-		                &thrd_cl,
-		                &thrd_cl_active,
 		                &win_w,
 		                &world,
 		                world_name);
@@ -5297,14 +5100,7 @@ main(int    argc,
 			world = World_load(file);
 			fclose(file);
 		} else {
-			command_load_core(&active,
-			                  &cl,
-			                  cwd,
-			                  &na,
-			                  &thrd_cl,
-			                  &thrd_cl_active,
-			                  &world,
-			                  WORLDNAME_NEW);
+			command_load_core(&cl, cwd, &na, &world, WORLDNAME_NEW);
 		}
 
 		if (0 == world.w ||
@@ -5396,9 +5192,6 @@ main(int    argc,
 		             statusbar_elem,
 		             &tickrate,
 		             &th_vision,
-		             &tha_cl,
-		             &thrd_cl,
-		             &thrd_cl_active,
 		             &tool_opts,
 		             &win_w,
 		             &world,
@@ -5412,6 +5205,22 @@ main(int    argc,
 #endif
 		if (now - last_tick >= (NSecs) (NANOS_PER_SEC / tickrate)) {
 			last_tick = now;
+
+			if (NULL != na.host) {
+				net_tick(&cl,
+					 &feedback,
+					 &feedback_expiration,
+#ifdef BACKEND_SDL
+					 &font,
+#endif
+					 &na,
+					 now,
+					 &statusbar_elems,
+					 statusbar_elem,
+					 win_w,
+					 &world,
+					 world_name);
+			}
 
 			World_update(&world, tool_opts.spawn_temperature);
 
@@ -5512,11 +5321,6 @@ main(int    argc,
 	                world_name);
 
 cleanup:
-	active = false;
-	if (true == thrd_cl_active) {
-		pthread_join(thrd_cl, NULL);
-	}
-
 #ifdef BACKEND_SDL
 	SDL_DestroyTexture(world_tx);
 	SDL_StopTextInput(win);

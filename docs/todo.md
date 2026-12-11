@@ -320,16 +320,18 @@ This way clients can make changes to the world.
 - [x] server: add ban, kick, unban commands
 - [x] server: add world temperature command
 
-- [ ] cast ThreadArgs structs to volatile ptrs in thrdfns
-eg desktop/main.c:
-```
-void*
-thrdfn_cl(void *arg)
-{
--	struct ThArgsClient *args = arg;
-+	volatile struct ThArgsClient *args = arg;
-```
-This must be done in server, desktop client, and libextra test
+- [x] desktop client: remove concurrency
+It was naive all along, adds complexity, and hinders optimization.
+volatile does not help with memory sharing.
+That it would is a false observation from an earlier project,
+where it did look like it helped,
+I think that was "remote_control" when it had its dual interface.
+Atomicity is not in C99, and pthread mutex would help but locking is expensive.
+Even if I got a marginal performance gain,
+it's not worth the bugs that have yet to surface from it all.
+
+- [ ] server: remove concurrency or
+make the input loop and extra thread with proper mutex locking
 
 - [ ] server: use `NET_logln` instead of printf, for errors (this is not a purge)
 - [ ] server: add log filepath flag
@@ -338,6 +340,8 @@ This must be done in server, desktop client, and libextra test
 
 - [ ] libextra net: server needs to tell clients the world simrate
 - [ ] libextra net: server needs to tell clients the world temperature
+
+- [ ] libextra net: add server sending spawner info
 
 - [ ] libextra net: "localhost" works but "127.0.0.1" doesn't?
 do any IPs work?
