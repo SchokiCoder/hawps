@@ -330,8 +330,9 @@ Atomicity is not in C99, and pthread mutex would help but locking is expensive.
 Even if I got a marginal performance gain,
 it's not worth the bugs that have yet to surface from it all.
 
-- [ ] server: remove concurrency or
-make the input loop and extra thread with proper mutex locking
+- [x] server: remove concurrency
+Same reasoning as above in a9ecd96f1d39090671a9a016111cdcf11eeb96ff
+Net tickrate command and flag are casualties.
 
 - [ ] server: use `NET_logln` instead of printf, for errors (this is not a purge)
 - [ ] server: add log filepath flag
@@ -343,8 +344,8 @@ make the input loop and extra thread with proper mutex locking
 
 - [ ] libextra net: add server sending spawner info
 
-- [ ] libextra net: "localhost" works but "127.0.0.1" doesn't?
-do any IPs work?
+- [ ] libextra net: "localhost" and "::1" works but "127.0.0.1" doesn't?
+do any IPv4s work?
 
 - [ ] terminal client: do I compile? I don't, don't I?
 

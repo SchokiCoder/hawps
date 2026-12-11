@@ -3,9 +3,9 @@
  */
 
 #define HAWPS_IMPL
+#include <fcntl.h>
 #include <hawps_core.h>
 #include <hawps_extra.h>
-#include <pthread.h>
 
 /* Macros
  */
@@ -21,8 +21,6 @@
 #define CMD_KICK_SHORT              "k"
 #define CMD_NET_SENDRATE            "net_sendrate"
 #define CMD_NET_SENDRATE_SHORT      "nsr"
-#define CMD_NET_TICKRATE            "net_tickrate"
-#define CMD_NET_TICKRATE_SHORT      "ntr"
 #define CMD_QUIT                    "quit"
 #define CMD_QUIT_SHORT              "q"
 #define CMD_SAVE                    "save"
@@ -46,8 +44,6 @@
 #define FLAG_NET_SENDRATE_SHORT      "-nsr"
 #define FLAG_NET_SLOTS               "-net_slots"
 #define FLAG_NET_SLOTS_SHORT         "-nsl"
-#define FLAG_NET_TICKRATE            "-net_tickrate"
-#define FLAG_NET_TICKRATE_SHORT      "-ntr"
 #define FLAG_TICKRATE                "-tickrate"
 #define FLAG_TICKRATE_SHORT          "-tr"
 #define FLAG_WORLD_PATH              "-world_path"
@@ -62,7 +58,6 @@
 #define STD_AUTOSAVE_INTERVAL 30    /* seconds */
 #define STD_NET_PORT          25565
 #define STD_NET_SLOTS         16
-#define STD_NET_TICKRATE      24.0
 #define STD_NEW_WORLD_W       32
 #define STD_NEW_WORLD_H       24
 #define STD_TICKRATE          24.0
@@ -120,10 +115,6 @@ static const char APP_HELP_COMMANDS[] = "Commands:\n"
 "        sets the rate for updating each client's world per second\n"
 "        consider touching this only if absolutely necessary\n"
 "\n"
-"    " CMD_NET_TICKRATE_SHORT " " CMD_NET_TICKRATE " DECIMAL\n"
-"        sets the rate for net handlings per second\n"
-"        consider touching this only if absolutely necessary\n"
-"\n"
 "    " CMD_QUIT_SHORT " " CMD_QUIT "\n"
 "        gracefully shuts down the server\n"
 "\n"
@@ -167,11 +158,6 @@ static const char APP_HELP_FLAGS[] = "Options:\n"
 "        sets the amount of slots to which clients can connect\n"
 "        default: %i\n"
 "\n"
-"    " FLAG_NET_TICKRATE_SHORT " " FLAG_NET_TICKRATE " DECIMAL\n"
-"        sets the rate for net handlings per second\n"
-"        consider touching this only if absolutely necessary\n"
-"        default: %.2f\n"
-"\n"
 "    " FLAG_TICKRATE_SHORT " " FLAG_TICKRATE " DECIMAL\n"
 "        sets the rate for world simulations per second,\n"
 "        affecting the visible speed of the simulation\n"
@@ -213,7 +199,6 @@ handle_args(int      argc,
             int      *net_port,
             float    *net_sendrate,
             size_t   *net_slots,
-            float    *net_tickrate,
             int      *new_world_w,
             int      *new_world_h,
             float    *tickrate,
@@ -245,7 +230,6 @@ handle_args(int      argc,
 			       STD_NET_PORT,
 			       STD_NET_SENDRATE,
 			       STD_NET_SLOTS,
-			       STD_NET_TICKRATE,
 			       STD_TICKRATE,
 			       CELSIUS_TO_KELVIN,
 			       STD_WORLD_TEMPERATURE,
@@ -279,14 +263,6 @@ handle_args(int      argc,
 				return false;
 			}
 			*net_slots = f;
-		} else if (strcmp(argv[i], FLAG_NET_TICKRATE_SHORT) == 0 ||
-		           strcmp(argv[i], FLAG_NET_TICKRATE) == 0) {
-			if (!handle_flag_number_arg(argc, argv,
-			                            &i,
-			                            net_tickrate,
-			                            NR_POSITIVE)) {
-				return false;
-			}
 		} else if (strcmp(argv[i], FLAG_TICKRATE_SHORT) == 0 ||
 		           strcmp(argv[i], FLAG_TICKRATE) == 0) {
 			if (!handle_flag_number_arg(argc, argv,
@@ -344,7 +320,6 @@ handle_command_input(char               *input,
                      size_t              input_len,
                      bool               *active,
                      float              *net_sendrate,
-                     float              *net_tickrate,
                      struct Server      *sv,
                      float              *tickrate,
                      const struct World  wld,
@@ -409,9 +384,6 @@ handle_command_input(char               *input,
 	} else if (strcmp(cmd, CMD_NET_SENDRATE) == 0 ||
 	           strcmp(cmd, CMD_NET_SENDRATE_SHORT) == 0) {
 		handle_number_arg(cmd, arg, net_sendrate, NR_POSITIVE);
-	} else if (strcmp(cmd, CMD_NET_TICKRATE) == 0 ||
-	           strcmp(cmd, CMD_NET_TICKRATE_SHORT) == 0) {
-		handle_number_arg(cmd, arg, net_tickrate, NR_POSITIVE);
 	} else if (strcmp(cmd, CMD_QUIT) == 0 ||
 	           strcmp(cmd, CMD_QUIT_SHORT) == 0) {
 		*active = false;
@@ -456,55 +428,6 @@ save_world(const struct World *w,
 	printf("World saved\n");
 }
 
-void*
-threadfn_server(void *arg)
-{
-	struct ThServerArgs *args = arg;
-	NSecs                last_tick = 0;
-	NSecs                now = 0;
-
-	while (*args->active) {
-		now = get_now();
-		if (now - last_tick < (NSecs) (NANOS_PER_SEC / *args->tickrate)) {
-			continue;
-		}
-		last_tick = now;
-
-		Server_tick(args->sv, now, args->w);
-	}
-
-	return NULL;
-}
-
-void*
-threadfn_world(void *arg)
-{
-	struct ThWorldArgs *args = arg;
-	NSecs               last_tick = 0;
-	NSecs               last_autosave = 0;
-	NSecs               now = 0;
-
-	while (*args->active) {
-		now = get_now();
-		if (now - last_tick < (NSecs) (NANOS_PER_SEC / *args->tickrate)) {
-			continue;
-		}
-		last_tick = now;
-
-		World_update(args->w, *args->world_temperature);
-		World_sim(args->w);
-
-		if (*args->autosave_interval > 0 &&
-		    now - last_autosave >=
-		    NANOS_PER_SEC * *args->autosave_interval) {
-			save_world(args->w, *args->world_path);
-			last_autosave = now;
-		}
-	};
-
-	return NULL;
-}
-
 int
 main(int    argc,
      char **argv)
@@ -515,18 +438,18 @@ main(int    argc,
 	size_t              i;
 	char               *input = NULL;
 	size_t              input_len = 64;
+	NSecs               last_tick = 0;
+	NSecs               last_autosave = 0;
 	int                 net_port = STD_NET_PORT;
 	size_t              net_slots = STD_NET_SLOTS;
-	float               net_tickrate = STD_NET_TICKRATE;
 	int                 new_world_w = STD_NEW_WORLD_W;
 	int                 new_world_h = STD_NEW_WORLD_H;
+	NSecs               now = 0;
 	float               temp_net_sendrate = STD_NET_SENDRATE;
-	pthread_t           th_sv = 0;
-	struct ThServerArgs th_sva;
-	pthread_t           th_w = 0;
-	struct ThWorldArgs  th_wa;
-	float               tickrate = STD_TICKRATE;
+	ssize_t             read_len = 0;
+	int                 stdin_flags = 0;
 	struct Server       sv;
+	float               tickrate = STD_TICKRATE;
 	struct World        w;
 	char               *world_path = STD_WORLD_PATH;
 	float               world_temperature = STD_WORLD_TEMPERATURE;
@@ -536,7 +459,6 @@ main(int    argc,
 	                &net_port,
 	                &temp_net_sendrate,
 	                &net_slots,
-	                &net_tickrate,
 	                &new_world_w,
 	                &new_world_h,
 	                &tickrate,
@@ -547,18 +469,6 @@ main(int    argc,
 
 	hawps_core_init();
 	hawps_extra_init();
-
-	th_wa.active = &active;
-	th_wa.autosave_interval = &autosave_interval;
-	th_wa.tickrate = &tickrate;
-	th_wa.w = &w;
-	th_wa.world_path = &world_path;
-	th_wa.world_temperature = &world_temperature;
-
-	th_sva.active = &active;
-	th_sva.sv = &sv;
-	th_sva.tickrate = &net_tickrate;
-	th_sva.w = &w;
 
 	file = fopen(world_path, "r");
 	if (NULL == file) {
@@ -582,36 +492,53 @@ main(int    argc,
 	}
 	sv.sendrate = temp_net_sendrate;
 
-	if (pthread_create(&th_w, NULL, threadfn_world, &th_wa) != 0 ||
-	    pthread_create(&th_sv, NULL, threadfn_server, &th_sva) != 0) {
-		fprintf(stderr, "Couldn't create threads\n");
-		goto cleanup;
-	}
+	stdin_flags = fcntl(STDIN_FILENO, F_GETFL);
+	fcntl(STDIN_FILENO, F_SETFL, stdin_flags | O_NONBLOCK);
 
 	printf("Welcome\n"
-	       "Enter '%s' or '%s' to see all available commands\n",
+	       "Enter '%s' or '%s' to see all available commands\n"
+	       "> ",
 	       CMD_HELP, CMD_HELP_SHORT);
 
 	while (active) {
-		printf("> ");
-		getline(&input, &input_len, stdin);
-		handle_command_input(input, input_len,
-		                     &active,
-		                     &sv.sendrate,
-		                     &net_tickrate,
-		                     &sv,
-		                     &tickrate,
-		                     w,
-		                     world_path,
-		                     &world_temperature);
+		now = get_now();
+		if (now - last_tick < (NSecs) (NANOS_PER_SEC / tickrate)) {
+			continue;
+		}
+		last_tick = now;
+
+		World_update(&w, world_temperature);
+		World_sim(&w);
+
+		if (autosave_interval > 0 &&
+		    now - last_autosave >= NANOS_PER_SEC * autosave_interval) {
+			save_world(&w, world_path);
+			last_autosave = now;
+		}
+
+		Server_tick(&sv, now, &w);
+
+		errno = 0;
+		read_len = getline(&input, &input_len, stdin);
+		if (read_len >= 0) {
+			handle_command_input(input, input_len,
+				             &active,
+				             &sv.sendrate,
+				             &sv,
+				             &tickrate,
+				             w,
+				             world_path,
+				             &world_temperature);
+			printf("> ");
+		} else if (EAGAIN == errno || EWOULDBLOCK == errno) {
+			clearerr(stdin);
+		}
 		free(input);
 		input = NULL;
 	}
 
-	pthread_join(th_sv, NULL);
-	pthread_join(th_w, NULL);
-
 cleanup:
+	fcntl(STDIN_FILENO, F_SETFL, stdin_flags);
 	Server_free(&sv);
 	World_free(&w);
 
