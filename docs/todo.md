@@ -341,7 +341,7 @@ You may take a look at the doc, though it might receive updates:
 <https://github.com/SchokiCoder/smng/blob/c42ff313bce29636fd0bb3a56d894219c2027f3a/docs/c_code_style.md>
 
 - [x] server: use `NET_logln` instead of printf for reocurring feedback
-- [ ] server: add log filepath flag
+- [x] server: add log filepath flag
 
 - [ ] enforce SDB c code style in lib extra
 spot violations with:  

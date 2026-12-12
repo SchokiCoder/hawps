@@ -38,6 +38,8 @@
 #define FLAG_AUTOSAVE_INTERVAL_SHORT "-asvi"
 #define FLAG_HELP                    "-help"
 #define FLAG_HELP_SHORT              "-h"
+#define FLAG_LOG_PATH                "-log_path"
+#define FLAG_LOG_PATH_SHORT          "-lfp"
 #define FLAG_NET_PORT                "-net_port"
 #define FLAG_NET_PORT_SHORT          "-np"
 #define FLAG_NET_SENDRATE            "-net_sendrate"
@@ -56,6 +58,7 @@
 #define FLAG_WORLD_H_SHORT           "-wldh"
 
 #define STD_AUTOSAVE_INTERVAL 30    /* seconds */
+#define STD_LOG_PATH          APP_NAME "_log.txt"
 #define STD_NET_PORT          25565
 #define STD_NET_SLOTS         16
 #define STD_NEW_WORLD_W       32
@@ -145,6 +148,10 @@ static const char APP_HELP_FLAGS[] = "Options:\n"
 "    " FLAG_HELP_SHORT " " FLAG_HELP "\n"
 "        prints this message then exits\n"
 "\n"
+"    " FLAG_LOG_PATH_SHORT " " FLAG_LOG_PATH " TEXT\n"
+"        sets the file to which log output is written\n"
+"        default: '" STD_LOG_PATH "'\n"
+"\n"
 "    " FLAG_NET_PORT_SHORT " " FLAG_NET_PORT "\n"
 "        sets the network port\n"
 "        default: %i\n"
@@ -196,6 +203,7 @@ bool
 handle_args(int      argc,
             char   **argv,
             int      *autosave_interval,
+            char    **log_path,
             int      *net_port,
             float    *net_sendrate,
             size_t   *net_slots,
@@ -237,6 +245,13 @@ handle_args(int      argc,
 			       STD_NEW_WORLD_H);
 			printf(APP_HELP_COMMANDS);
 			return false;
+		} else if (strcmp(argv[i], FLAG_LOG_PATH) == 0 ||
+		           strcmp(argv[i], FLAG_LOG_PATH_SHORT) == 0) {
+			if (!check_flag_arg(argc, argv, i)) {
+				return false;
+			}
+			i++;
+			*log_path = argv[i];
 		} else if (strcmp(argv[i], FLAG_NET_PORT_SHORT) == 0 ||
 		           strcmp(argv[i], FLAG_NET_PORT) == 0) {
 			if (!handle_flag_number_arg(argc, argv,
@@ -438,6 +453,7 @@ main(int    argc,
 	size_t              input_len = 64;
 	NSecs               last_tick = 0;
 	NSecs               last_autosave = 0;
+	char               *log_path = STD_LOG_PATH;
 	int                 net_port = STD_NET_PORT;
 	size_t              net_slots = STD_NET_SLOTS;
 	int                 new_world_w = STD_NEW_WORLD_W;
@@ -454,6 +470,7 @@ main(int    argc,
 
 	if (handle_args(argc, argv,
 	                &autosave_interval,
+	                &log_path,
 	                &net_port,
 	                &temp_net_sendrate,
 	                &net_slots,
@@ -467,6 +484,12 @@ main(int    argc,
 
 	hawpsCoreInit();
 	hawps_extra_init();
+
+	net_log = fopen(log_path, "a");
+	if (NULL == net_log) {
+		fprintf(stderr, "Couldn't open log file\n");
+		goto cleanup;
+	}
 
 	file = fopen(world_path, "r");
 	if (NULL == file) {
@@ -539,6 +562,9 @@ cleanup:
 	fcntl(STDIN_FILENO, F_SETFL, stdin_flags);
 	Server_free(&sv);
 	WorldFree(&w);
+	if (NULL != net_log) {
+		fclose(net_log);
+	}
 
 	return 0;
 }
