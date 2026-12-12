@@ -6,7 +6,7 @@ BIN_DESTDIR:="/usr/local/bin"
 #BIN_DESTDIR:="$(HOME)/.local/bin"
 
 # comment out to use terminal backend
-CLIENT_DESKTOP_BACKEND:=-D BACKEND_SDL
+#CLIENT_DESKTOP_BACKEND:=-D BACKEND_SDL
 
 
 
@@ -26,7 +26,7 @@ APP_LICENSE_URL  :=https://mozilla.org/MPL/2.0
 APP_REPOSITORY   :=https://github.com/SchokiCoder/hawps
 
 CC              :=cc
-C_FLAGS         :=-std=c99 -pedantic -Wall -Wextra -Wvla -Wno-unused-variable -Wimplicit-fallthrough
+C_FLAGS         :=-std=c99 -pedantic -Wall -Wextra -Wvla -Wno-unused-variable -Wimplicit-fallthrough -Wstrict-prototypes
 C_FLAGS_DEBUG   :=$(C_FLAGS) -fsanitize=address,undefined -g
 C_FLAGS_PROFILE :=$(C_FLAGS) -g -O3 -pg
 C_FLAGS_RELEASE :=$(C_FLAGS) -O3

@@ -334,6 +334,8 @@ it's not worth the bugs that have yet to surface from it all.
 Same reasoning as above in a9ecd96f1d39090671a9a016111cdcf11eeb96ff
 Net tickrate command and flag are casualties.
 
+- [x] fix strict prototype warnings
+
 - [ ] server: use `NET_logln` instead of printf, for errors (this is not a purge)
 - [ ] server: add log filepath flag
 

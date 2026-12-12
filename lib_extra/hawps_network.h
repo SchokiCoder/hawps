@@ -197,7 +197,7 @@ static FILE *net_log = NULL;
  */
 
 struct Client
-Client_new();
+Client_new(void);
 
 enum NetError
 Client_connect(struct Client *c,
@@ -269,7 +269,7 @@ NET_logln(char *fmt,
           ...);
 
 struct NetAddr
-NetAddr_new();
+NetAddr_new(void);
 
 struct NetAddr
 NetAddr_from_str(const char *str);
@@ -369,7 +369,7 @@ sockaddr_equal(const struct sockaddr a,
 #ifdef HAWPS_IMPL
 
 struct Client
-Client_new()
+Client_new(void)
 {
 	struct Client ret;
 
@@ -791,7 +791,7 @@ NET_logln(char *fmt,
 }
 
 struct NetAddr
-NetAddr_new()
+NetAddr_new(void)
 {
 	struct NetAddr ret = {
 		.host_size = 0,
