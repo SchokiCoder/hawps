@@ -418,14 +418,12 @@ save_world(const struct World *w,
 
 	file = fopen(world_path, "w");
 	if (NULL == file) {
-		printf("World could not be saved\n");
+		NET_logln("World could not be saved");
 		return;
 	}
 
 	WorldSave(*w, file);
 	fclose(file);
-
-	printf("World saved\n");
 }
 
 int
@@ -483,7 +481,7 @@ main(int    argc,
 	    0 == w.h) {
 		w = WorldNew(new_world_w, new_world_h);
 	} else {
-		printf("World successfully loaded\n");
+		NET_logln("World successfully loaded");
 	}
 
 	if (Server_new(&sv, net_slots, net_port, w.w, w.h) != NE_OKAY) {
