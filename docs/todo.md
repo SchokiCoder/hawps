@@ -343,11 +343,12 @@ You may take a look at the doc, though it might receive updates:
 - [x] server: use `NET_logln` instead of printf for reocurring feedback
 - [x] server: add log filepath flag
 
-- [ ] enforce SDB c code style in lib extra
-spot violations with:  
-`grep -P "\t\ " lib_core/*`
-`grep -P "[a-z,A-Z]_[a-z]" lib_core/*`
+- [x] enforce SDB c code style in lib extra
+
 - [ ] enforce SDB c code style in server
+spot violations with:  
+`grep -P "\t\ " server/*`
+`grep -P "[a-z,A-Z]_[a-z]" server/*`
 - [ ] enforce SDB c code style in desktop client
 
 - [ ] server: add list command (list connections and activity status)

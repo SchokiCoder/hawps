@@ -12,7 +12,7 @@
  */
 
 #define GLOW_MAX_ALPHA 200
-#define GLOW_RANGE     78  /* Kelvin / 100 */
+#define GLOW_RANGES    78  /* Kelvin / 100 */
 
 /* Types
  */
@@ -42,9 +42,9 @@ struct RgbaFloat {
 /* Constants
  */
 
-static const struct GlowRangeDef glow_ranges[] = {
+static const struct GlowRangeDef glowRange[] = {
 	{.i = 0, .r = 0, .g = 0, .b = 0, .a = 0},
-	{.i = 7,  .r = 255, .g = 0,   .b = 0,   .a = 0}, // draper point
+	{.i = 7,  .r = 255, .g = 0,   .b = 0,   .a = 0}, /* draper point */
 	{.i = 40, .r = 255, .g = 0,   .b = 0,   .a = GLOW_MAX_ALPHA},
 	{.i = 44, .r = 255, .g = 0,   .b = 0,   .a = GLOW_MAX_ALPHA},
 	{.i = 46, .r = 255, .g = 127, .b = 0,   .a = GLOW_MAX_ALPHA},
@@ -64,7 +64,7 @@ static const struct GlowRangeDef glow_ranges[] = {
 /* Global variables
  */
 
-struct Rgba glow_colors[GLOW_RANGE];
+struct Rgba glowColors[GLOW_RANGES];
 
 /* Function declarations
  */
@@ -74,20 +74,22 @@ struct Rgba glow_colors[GLOW_RANGE];
  * which we then iterate through based on dot temperature.
  */
 void
-glowcolor_init(void);
+glowcolorInit(void);
 
 static float
-glow_range_def_to_glow_color_step(const float i1,
-                                  const float c1,
-                                  const float i2,
-                                  const float c2);
+glowRangeDefToGlowColorStep(
+	const float i1,
+	const float c1,
+	const float i2,
+	const float c2);
 
 struct Rgba
-Rgba_blend(const struct Rgba src,
-           const struct Rgba dest);
+RgbaBlend(
+	const struct Rgba src,
+	const struct Rgba dest);
 
 struct Rgba
-Rgba_from_thermo(const float thermo);
+RgbaFromThermo(const float thermo);
 
 /* Function definitions
  */
@@ -95,7 +97,7 @@ Rgba_from_thermo(const float thermo);
 #ifdef HAWPS_IMPL
 
 void
-glowcolor_init(void)
+glowcolorInit(void)
 {
 	int a;
 	int b;
@@ -103,70 +105,72 @@ glowcolor_init(void)
 	float gStep;
 	float bStep;
 	float aStep;
-	struct RgbaFloat temp_glow_colors[GLOW_RANGE];
+	struct RgbaFloat tempGlowColors[GLOW_RANGES];
 
-	glow_colors[0].r = 0;
-	glow_colors[0].g = 0;
-	glow_colors[0].b = 0;
-	glow_colors[0].a = 0;
+	glowColors[0].r = 0;
+	glowColors[0].g = 0;
+	glowColors[0].b = 0;
+	glowColors[0].a = 0;
 
-	temp_glow_colors[0].r = 0.0;
-	temp_glow_colors[0].g = 0.0;
-	temp_glow_colors[0].b = 0.0;
-	temp_glow_colors[0].a = 0.0;
+	tempGlowColors[0].r = 0.0;
+	tempGlowColors[0].g = 0.0;
+	tempGlowColors[0].b = 0.0;
+	tempGlowColors[0].a = 0.0;
 
 	a = 1;
 	b = 0;
-	for (; a < GLOW_RANGE; a++) {
+	for (; a < GLOW_RANGES; a++) {
 
-		if (a > glow_ranges[b].i) {
+		if (a > glowRange[b].i) {
 			b++;
-			rStep = glow_range_def_to_glow_color_step(
-				glow_ranges[b - 1].i,
-				glow_ranges[b - 1].r,
-				glow_ranges[b].i,
-				glow_ranges[b].r);
-			gStep = glow_range_def_to_glow_color_step(
-				glow_ranges[b - 1].i,
-				glow_ranges[b - 1].g,
-				glow_ranges[b].i,
-				glow_ranges[b].g);
-			bStep = glow_range_def_to_glow_color_step(
-				glow_ranges[b - 1].i,
-				glow_ranges[b - 1].b,
-				glow_ranges[b].i,
-				glow_ranges[b].b);
-			aStep = glow_range_def_to_glow_color_step(
-				glow_ranges[b - 1].i,
-				glow_ranges[b - 1].a,
-				glow_ranges[b].i,
-				glow_ranges[b].a);
+			rStep = glowRangeDefToGlowColorStep(
+				glowRange[b - 1].i,
+				glowRange[b - 1].r,
+				glowRange[b].i,
+				glowRange[b].r);
+			gStep = glowRangeDefToGlowColorStep(
+				glowRange[b - 1].i,
+				glowRange[b - 1].g,
+				glowRange[b].i,
+				glowRange[b].g);
+			bStep = glowRangeDefToGlowColorStep(
+				glowRange[b - 1].i,
+				glowRange[b - 1].b,
+				glowRange[b].i,
+				glowRange[b].b);
+			aStep = glowRangeDefToGlowColorStep(
+				glowRange[b - 1].i,
+				glowRange[b - 1].a,
+				glowRange[b].i,
+				glowRange[b].a);
 		}
 
-		temp_glow_colors[a].r = temp_glow_colors[a - 1].r + rStep;
-		temp_glow_colors[a].g = temp_glow_colors[a - 1].g + gStep;
-		temp_glow_colors[a].b = temp_glow_colors[a - 1].b + bStep;
-		temp_glow_colors[a].a = temp_glow_colors[a - 1].a + aStep;
+		tempGlowColors[a].r = tempGlowColors[a - 1].r + rStep;
+		tempGlowColors[a].g = tempGlowColors[a - 1].g + gStep;
+		tempGlowColors[a].b = tempGlowColors[a - 1].b + bStep;
+		tempGlowColors[a].a = tempGlowColors[a - 1].a + aStep;
 
-		glow_colors[a].r = temp_glow_colors[a].r;
-		glow_colors[a].g = temp_glow_colors[a].g;
-		glow_colors[a].b = temp_glow_colors[a].b;
-		glow_colors[a].a = temp_glow_colors[a].a;
+		glowColors[a].r = tempGlowColors[a].r;
+		glowColors[a].g = tempGlowColors[a].g;
+		glowColors[a].b = tempGlowColors[a].b;
+		glowColors[a].a = tempGlowColors[a].a;
 	}
 }
 
 static float
-glow_range_def_to_glow_color_step(const float i1,
-                                  const float c1,
-                                  const float i2,
-                                  const float c2)
+glowRangeDefToGlowColorStep(
+	const float i1,
+	const float c1,
+	const float i2,
+	const float c2)
 {
 	return (c2 - c1) / (i2 - i1);
 }
 
 struct Rgba
-Rgba_blend(const struct Rgba src,
-           const struct Rgba dest)
+RgbaBlend(
+	const struct Rgba src,
+	const struct Rgba dest)
 {
 	struct Rgba ret;
 
@@ -179,14 +183,14 @@ Rgba_blend(const struct Rgba src,
 }
 
 struct Rgba
-Rgba_from_thermo(const float thermo)
+RgbaFromThermo(const float thermo)
 {
 	struct Rgba ret = {.r = 0, .g = 0, .b = 0, .a = 0};
-	int glow_index;
+	int glowIndex;
 
-	glow_index = (int)(thermo / 100.0);
-	if (glow_index < GLOW_RANGE) {
-		ret = glow_colors[glow_index];
+	glowIndex = (int)(thermo / 100.0);
+	if (glowIndex < GLOW_RANGES) {
+		ret = glowColors[glowIndex];
 	}
 
 	return ret;

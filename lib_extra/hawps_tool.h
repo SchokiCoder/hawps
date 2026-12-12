@@ -15,6 +15,12 @@ enum Tool {
 	TOOL_COUNT
 };
 
-static const char *TOOL_NAME[] = {"Brush", "Spawner", "Eraser", "Heater", "Cooler"};
+static const char *TOOL_NAME[] = {
+	"Brush",
+	"Spawner",
+	"Eraser",
+	"Heater",
+	"Cooler",
+};
 
 #endif /* _HAWPS_TOOL_H */

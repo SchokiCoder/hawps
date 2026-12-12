@@ -223,7 +223,7 @@ handle_args(int      argc,
 			return false;
 		} else if (strcmp(argv[i], FLAG_AUTOSAVE_INTERVAL_SHORT) == 0 ||
 		           strcmp(argv[i], FLAG_AUTOSAVE_INTERVAL) == 0) {
-			if (!handle_flag_number_arg(argc, argv,
+			if (!handleFlagNumberArg(argc, argv,
 			                            &i,
 			                            &f,
 			                            NR_NOT_NEGATIVE)) {
@@ -247,14 +247,14 @@ handle_args(int      argc,
 			return false;
 		} else if (strcmp(argv[i], FLAG_LOG_PATH) == 0 ||
 		           strcmp(argv[i], FLAG_LOG_PATH_SHORT) == 0) {
-			if (!check_flag_arg(argc, argv, i)) {
+			if (!checkFlagArg(argc, argv, i)) {
 				return false;
 			}
 			i++;
 			*log_path = argv[i];
 		} else if (strcmp(argv[i], FLAG_NET_PORT_SHORT) == 0 ||
 		           strcmp(argv[i], FLAG_NET_PORT) == 0) {
-			if (!handle_flag_number_arg(argc, argv,
+			if (!handleFlagNumberArg(argc, argv,
 			                            &i,
 			                            &f,
 			                            NR_POSITIVE)) {
@@ -263,7 +263,7 @@ handle_args(int      argc,
 			*net_port = f;
 		} else if (strcmp(argv[i], FLAG_NET_SENDRATE_SHORT) == 0 ||
 		           strcmp(argv[i], FLAG_NET_SENDRATE) == 0) {
-			if (!handle_flag_number_arg(argc, argv,
+			if (!handleFlagNumberArg(argc, argv,
 			                            &i,
 			                            net_sendrate,
 			                            NR_POSITIVE)) {
@@ -271,7 +271,7 @@ handle_args(int      argc,
 			}
 		} else if (strcmp(argv[i], FLAG_NET_SLOTS_SHORT) == 0 ||
 		           strcmp(argv[i], FLAG_NET_SLOTS) == 0) {
-			if (!handle_flag_number_arg(argc, argv,
+			if (!handleFlagNumberArg(argc, argv,
 			                            &i,
 			                            &f,
 			                            NR_POSITIVE)) {
@@ -280,7 +280,7 @@ handle_args(int      argc,
 			*net_slots = f;
 		} else if (strcmp(argv[i], FLAG_TICKRATE_SHORT) == 0 ||
 		           strcmp(argv[i], FLAG_TICKRATE) == 0) {
-			if (!handle_flag_number_arg(argc, argv,
+			if (!handleFlagNumberArg(argc, argv,
 			                            &i,
 			                            tickrate,
 			                            NR_POSITIVE)) {
@@ -288,14 +288,14 @@ handle_args(int      argc,
 			}
 		} else if (strcmp(argv[i], FLAG_WORLD_PATH) == 0 ||
 		           strcmp(argv[i], FLAG_WORLD_PATH_SHORT) == 0) {
-			if (!check_flag_arg(argc, argv, i)) {
+			if (!checkFlagArg(argc, argv, i)) {
 				return false;
 			}
 			i++;
 			*world_path = argv[i];
 		} else if (strcmp(argv[i], FLAG_WORLD_TEMPERATURE_SHORT) == 0 ||
 		           strcmp(argv[i], FLAG_WORLD_TEMPERATURE) == 0) {
-			if (!handle_flag_number_arg(argc, argv,
+			if (!handleFlagNumberArg(argc, argv,
 			                            &i,
 			                            world_temperature,
 			                            NR_POSITIVE)) {
@@ -303,7 +303,7 @@ handle_args(int      argc,
 			}
 		} else if (strcmp(argv[i], FLAG_WORLD_W_SHORT) == 0 ||
 		           strcmp(argv[i], FLAG_WORLD_W) == 0) {
-			if (!handle_flag_number_arg(argc, argv,
+			if (!handleFlagNumberArg(argc, argv,
 			                            &i,
 			                            &f,
 			                            NR_POSITIVE)) {
@@ -312,7 +312,7 @@ handle_args(int      argc,
 			*new_world_w = f;
 		} else if (strcmp(argv[i], FLAG_WORLD_H_SHORT) == 0 ||
 		           strcmp(argv[i], FLAG_WORLD_H) == 0) {
-			if (!handle_flag_number_arg(argc, argv,
+			if (!handleFlagNumberArg(argc, argv,
 			                            &i,
 			                            &f,
 			                            NR_POSITIVE)) {
@@ -375,13 +375,13 @@ handle_command_input(char               *input,
 			return;
 		}
 
-		cl_id = Server_get_client_id_by_ip(sv, arg);
-		if (cl_id > sv->cl_slots) {
+		cl_id = ServerGetClientIdByIp(sv, arg);
+		if (cl_id > sv->clSlots) {
 			printf("Client \"%s\" not found\n", arg);
 			return;
 		}
 
-		Server_ban_client(sv, cl_id);
+		ServerBanClient(sv, cl_id);
 	} else if (strcmp(cmd, CMD_KICK) == 0 ||
 	           strcmp(cmd, CMD_KICK_SHORT) == 0) {
 		if (NULL == arg) {
@@ -389,26 +389,26 @@ handle_command_input(char               *input,
 			return;
 		}
 
-		cl_id = Server_get_client_id_by_ip(sv, arg);
-		if (cl_id > sv->cl_slots) {
+		cl_id = ServerGetClientIdByIp(sv, arg);
+		if (cl_id > sv->clSlots) {
 			printf("Client \"%s\" not found\n", arg);
 			return;
 		}
 
-		Server_disconnect_client(sv, cl_id, MT_KICK);
+		ServerDisconnectClient(sv, cl_id, MT_KICK);
 	} else if (strcmp(cmd, CMD_NET_SENDRATE) == 0 ||
 	           strcmp(cmd, CMD_NET_SENDRATE_SHORT) == 0) {
-		handle_number_arg(cmd, arg, net_sendrate, NR_POSITIVE);
+		handleNumberArg(cmd, arg, net_sendrate, NR_POSITIVE);
 	} else if (strcmp(cmd, CMD_QUIT) == 0 ||
 	           strcmp(cmd, CMD_QUIT_SHORT) == 0) {
 		*active = false;
-		Server_shutdown(sv);
+		ServerShutdown(sv);
 	} else if (strcmp(cmd, CMD_SAVE) == 0 ||
 	           strcmp(cmd, CMD_SAVE_SHORT) == 0) {
 		save_world(&wld, world_path);
 	} else if (strcmp(cmd, CMD_TICKRATE) == 0 ||
 	           strcmp(cmd, CMD_TICKRATE_SHORT) == 0) {
-		handle_number_arg(cmd, arg, tickrate, NR_POSITIVE);
+		handleNumberArg(cmd, arg, tickrate, NR_POSITIVE);
 	} else if (strcmp(cmd, CMD_UNBAN) == 0 ||
 	           strcmp(cmd, CMD_UNBAN_SHORT) == 0) {
 		if (NULL == arg) {
@@ -416,10 +416,10 @@ handle_command_input(char               *input,
 			return;
 		}
 
-		Server_unban_ip(sv, arg);
+		ServerUnbanIp(sv, arg);
 	} else if (strcmp(cmd, CMD_WORLD_TEMPERATURE) == 0 ||
 	           strcmp(cmd, CMD_WORLD_TEMPERATURE_SHORT) == 0) {
-		handle_number_arg(cmd, arg, world_temperature, NR_NOT_NEGATIVE);
+		handleNumberArg(cmd, arg, world_temperature, NR_NOT_NEGATIVE);
 	} else {
 		printf("Command not recognized\n");
 	}
@@ -483,10 +483,10 @@ main(int    argc,
 	}
 
 	hawpsCoreInit();
-	hawps_extra_init();
+	hawpsExtraInit();
 
-	net_log = fopen(log_path, "a");
-	if (NULL == net_log) {
+	netLog = fopen(log_path, "a");
+	if (NULL == netLog) {
 		fprintf(stderr, "Couldn't open log file\n");
 		goto cleanup;
 	}
@@ -507,7 +507,7 @@ main(int    argc,
 		NET_logln("World successfully loaded");
 	}
 
-	if (Server_new(&sv, net_slots, net_port, w.w, w.h) != NE_OKAY) {
+	if (ServerNew(&sv, net_slots, net_port, w.w, w.h) != NE_OKAY) {
 		fprintf(stderr, "Couldn't set up server\n");
 		goto cleanup;
 	}
@@ -522,7 +522,7 @@ main(int    argc,
 	       CMD_HELP, CMD_HELP_SHORT);
 
 	while (active) {
-		now = get_now();
+		now = getNow();
 		if (now - last_tick < (NSecs) (NANOS_PER_SEC / tickrate)) {
 			continue;
 		}
@@ -537,7 +537,7 @@ main(int    argc,
 			last_autosave = now;
 		}
 
-		Server_tick(&sv, now, &w);
+		ServerTick(&sv, now, &w);
 
 		errno = 0;
 		read_len = getline(&input, &input_len, stdin);
@@ -560,10 +560,10 @@ main(int    argc,
 
 cleanup:
 	fcntl(STDIN_FILENO, F_SETFL, stdin_flags);
-	Server_free(&sv);
+	ServerFree(&sv);
 	WorldFree(&w);
-	if (NULL != net_log) {
-		fclose(net_log);
+	if (NULL != netLog) {
+		fclose(netLog);
 	}
 
 	return 0;

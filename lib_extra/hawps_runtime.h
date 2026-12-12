@@ -25,7 +25,7 @@ typedef uint64_t NSecs;
  */
 
 NSecs
-get_now(void);
+getNow(void);
 
 /* Function definitions
  */
@@ -33,7 +33,7 @@ get_now(void);
 #ifdef HAWPS_IMPL
 
 NSecs
-get_now(void)
+getNow(void)
 {
 	NSecs           ret;
 	struct timespec ts;

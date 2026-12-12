@@ -43,10 +43,10 @@ struct Client {
 	bool             active;
 	struct addrinfo *ai;
 	struct addrinfo *aip;
-	NSecs            last_lifesignal;
-	NSecs            last_update;
+	NSecs            lastLifesignal;
+	NSecs            lastUpdate;
 	char            *port;
-	size_t           recvbuf_size;
+	size_t           recvbufSize;
 	char            *recvbuf;
 	int              sockfd;
 	char            *target;
@@ -141,9 +141,9 @@ struct MsgWorldInfo {
 };
 
 struct NetAddr {
-	size_t  host_size;
+	size_t  hostSize;
 	char   *host;
-	size_t  port_size;
+	size_t  portSize;
 	char   *port;
 };
 
@@ -163,26 +163,26 @@ enum NetError {
 };
 
 struct Server {
-	NSecs            last_housekeep;
-	size_t           sendbuf_size;
+	NSecs            lastHousekeep;
+	size_t           sendbufSize;
 	char            *sendbuf;
 	float            sendrate;
 	int              sockfd;
 
-	size_t   banned_ips;
-	size_t   banned_ipssize;
-	char   **banned_ip;
+	size_t   bannedIps;
+	size_t   bannedIpsSize;
+	char   **bannedIp;
 
-	size_t           cl_slots;
-	struct sockaddr *cl_addr;
-	socklen_t       *cl_addr_len;
-	bool            *cl_connected;
-	char           **cl_ip;
-	NSecs           *cl_last_seen;
-	NSecs           *cl_last_update;
+	size_t           clSlots;
+	struct sockaddr *clAddr;
+	socklen_t       *clAddrLen;
+	bool            *clConnected;
+	char           **clIp;
+	NSecs           *clLastSeen;
+	NSecs           *clLastUpdate;
 
-	size_t           active_cls;
-	size_t          *active_cl;
+	size_t           activeCls;
+	size_t          *activeCl;
 };
 
 /* Constants
@@ -191,177 +191,205 @@ struct Server {
 /* Global variables
  */
 
-static FILE *net_log = NULL;
+static FILE *netLog = NULL;
 
 /* Function declarations
  */
 
 struct Client
-Client_new(void);
+ClientNew(void);
 
 enum NetError
-Client_connect(struct Client *c,
-               char          *restrict target,
-               char          *restrict port,
-               struct World  *w);
+ClientConnect(
+	struct Client *c,
+	char          *restrict target,
+	char          *restrict port,
+	struct World  *w);
 
 void
-Client_disconnect(struct Client *c);
+ClientDisconnect(struct Client *c);
 
 void
-Client_handle_message(struct Client  *c,
-                      struct World   *w);
+ClientHandleMessage(
+	struct Client  *c,
+	struct World   *w);
 
 void
-Client_handle_worldinfo(struct Client  *c,
-                        struct World   *w,
-                        const int       wld_w,
-                        const int       wld_h);
+ClientHandleWorldinfo(
+	struct Client  *c,
+	struct World   *w,
+	const int       wldW,
+	const int       wldH);
 
 enum NetError
-Client_tick(struct Client *c,
-            const NSecs    now,
-            struct World  *w);
+ClientTick(
+	struct Client *c,
+	const NSecs    now,
+	struct World  *w);
 
 void
-Client_use_brush(struct Client  *c,
-                 const enum Mat  m,
-                 const float     t,
-                 const int       x,
-                 const int       y,
-                 const int       radius);
+ClientUseBrush(
+	struct Client  *c,
+	const enum Mat  m,
+	const float     t,
+	const int       x,
+	const int       y,
+	const int       radius);
 
 /* Negative deltas will earn you a ticket to hell.
  */
 void
-Client_use_cooler(struct Client  *c,
-                  const float     delta,
-                  const int       x,
-                  const int       y,
-                  const int       radius);
+ClientUseCooler(
+	struct Client  *c,
+	const float     delta,
+	const int       x,
+	const int       y,
+	const int       radius);
 
 void
-Client_use_eraser(struct Client  *c,
-                  const int       x,
-                  const int       y,
-                  const int       radius);
+ClientUseEraser(
+	struct Client  *c,
+	const int       x,
+	const int       y,
+	const int       radius);
 
 /* Negative deltas will earn you a ticket to hell.
  */
 void
-Client_use_heater(struct Client  *c,
-                  const float     delta,
-                  const int       x,
-                  const int       y,
-                  const int       radius);
+ClientUseHeater(
+	struct Client  *c,
+	const float     delta,
+	const int       x,
+	const int       y,
+	const int       radius);
 
 void
-Client_use_spawner(struct Client  *c,
-                   const enum Mat  m,
-                   const int       x,
-                   const int       y);
+ClientUseSpawner(
+	struct Client  *c,
+	const enum Mat  m,
+	const int       x,
+	const int       y);
 
 void
-Client_free(struct Client *c);
+ClientFree(struct Client *c);
 
 void
-NET_logln(char *fmt,
-          ...);
+NET_logln(
+	char *fmt,
+	...);
 
 struct NetAddr
-NetAddr_new(void);
+NetAddrNew(void);
 
 struct NetAddr
-NetAddr_from_str(const char *str);
+NetAddrFromStr(const char *str);
 
 void
-NetAddr_free(struct NetAddr *na);
+NetAddrFree(struct NetAddr *na);
 
 enum NetError
-Server_new(struct Server *s,
-           size_t         max_clients,
-           const uint16_t port,
-           const int      wld_w,
-           const int      wld_h);
+ServerNew(
+	struct Server *s,
+	size_t         maxClients,
+	const uint16_t port,
+	const int      wldW,
+	const int      wldH);
 
 void
-Server_ban_client(struct Server *s,
-                  const size_t   cid);
+ServerBanClient(
+	struct Server *s,
+	const size_t   cid);
 
 void
-Server_ban_ip(struct Server *s,
-              const char    *ip);
+ServerBanIp(
+	struct Server *s,
+	const char    *ip);
 
 void
-Server_disconnect_client(struct Server          *s,
-                         const size_t            cid,
-                         const enum MessageType  reason);
+ServerDisconnectClient(
+	struct Server          *s,
+	const size_t            cid,
+	const enum MessageType  reason);
 
 bool
-Server_get_client_active(struct Server *s,
-                         const size_t   cid);
+ServerGetClientActive(
+	struct Server *s,
+	const size_t   cid);
 
 /* @s: Server
  * @addr: addr from a recv call
- * @addr_len: addr length
+ * @addrLen: addr length
  *
  * Returns client id or -1 upon failure.
- * Check with if (ret > Server.cl_slots).
+ * Check with if (ret > Server.clSlots).
  */
 size_t
-Server_get_client_id(struct Server         *s,
-                     const struct sockaddr  addr,
-                     const socklen_t        addr_len);
+ServerGetClientId(
+	struct Server         *s,
+	const struct sockaddr  addr,
+	const socklen_t        addrLen);
 
 size_t
-Server_get_client_id_by_ip(struct Server *s,
-                           const char    *ip);
+ServerGetClientIdByIp(
+	struct Server *s,
+	const char    *ip);
 
 void
-Server_handle_message(struct Server         *s,
-                      const NSecs            now,
-                      const struct sockaddr  recv_addr,
-                      const socklen_t        recv_addr_len,
-                      const char            *recv_buf,
-                      struct World          *w);
+ServerHandleMessage(
+	struct Server         *s,
+	const NSecs            now,
+	const struct sockaddr  recvAddr,
+	const socklen_t        recvAddrLen,
+	const char            *recvBuf,
+	struct World          *w);
 
 void
-Server_housekeeping(struct Server  *s,
-                    const NSecs     now);
+ServerHousekeeping(
+	struct Server  *s,
+	const NSecs     now);
 
 void
-Server_remove_client(struct Server *s,
-                     const size_t   cid);
+ServerRemoveClient(
+	struct Server *s,
+	const size_t   cid);
 
 void
-Server_send_worldarr(struct Server          *s,
-                     size_t                  client_id,
-                     void                   *world_arr,
-                     const size_t            world_arr_size,
-                     const enum MessageType  mt_wldarr);
+ServerSendWorldarr(
+	struct Server          *s,
+	size_t                  clientId,
+	void                   *worldArr,
+	const size_t            worldArrSize,
+	const enum MessageType  mtWldarr);
 
 void
-Server_set_client_active(struct Server *s,
-                         const size_t   cid,
-                         const bool     active);
+ServerSetClientActive(
+	struct Server *s,
+	const size_t   cid,
+	const bool     active);
 
 void
-Server_tick(struct Server  *s,
-            const NSecs     now,
-            struct World   *w);
+ServerShutdown(struct Server *s);
 
 void
-Server_unban_ip(struct Server *s,
-                const char    *ip);
+ServerTick(
+	struct Server  *s,
+	const NSecs     now,
+	struct World   *w);
 
 void
-Server_free(struct Server *s);
+ServerUnbanIp(
+	struct Server *s,
+	const char    *ip);
+
+void
+ServerFree(struct Server *s);
 
 bool
-sockaddr_equal(const struct sockaddr a,
-               const socklen_t       a_len,
-               const struct sockaddr b,
-               const socklen_t       b_len);
+sockaddrEqual(
+	const struct sockaddr a,
+	const socklen_t       aLen,
+	const struct sockaddr b,
+	const socklen_t       bLen);
 
 /* Function definitions
  */
@@ -369,33 +397,34 @@ sockaddr_equal(const struct sockaddr a,
 #ifdef HAWPS_IMPL
 
 struct Client
-Client_new(void)
+ClientNew(void)
 {
 	struct Client ret;
 
 	memset(&ret, 0, sizeof(ret));
 	ret.sockfd = -1;
 
-	ret.recvbuf_size = NET_MEDIUM_MSG_SIZE;
-	ret.recvbuf = malloc(ret.recvbuf_size);
+	ret.recvbufSize = NET_MEDIUM_MSG_SIZE;
+	ret.recvbuf = malloc(ret.recvbufSize);
 
 	return ret;
 }
 
 enum NetError
-Client_connect(struct Client *c,
-               char          *restrict target,
-               char          *restrict port,
-               struct World  *w)
+ClientConnect(
+	struct Client *c,
+	char          *restrict target,
+	char          *restrict port,
+	struct World  *w)
 {
 	int                  e;
 	struct addrinfo      hints;
 	size_t               i;
 	size_t               pos;
-	char                 recv_buf[NET_MEDIUM_MSG_SIZE] = "\0";
-	enum MessageType     recv_mt = 0;
-	char                 send_buf[NET_MEDIUM_MSG_SIZE] = "\0";
-	enum MessageType     send_mt;
+	char                 recvBuf[NET_MEDIUM_MSG_SIZE] = "\0";
+	enum MessageType     recvMt = 0;
+	char                 sendBuf[NET_MEDIUM_MSG_SIZE] = "\0";
+	enum MessageType     sendMt;
 	struct MsgWorldInfo  mwi;
 
 	memset(&hints, 0, sizeof(hints));
@@ -415,16 +444,16 @@ Client_connect(struct Client *c,
 	}
 
 	for (c->aip = c->ai; c->aip != NULL; c->aip = c->aip->ai_next) {
-		c->sockfd = socket(c->aip->ai_family,
-		                   c->aip->ai_socktype,
-		                   c->aip->ai_protocol);
+		c->sockfd = socket(
+			c->aip->ai_family,
+			c->aip->ai_socktype,
+			c->aip->ai_protocol);
 		if (c->sockfd == -1) {
 			continue;
 		}
 
-		if (connect(c->sockfd,
-		            c->aip->ai_addr,
-		            c->aip->ai_addrlen) != 0) {
+		if (connect(c->sockfd, c->aip->ai_addr, c->aip->ai_addrlen) !=
+		    0) {
 			close(c->sockfd);
 			NET_logln("socket connect: %i", errno);
 		} else {
@@ -441,32 +470,33 @@ Client_connect(struct Client *c,
 	c->target = target;
 
 	for (i = 0; i < NET_MAX_CONNECT_RETRIES; i++) {
-		send_mt = MT_CONNECT;
+		sendMt = MT_CONNECT;
 		pos = 0;
-		memcpy(&send_buf[pos], &send_mt, sizeof(send_mt));
-		pos += sizeof(send_mt);
-		strncpy(&send_buf[pos], APP_VERSION, NET_MEDIUM_MSG_SIZE - pos);
-		send(c->sockfd, send_buf, NET_MEDIUM_MSG_SIZE, 0);
+		memcpy(&sendBuf[pos], &sendMt, sizeof(sendMt));
+		pos += sizeof(sendMt);
+		strncpy(&sendBuf[pos], APP_VERSION, NET_MEDIUM_MSG_SIZE - pos);
+		send(c->sockfd, sendBuf, NET_MEDIUM_MSG_SIZE, 0);
 		sleep(NET_CONNECT_RECV_DELAY);
 
-		if (recv(c->sockfd, &recv_mt, sizeof(recv_mt), MSG_DONTWAIT) > 0) {
+		if (recv(c->sockfd, &recvMt, sizeof(recvMt), MSG_DONTWAIT) > 0) {
 			break;
 		}
 		sleep(NET_RETRY_SLEEP_LEN);
 	}
 
 	if (i >= NET_MAX_CONNECT_RETRIES) {
-		NET_logln("Connection failed after %i retries",
-		          NET_MAX_CONNECT_RETRIES);
+		NET_logln(
+			"Connection failed after %i retries",
+			NET_MAX_CONNECT_RETRIES);
 		return NE_SERVER_UNREACHABLE;
 	}
 
-	switch (recv_mt) {
+	switch (recvMt) {
 	case MT_CONNECTED:
 		NET_logln("Connected");
-		send_mt = MT_CONNECTED;
-		send(c->sockfd, &send_mt, sizeof(send_mt), 0);
-		c->last_update = get_now();
+		sendMt = MT_CONNECTED;
+		send(c->sockfd, &sendMt, sizeof(sendMt), 0);
+		c->lastUpdate = getNow();
 		break;
 
 	case MT_INCOMPATIBLE:
@@ -485,23 +515,21 @@ Client_connect(struct Client *c,
 		break;
 	}
 
-	send_mt = MT_REQ_WORLDINFO;
-	send(c->sockfd, &send_mt, sizeof(send_mt), 0);
+	sendMt = MT_REQ_WORLDINFO;
+	send(c->sockfd, &sendMt, sizeof(sendMt), 0);
 	sleep(NET_CONNECT_RECV_DELAY);
 
 	for (i = 0; i < NET_MAX_CONNECT_RETRIES; i++) {
-		while (recv(c->sockfd,
-		            &recv_buf,
-		            sizeof(recv_buf),
-		            MSG_DONTWAIT) > 0) {
+		while (recv(c->sockfd, &recvBuf, sizeof(recvBuf), MSG_DONTWAIT) >
+		       0) {
 
-			recv_mt = recv_buf[0];
-			if (MT_WORLDINFO == recv_mt) {
+			recvMt = recvBuf[0];
+			if (MT_WORLDINFO == recvMt) {
 				break;
 			}
 		}
 
-		if (MT_WORLDINFO == recv_mt) {
+		if (MT_WORLDINFO == recvMt) {
 			break;
 		}
 		sleep(NET_RETRY_SLEEP_LEN);
@@ -512,19 +540,19 @@ Client_connect(struct Client *c,
 	}
 
 	c->active = true;
-	mwi = *(struct MsgWorldInfo*) ((void*) recv_buf);
-	Client_handle_worldinfo(c, w, mwi.width, mwi.height);
+	mwi = *(struct MsgWorldInfo*) ((void*) recvBuf);
+	ClientHandleWorldinfo(c, w, mwi.width, mwi.height);
 
 	return NE_OKAY;
 }
 
 void
-Client_disconnect(struct Client *c)
+ClientDisconnect(struct Client *c)
 {
-	enum MessageType send_mt;
+	enum MessageType sendMt;
 
-	send_mt = MT_DISCONNECT;
-	send(c->sockfd, &send_mt, sizeof(send_mt), 0);
+	sendMt = MT_DISCONNECT;
+	send(c->sockfd, &sendMt, sizeof(sendMt), 0);
 
 	if (c->ai != NULL) {
 		freeaddrinfo(c->ai);
@@ -541,65 +569,70 @@ Client_disconnect(struct Client *c)
 }
 
 void
-Client_handle_message(struct Client  *c,
-                      struct World   *w)
+ClientHandleMessage(
+	struct Client  *c,
+	struct World   *w)
 {
-	enum MessageType     recv_mt = 0;
+	enum MessageType     recvMt = 0;
 	size_t               pos;
 	size_t               ret = 0;
 	struct MsgWorldInfo  mwi;
 
-	recv_mt = c->recvbuf[0];
-	pos = sizeof(recv_mt);
+	recvMt = c->recvbuf[0];
+	pos = sizeof(recvMt);
 
-	switch (recv_mt) {
+	switch (recvMt) {
 	case MT_BAN:
 		NET_logln("You got banned from the server"); /* sucks to suck */
-		Client_disconnect(c);
+		ClientDisconnect(c);
 		break;
 
 	case MT_KICK:
 		NET_logln("You got kicked from the server"); /* too bad :) */
-		Client_disconnect(c);
+		ClientDisconnect(c);
 		break;
 
 	case MT_SHUTDOWN:
 		NET_logln("Server shutting down");
-		Client_disconnect(c);
+		ClientDisconnect(c);
 		break;
 
 	case MT_TIMEOUT:
 		NET_logln("Your connection timed out");
-		Client_disconnect(c);
+		ClientDisconnect(c);
 		break;
 
 	case MT_WORLDINFO:
 		mwi = *(struct MsgWorldInfo*) ((void*) c->recvbuf);
-		Client_handle_worldinfo(c, w, mwi.width, mwi.height);
+		ClientHandleWorldinfo(c, w, mwi.width, mwi.height);
 		break;
 
 	case MT_WLDARR_DISSOL:
-		memcpy(w->_dissol,
-		       &c->recvbuf[pos],
-		       w->w * w->h * sizeof(*w->_dissol));
+		memcpy(
+			w->_dissol,
+			&c->recvbuf[pos],
+			w->w * w->h * sizeof(*w->_dissol));
 		break;
 
 	case MT_WLDARR_DOT:
-		memcpy(w->_dot,
-		       &c->recvbuf[pos],
-		       w->w * w->h * sizeof(*w->_dot));
+		memcpy(
+			w->_dot,
+			&c->recvbuf[pos],
+			w->w * w->h * sizeof(*w->_dot));
 		break;
 
 	case MT_WLDARR_OXID:
-		memcpy(w->_oxid,
-		       &c->recvbuf[pos],
-		       w->w * w->h * sizeof(*w->_oxid));
+		memcpy(
+			w->_oxid,
+			&c->recvbuf[pos],
+			w->w * w->h * sizeof(*w->_oxid));
 		break;
 
 	case MT_WLDARR_THERMO:
-		memcpy(w->_thermo,
-		       &c->recvbuf[pos],
-		       w->w * w->h * sizeof(*w->_thermo));
+		memcpy(
+			w->_thermo,
+			&c->recvbuf[pos],
+			w->w * w->h * sizeof(*w->_thermo));
 		break;
 
 	default:
@@ -608,53 +641,56 @@ Client_handle_message(struct Client  *c,
 }
 
 void
-Client_handle_worldinfo(struct Client  *c,
-                        struct World   *w,
-                        const int       wld_w,
-                        const int       wld_h)
+ClientHandleWorldinfo(
+	struct Client  *c,
+	struct World   *w,
+	const int       wldW,
+	const int       wldH)
 {
 	WorldFree(w);
-	*w = WorldNew(wld_w, wld_h);
+	*w = WorldNew(wldW, wldH);
 
-	c->recvbuf_size = sizeof(enum MessageType) +
-		          (NET_WORLD_AE_BYTES * w->w * w->h) +
-		          1;
-	if (c->recvbuf_size < NET_MEDIUM_MSG_SIZE) {
-		c->recvbuf_size = NET_MEDIUM_MSG_SIZE;
+	c->recvbufSize =
+		sizeof(enum MessageType) +
+		(NET_WORLD_AE_BYTES * w->w * w->h) +
+		1;
+	if (c->recvbufSize < NET_MEDIUM_MSG_SIZE) {
+		c->recvbufSize = NET_MEDIUM_MSG_SIZE;
 	}
-	c->recvbuf = realloc(c->recvbuf, c->recvbuf_size);
+	c->recvbuf = realloc(c->recvbuf, c->recvbufSize);
 }
 
 enum NetError
-Client_tick(struct Client *c,
-            const NSecs    now,
-            struct World  *w)
+ClientTick(
+	struct Client *c,
+	const NSecs    now,
+	struct World  *w)
 {
-	enum MessageType send_mt;
+	enum MessageType sendMt;
 
 	if (false == c->active) {
 		return NE_SERVER_DOESNT_RESPOND;
 	}
 
 	errno = 0;
-	while (recv(c->sockfd, c->recvbuf, c->recvbuf_size, MSG_DONTWAIT) > 0 &&
+	while (recv(c->sockfd, c->recvbuf, c->recvbufSize, MSG_DONTWAIT) > 0 &&
 	       0 == errno) {
-		Client_handle_message(c, w);
-		c->last_update = now;
+		ClientHandleMessage(c, w);
+		c->lastUpdate = now;
 	}
 
-	if (now - c->last_lifesignal >=
+	if (now - c->lastLifesignal >=
 	    (NSecs) (NANOS_PER_SEC / NET_CLIENT_LIFESIGNALRATE)) {
-		c->last_lifesignal = now;
+		c->lastLifesignal = now;
 
-		send_mt = MT_STILL_ALIVE;
-		send(c->sockfd, &send_mt, sizeof(send_mt), 0);
+		sendMt = MT_STILL_ALIVE;
+		send(c->sockfd, &sendMt, sizeof(sendMt), 0);
 	}
 
-	if ((now - c->last_update) / NANOS_PER_SEC >=
+	if ((now - c->lastUpdate) / NANOS_PER_SEC >=
 	    NET_CLIENT_DISCONNECT_TIME) {
 		NET_logln("Server stopped responding, disconnecting");
-		Client_disconnect(c);
+		ClientDisconnect(c);
 		return NE_SERVER_DOESNT_RESPOND;
 	}
 
@@ -662,12 +698,13 @@ Client_tick(struct Client *c,
 }
 
 void
-Client_use_brush(struct Client  *c,
-                 const enum Mat  m,
-                 const float     t,
-                 const int       x,
-                 const int       y,
-                 const int       radius)
+ClientUseBrush(
+	struct Client  *c,
+	const enum Mat  m,
+	const float     t,
+	const int       x,
+	const int       y,
+	const int       radius)
 {
 	struct MsgToolBrush msg = {
 		.mt = MT_TOOL_BRUSH,
@@ -682,11 +719,12 @@ Client_use_brush(struct Client  *c,
 }
 
 void
-Client_use_cooler(struct Client  *c,
-                  const float     delta,
-                  const int       x,
-                  const int       y,
-                  const int       radius)
+ClientUseCooler(
+	struct Client  *c,
+	const float     delta,
+	const int       x,
+	const int       y,
+	const int       radius)
 {
 	struct MsgToolCooler msg = {
 		.mt = MT_TOOL_COOLER,
@@ -700,10 +738,11 @@ Client_use_cooler(struct Client  *c,
 }
 
 void
-Client_use_eraser(struct Client  *c,
-                  const int       x,
-                  const int       y,
-                  const int       radius)
+ClientUseEraser(
+	struct Client  *c,
+	const int       x,
+	const int       y,
+	const int       radius)
 {
 	struct MsgToolEraser msg = {
 		.mt = MT_TOOL_ERASER,
@@ -716,11 +755,12 @@ Client_use_eraser(struct Client  *c,
 }
 
 void
-Client_use_heater(struct Client  *c,
-                  const float     delta,
-                  const int       x,
-                  const int       y,
-                  const int       radius)
+ClientUseHeater(
+	struct Client  *c,
+	const float     delta,
+	const int       x,
+	const int       y,
+	const int       radius)
 {
 	struct MsgToolCooler msg = {
 		.mt = MT_TOOL_HEATER,
@@ -734,10 +774,11 @@ Client_use_heater(struct Client  *c,
 }
 
 void
-Client_use_spawner(struct Client  *c,
-                   const enum Mat  m,
-                   const int       x,
-                   const int       y)
+ClientUseSpawner(
+	struct Client  *c,
+	const enum Mat  m,
+	const int       x,
+	const int       y)
 {
 	struct MsgToolSpawner msg = {
 		.mt = MT_TOOL_SPAWNER,
@@ -750,9 +791,9 @@ Client_use_spawner(struct Client  *c,
 }
 
 void
-Client_free(struct Client *c)
+ClientFree(struct Client *c)
 {
-	Client_disconnect(c);
+	ClientDisconnect(c);
 
 	if (c->recvbuf != NULL) {
 		free(c->recvbuf);
@@ -763,8 +804,9 @@ Client_free(struct Client *c)
 }
 
 void
-NET_logln(char *fmt,
-          ...)
+NET_logln(
+	char *fmt,
+	...)
 {
 #ifndef HAWPS_NET_NO_PRINT
 	va_list    args;
@@ -773,30 +815,31 @@ NET_logln(char *fmt,
 
 	s = time(NULL);
 	dt = localtime(&s);
-	fprintf(net_log,
-	        "[%i-%.2i-%.2i %.2i-%.2i-%.2i] ",
-	        dt->tm_year + 1900 + 10000,
-	        dt->tm_mon,
-	        dt->tm_mday,
-	        dt->tm_hour,
-	        dt->tm_min,
-	        dt->tm_sec);
+	fprintf(
+		netLog,
+		"[%i-%.2i-%.2i %.2i-%.2i-%.2i] ",
+		dt->tm_year + 1900 + 10000,
+		dt->tm_mon,
+		dt->tm_mday,
+		dt->tm_hour,
+		dt->tm_min,
+		dt->tm_sec);
 
 	va_start(args, fmt);
-	vfprintf(net_log, fmt, args);
+	vfprintf(netLog, fmt, args);
 	va_end(args);
 
-	fputc('\n', net_log);
+	fputc('\n', netLog);
 #endif /* HAWPS_NET_NO_PRINT */
 }
 
 struct NetAddr
-NetAddr_new(void)
+NetAddrNew(void)
 {
 	struct NetAddr ret = {
-		.host_size = 0,
+		.hostSize = 0,
 		.host = NULL,
-		.port_size = 0,
+		.portSize = 0,
 		.port = NULL,
 	};
 
@@ -804,7 +847,7 @@ NetAddr_new(void)
 }
 
 struct NetAddr
-NetAddr_from_str(const char *str)
+NetAddrFromStr(const char *str)
 {
 	const size_t NONE = -1;
 
@@ -812,31 +855,31 @@ NetAddr_from_str(const char *str)
 	size_t         bracket1 = -1;
 	size_t         bracket2 = -1;
 	bool           dots = false;
-	size_t         last_colon = -1;
+	size_t         lastColon = -1;
 	struct NetAddr ret;
-	size_t         str_len = strlen(str);
+	size_t         strLen = strlen(str);
 
-	ret = NetAddr_new();
+	ret = NetAddrNew();
 
-	for (i = str_len; i > 0; i--) {
+	for (i = strLen; i > 0; i--) {
 		if (':' == str[i]) {
-			last_colon = i;
+			lastColon = i;
 			break;
 		}
 	}
-	for (i = str_len; i > 0; i--) {
+	for (i = strLen; i > 0; i--) {
 		if (']' == str[i]) {
 			bracket2 = i;
 			break;
 		}
 	}
-	for (i = 0; i < str_len; i++) {
+	for (i = 0; i < strLen; i++) {
 		if ('[' == str[i]) {
 			bracket1 = i;
 			break;
 		}
 	}
-	for (i = 0; i < str_len; i++) {
+	for (i = 0; i < strLen; i++) {
 		if ('.' == str[i]) {
 			dots = true;
 			break;
@@ -844,94 +887,95 @@ NetAddr_from_str(const char *str)
 	}
 
 	if (true == dots &&
-	    NONE == last_colon &&
+	    NONE == lastColon &&
 	    NONE == bracket1 &&
 	    NONE == bracket2) {
 		/* ipv4 */
-		ret.host_size = str_len + 1;
-		ret.host = malloc(ret.host_size);
-		strncpy(ret.host, str, ret.host_size);
-		ret.host[ret.host_size - 1] = '\0';
+		ret.hostSize = strLen + 1;
+		ret.host = malloc(ret.hostSize);
+		strncpy(ret.host, str, ret.hostSize);
+		ret.host[ret.hostSize - 1] = '\0';
 
 		ret.port = NULL;
 	} else if (true == dots &&
-	           NONE != last_colon &&
+	           NONE != lastColon &&
 	           NONE == bracket1 &&
 	           NONE == bracket2) {
 		/* ipv4:port */
-		ret.host_size = last_colon + 1;
-		ret.host = malloc(ret.host_size);
-		strncpy(ret.host, str, ret.host_size);
-		ret.host[ret.host_size - 1] = '\0';
+		ret.hostSize = lastColon + 1;
+		ret.host = malloc(ret.hostSize);
+		strncpy(ret.host, str, ret.hostSize);
+		ret.host[ret.hostSize - 1] = '\0';
 
-		ret.port_size = str_len - last_colon + 1;
-		ret.port = malloc(ret.port_size);
-		strncpy(ret.port, &str[last_colon + 1], ret.port_size);
-		ret.port[ret.port_size - 1] = '\0';
+		ret.portSize = strLen - lastColon + 1;
+		ret.port = malloc(ret.portSize);
+		strncpy(ret.port, &str[lastColon + 1], ret.portSize);
+		ret.port[ret.portSize - 1] = '\0';
 	} else if (false == dots &&
 	           NONE == bracket1 &&
 	           NONE == bracket2) {
 		/* ipv6 */
-		ret.host_size = str_len + 1;
-		ret.host = malloc(ret.host_size);
-		strncpy(ret.host, str, ret.host_size);
-		ret.host[ret.host_size - 1] = '\0';
+		ret.hostSize = strLen + 1;
+		ret.host = malloc(ret.hostSize);
+		strncpy(ret.host, str, ret.hostSize);
+		ret.host[ret.hostSize - 1] = '\0';
 
 		ret.port = NULL;
 	} else if (false == dots &&
 	           NONE != bracket1 &&
 	           NONE != bracket2 &&
-	           last_colon < bracket2) {
+	           lastColon < bracket2) {
 		/* [ipv6] */
-		ret.host_size = bracket2 - bracket1;
-		ret.host = malloc(ret.host_size);
-		strncpy(ret.host, &str[bracket1 + 1], ret.host_size);
-		ret.host[ret.host_size - 1] = '\0';
+		ret.hostSize = bracket2 - bracket1;
+		ret.host = malloc(ret.hostSize);
+		strncpy(ret.host, &str[bracket1 + 1], ret.hostSize);
+		ret.host[ret.hostSize - 1] = '\0';
 
 		ret.port = NULL;
 	} else if (false == dots &&
 	           NONE != bracket1 &&
 	           NONE != bracket2 &&
-	           bracket2 < last_colon) {
+	           bracket2 < lastColon) {
 		/* [ipv6]:port */
-		ret.host_size = bracket2 - bracket1;
-		ret.host = malloc(ret.host_size);
-		strncpy(ret.host, &str[bracket1 + 1], ret.host_size);
-		ret.host[ret.host_size - 1] = '\0';
+		ret.hostSize = bracket2 - bracket1;
+		ret.host = malloc(ret.hostSize);
+		strncpy(ret.host, &str[bracket1 + 1], ret.hostSize);
+		ret.host[ret.hostSize - 1] = '\0';
 
-		ret.port_size = str_len - last_colon + 1;
-		ret.port = malloc(ret.port_size);
-		strncpy(ret.port, &str[last_colon + 1], ret.port_size);
-		ret.port[ret.port_size - 1] = '\0';
+		ret.portSize = strLen - lastColon + 1;
+		ret.port = malloc(ret.portSize);
+		strncpy(ret.port, &str[lastColon + 1], ret.portSize);
+		ret.port[ret.portSize - 1] = '\0';
 	}
 
 	return ret;
 }
 
 void
-NetAddr_free(struct NetAddr *na)
+NetAddrFree(struct NetAddr *na)
 {
 	if (NULL != na->host &&
-	    na->host_size > 0) {
+	    na->hostSize > 0) {
 		free(na->host);
 	}
-	na->host_size = 0;
+	na->hostSize = 0;
 	na->host = NULL;
 
 	if (NULL != na->port &&
-	    na->port_size > 0) {
+	    na->portSize > 0) {
 		free(na->port);
 	}
-	na->port_size = 0;
+	na->portSize = 0;
 	na->port = NULL;
 }
 
 enum NetError
-Server_new(struct Server *s,
-           size_t         max_clients,
-           const uint16_t port,
-           const int      wld_w,
-           const int      wld_h)
+ServerNew(
+	struct Server *s,
+	size_t         maxClients,
+	const uint16_t port,
+	const int      wldW,
+	const int      wldH)
 {
 	struct sockaddr_in6 addr = {
 		.sin6_family = AF_INET6,
@@ -958,93 +1002,104 @@ Server_new(struct Server *s,
 	}
 
 	s->sendrate = STD_NET_SENDRATE;
-	s->sendbuf_size = sizeof(enum MessageType) +
-	                  (NET_WORLD_AE_BYTES * wld_w * wld_h) +
-	                  1;
-	if (s->sendbuf_size < sizeof(enum MessageType)) {
-		s->sendbuf_size = sizeof(enum MessageType);
+	s->sendbufSize =
+		sizeof(enum MessageType) +
+		(NET_WORLD_AE_BYTES * wldW * wldH) +
+		1;
+	if (s->sendbufSize < sizeof(enum MessageType)) {
+		s->sendbufSize = sizeof(enum MessageType);
 	}
-	s->sendbuf = malloc(s->sendbuf_size);
+	s->sendbuf = malloc(s->sendbufSize);
 
-	s->banned_ipssize = 8;
-	s->banned_ip = calloc(s->banned_ipssize, sizeof(char*));
+	s->bannedIpsSize = 8;
+	s->bannedIp = calloc(s->bannedIpsSize, sizeof(char*));
 
-	s->cl_slots = max_clients;
-	s->cl_addr = calloc(s->cl_slots, sizeof(struct sockaddr));
-	s->cl_addr_len = calloc(s->cl_slots, sizeof(socklen_t));
-	s->cl_connected = calloc(s->cl_slots, sizeof(bool));
-	s->cl_ip = calloc(s->cl_slots, sizeof(char*));
-	s->cl_last_seen = calloc(s->cl_slots, sizeof(NSecs));
-	s->cl_last_update = calloc(s->cl_slots, sizeof(NSecs));
+	s->clSlots = maxClients;
+	s->clAddr = calloc(s->clSlots, sizeof(struct sockaddr));
+	s->clAddrLen = calloc(s->clSlots, sizeof(socklen_t));
+	s->clConnected = calloc(s->clSlots, sizeof(bool));
+	s->clIp = calloc(s->clSlots, sizeof(char*));
+	s->clLastSeen = calloc(s->clSlots, sizeof(NSecs));
+	s->clLastUpdate = calloc(s->clSlots, sizeof(NSecs));
 
-	for (i = 0; i < s->cl_slots; i++) {
-		s->cl_ip[i] = calloc(NET_IPSTR_LEN, sizeof(char));
+	for (i = 0; i < s->clSlots; i++) {
+		s->clIp[i] = calloc(NET_IPSTR_LEN, sizeof(char));
 	}
 
-	s->active_cl = calloc(s->cl_slots, sizeof(size_t));
+	s->activeCl = calloc(s->clSlots, sizeof(size_t));
 
 	return NE_OKAY;
 }
 
 void
-Server_ban_client(struct Server *s,
-                  const size_t   cid)
+ServerBanClient(
+	struct Server *s,
+	const size_t   cid)
 {
-	if (cid > s->cl_slots) {
+	if (cid > s->clSlots) {
 		return;
 	}
 
-	Server_disconnect_client(s, cid, MT_BAN);
-	Server_ban_ip(s, s->cl_ip[cid]);
+	ServerDisconnectClient(s, cid, MT_BAN);
+	ServerBanIp(s, s->clIp[cid]);
 }
 
 void
-Server_ban_ip(struct Server *s,
-              const char    *ip)
+ServerBanIp(
+	struct Server *s,
+	const char    *ip)
 {
 	size_t i;
-	size_t ip_len;
+	size_t ipLen;
 
-	if (s->banned_ips + 1 > s->banned_ipssize) {
-		s->banned_ipssize *= 2;
-		s->banned_ip = realloc(s->banned_ip,
-		                       s->banned_ipssize * sizeof(char*));
+	if (s->bannedIps + 1 > s->bannedIpsSize) {
+		s->bannedIpsSize *= 2;
+		s->bannedIp = realloc(
+			s->bannedIp,
+			s->bannedIpsSize * sizeof(char*));
 
-		for (i = s->banned_ips; i < s->banned_ipssize; i++) {
-			s->banned_ip[i] = NULL;
+		for (i = s->bannedIps; i < s->bannedIpsSize; i++) {
+			s->bannedIp[i] = NULL;
 		}
 	}
 
-	ip_len = strlen(ip);
-	s->banned_ip[s->banned_ips] = malloc(ip_len + 1);
-	strcpy(s->banned_ip[s->banned_ips], ip);
-	s->banned_ip[s->banned_ips][ip_len] = '\0';
-	s->banned_ips += 1;
+	ipLen = strlen(ip);
+	s->bannedIp[s->bannedIps] = malloc(ipLen + 1);
+	strcpy(s->bannedIp[s->bannedIps], ip);
+	s->bannedIp[s->bannedIps][ipLen] = '\0';
+	s->bannedIps += 1;
 }
 
 void
-Server_disconnect_client(struct Server          *s,
-                         const size_t            cid,
-                         const enum MessageType  reason)
+ServerDisconnectClient(
+	struct Server          *s,
+	const size_t            cid,
+	const enum MessageType  reason)
 {
-	if (cid > s->cl_slots) {
+	if (cid > s->clSlots) {
 		return;
 	}
 
-	sendto(s->sockfd, &reason, sizeof(reason), 0,
-	       &s->cl_addr[cid], s->cl_addr_len[cid]);
+	sendto(
+		s->sockfd,
+		&reason,
+		sizeof(reason),
+		0,
+		&s->clAddr[cid],
+		s->clAddrLen[cid]);
 
-	Server_remove_client(s, cid);
+	ServerRemoveClient(s, cid);
 }
 
 bool
-Server_get_client_active(struct Server *s,
-                         const size_t   cid)
+ServerGetClientActive(
+	struct Server *s,
+	const size_t   cid)
 {
 	size_t i;
 
-	for (i = 0; i < s->active_cls; i++) {
-		if (cid == s->active_cl[i]) {
+	for (i = 0; i < s->activeCls; i++) {
+		if (cid == s->activeCl[i]) {
 			return true;
 		}
 	}
@@ -1053,15 +1108,16 @@ Server_get_client_active(struct Server *s,
 }
 
 size_t
-Server_get_client_id(struct Server         *s,
-                     const struct sockaddr  addr,
-                     const socklen_t        addr_len)
+ServerGetClientId(
+	struct Server         *s,
+	const struct sockaddr  addr,
+	const socklen_t        addrLen)
 {
 	size_t i;
 
-	for (i = 0; i < s->cl_slots; i++) {
-		if (sockaddr_equal(addr, addr_len,
-		                   s->cl_addr[i], s->cl_addr_len[i]) == true) {
+	for (i = 0; i < s->clSlots; i++) {
+		if (sockaddrEqual(addr, addrLen,
+		                  s->clAddr[i], s->clAddrLen[i]) == true) {
 			return i;
 		}
 	}
@@ -1070,17 +1126,18 @@ Server_get_client_id(struct Server         *s,
 }
 
 size_t
-Server_get_client_id_by_ip(struct Server *s,
-                           const char    *ip)
+ServerGetClientIdByIp(
+	struct Server *s,
+	const char    *ip)
 {
 	size_t i;
 
-	for (i = 0; i < s->cl_slots; i++) {
-		if (NULL == s->cl_ip[i]) {
+	for (i = 0; i < s->clSlots; i++) {
+		if (NULL == s->clIp[i]) {
 			continue;
 		}
 
-		if (strcmp(s->cl_ip[i], ip) == 0) {
+		if (strcmp(s->clIp[i], ip) == 0) {
 			return i;
 		}
 	}
@@ -1089,18 +1146,19 @@ Server_get_client_id_by_ip(struct Server *s,
 }
 
 void
-Server_handle_message(struct Server         *s,
-                      const NSecs            now,
-                      const struct sockaddr  recv_addr,
-                      const socklen_t        recv_addr_len,
-                      const char            *recv_buf,
-                      struct World          *w)
+ServerHandleMessage(
+	struct Server         *s,
+	const NSecs            now,
+	const struct sockaddr  recvAddr,
+	const socklen_t        recvAddrLen,
+	const char            *recvBuf,
+	struct World          *w)
 {
 	size_t                i;
 	char                  ip[NET_IPSTR_LEN];
-	enum MessageType      recv_mt = 0;
-	char                  send_buf[NET_MEDIUM_MSG_SIZE];
-	enum MessageType      send_mt;
+	enum MessageType      recvMt = 0;
+	char                  sendBuf[NET_MEDIUM_MSG_SIZE];
+	enum MessageType      sendMt;
 	struct MsgToolBrush   mtb;
 	struct MsgToolCooler  mtc;
 	struct MsgToolEraser  mte;
@@ -1108,149 +1166,169 @@ Server_handle_message(struct Server         *s,
 	struct MsgToolSpawner mts;
 	struct MsgWorldInfo   mwi;
 
-	if (recv_addr.sa_family != AF_INET &&
-	    recv_addr.sa_family != AF_INET6) {
+	if (recvAddr.sa_family != AF_INET &&
+	    recvAddr.sa_family != AF_INET6) {
 		return;
 	}
 
-	recv_mt = recv_buf[0];
-	switch (recv_mt) {
+	recvMt = recvBuf[0];
+	switch (recvMt) {
 	case MT_CONNECT:
-		i = Server_get_client_id(s, recv_addr, recv_addr_len);
-		inet_ntop(recv_addr.sa_family,
-		          &recv_addr,
-		          ip,
-		          NET_IPSTR_LEN);
+		i = ServerGetClientId(s, recvAddr, recvAddrLen);
+		inet_ntop(recvAddr.sa_family, &recvAddr, ip, NET_IPSTR_LEN);
 
-		if (i < s->cl_slots) {
-			NET_logln("Invalid signal %i from %s\n", recv_mt, ip);
+		if (i < s->clSlots) {
+			NET_logln("Invalid signal %i from %s\n", recvMt, ip);
 			return;
 		}
 
-		for (i = 0; i < s->banned_ips; i++) {
-			if (strcmp(s->banned_ip[i], ip) == 0) {
-				send_mt = MT_BAN;
-				sendto(s->sockfd, &send_mt, sizeof(send_mt), 0,
-				       &recv_addr, recv_addr_len);
+		for (i = 0; i < s->bannedIps; i++) {
+			if (strcmp(s->bannedIp[i], ip) == 0) {
+				sendMt = MT_BAN;
+				sendto(
+					s->sockfd,
+					&sendMt,
+					sizeof(sendMt),
+					0,
+					&recvAddr,
+					recvAddrLen);
 				return;
 			}
 		}
 
-		if (strcmp(&recv_buf[sizeof(recv_mt)], APP_VERSION) != 0) {
-			send_mt = MT_INCOMPATIBLE;
-			sendto(s->sockfd, &send_mt, sizeof(send_mt), 0,
-			       &recv_addr, recv_addr_len);
+		if (strcmp(&recvBuf[sizeof(recvMt)], APP_VERSION) != 0) {
+			sendMt = MT_INCOMPATIBLE;
+			sendto(
+				s->sockfd,
+				&sendMt,
+				sizeof(sendMt),
+				0,
+				&recvAddr,
+				recvAddrLen);
 			NET_logln("Client version doesn't match");
 			break;
 		}
 
-		for (i = 0; i < s->cl_slots; i++) {
-			if (s->cl_connected[i] == true) {
+		for (i = 0; i < s->clSlots; i++) {
+			if (s->clConnected[i] == true) {
 				continue;
 			}
 
 			break;
 		}
 
-		if (i >= s->cl_slots) {
-			send_mt = MT_NOSLOTS;
-			sendto(s->sockfd, &send_mt, sizeof(send_mt), 0,
-			       &recv_addr, recv_addr_len);
+		if (i >= s->clSlots) {
+			sendMt = MT_NOSLOTS;
+			sendto(
+				s->sockfd,
+				&sendMt,
+				sizeof(sendMt),
+				0,
+				&recvAddr,
+				recvAddrLen);
 			return;
 		}
 
-		s->cl_addr[i] = recv_addr;
-		s->cl_addr_len[i] = recv_addr_len;
-		s->cl_connected[i] = true;
-		inet_ntop(recv_addr.sa_family,
-		          &recv_addr,
-		          s->cl_ip[i],
-		          NET_IPSTR_LEN);
-		s->cl_last_seen[i] = now;
+		s->clAddr[i] = recvAddr;
+		s->clAddrLen[i] = recvAddrLen;
+		s->clConnected[i] = true;
+		inet_ntop(
+			recvAddr.sa_family,
+			&recvAddr,
+			s->clIp[i],
+			NET_IPSTR_LEN);
+		s->clLastSeen[i] = now;
 
-		send_mt = MT_CONNECTED;
-		sendto(s->sockfd, &send_mt, sizeof(send_mt), 0,
-		       &recv_addr, recv_addr_len);
+		sendMt = MT_CONNECTED;
+		sendto(
+			s->sockfd,
+			&sendMt,
+			sizeof(sendMt),
+			0,
+			&recvAddr,
+			recvAddrLen);
 		break;
 
 	case MT_CONNECTED:
-		i = Server_get_client_id(s, recv_addr, recv_addr_len);
-		if (i >= s->cl_slots) {
-			inet_ntop(recv_addr.sa_family,
-			          &recv_addr,
-			          ip,
-			          NET_IPSTR_LEN);
-			NET_logln("Invalid signal %i from %s\n", recv_mt, ip);
+		i = ServerGetClientId(s, recvAddr, recvAddrLen);
+		if (i >= s->clSlots) {
+			inet_ntop(
+				recvAddr.sa_family,
+				&recvAddr,
+				ip,
+				NET_IPSTR_LEN);
+			NET_logln("Invalid signal %i from %s\n", recvMt, ip);
 			return;
 		}
 
-		if (true == Server_get_client_active(s, i)) {
+		if (true == ServerGetClientActive(s, i)) {
 			return;
 		}
 
-		NET_logln("Connection established with %s", s->cl_ip[i]);
+		NET_logln("Connection established with %s", s->clIp[i]);
 
-		Server_set_client_active(s, i, true);
-		s->cl_last_seen[i] = now;
+		ServerSetClientActive(s, i, true);
+		s->clLastSeen[i] = now;
 		break;
 
 	case MT_DISCONNECT:
-		i = Server_get_client_id(s, recv_addr, recv_addr_len);
-		if (i >= s->cl_slots) {
-			inet_ntop(recv_addr.sa_family,
-			          &recv_addr,
-			          ip,
-			          NET_IPSTR_LEN);
-			NET_logln("Invalid signal %i from %s\n", recv_mt, ip);
+		i = ServerGetClientId(s, recvAddr, recvAddrLen);
+		if (i >= s->clSlots) {
+			inet_ntop(
+				recvAddr.sa_family,
+				&recvAddr,
+				ip,
+				NET_IPSTR_LEN);
+			NET_logln("Invalid signal %i from %s\n", recvMt, ip);
 			return;
 		}
 
-		NET_logln("Client %s disconnected", s->cl_ip[i]);
-		Server_remove_client(s, i);
+		NET_logln("Client %s disconnected", s->clIp[i]);
+		ServerRemoveClient(s, i);
 		break;
 
 	case MT_REQ_WORLDINFO:
 		mwi.mt = MT_WORLDINFO;
 		mwi.width = w->w;
 		mwi.height = w->h;
-		sendto(s->sockfd, &mwi, sizeof(mwi), 0,
-		       &recv_addr, recv_addr_len);
+		sendto(s->sockfd, &mwi, sizeof(mwi), 0, &recvAddr, recvAddrLen);
 		break;
 
 	case MT_STILL_ALIVE:
-		i = Server_get_client_id(s, recv_addr, recv_addr_len);
-		if (i >= s->cl_slots) {
-			inet_ntop(recv_addr.sa_family,
-			          &recv_addr,
-			          ip,
-			          NET_IPSTR_LEN);
-			NET_logln("Invalid signal %i from %s\n", recv_mt, ip);
+		i = ServerGetClientId(s, recvAddr, recvAddrLen);
+		if (i >= s->clSlots) {
+			inet_ntop(
+				recvAddr.sa_family,
+				&recvAddr,
+				ip,
+				NET_IPSTR_LEN);
+			NET_logln("Invalid signal %i from %s\n", recvMt, ip);
 			return;
 		}
 
-		s->cl_last_seen[i] = now;
-		Server_set_client_active(s, i, true);
+		s->clLastSeen[i] = now;
+		ServerSetClientActive(s, i, true);
 		break;
 
 	case MT_TOOL_BRUSH:
-		i = Server_get_client_id(s, recv_addr, recv_addr_len);
-		if (i >= s->cl_slots) {
-			NET_logln("Invalid signal %i from %s\n", recv_mt, ip);
+		i = ServerGetClientId(s, recvAddr, recvAddrLen);
+		if (i >= s->clSlots) {
+			NET_logln("Invalid signal %i from %s\n", recvMt, ip);
 			return;
 		}
 
-		mtb = *(struct MsgToolBrush*) ((void*) recv_buf);
+		mtb = *(struct MsgToolBrush*) ((void*) recvBuf);
 		WorldUseBrush(w, mtb.mat, mtb.t, mtb.x, mtb.y, mtb.radius);
 		break;
 
 	case MT_TOOL_SPAWNER:
-		i = Server_get_client_id(s, recv_addr, recv_addr_len);
-		if (i >= s->cl_slots) {
-			NET_logln("Invalid signal %i from %s\n", recv_mt, ip);
+		i = ServerGetClientId(s, recvAddr, recvAddrLen);
+		if (i >= s->clSlots) {
+			NET_logln("Invalid signal %i from %s\n", recvMt, ip);
 			return;
 		}
 
-		mts = *(struct MsgToolSpawner*) ((void*) recv_buf);
+		mts = *(struct MsgToolSpawner*) ((void*) recvBuf);
 		if ((int) mts.x >= w->w || (int) mts.y >= w->h) {
 			return;
 		}
@@ -1260,35 +1338,35 @@ Server_handle_message(struct Server         *s,
 		break;
 
 	case MT_TOOL_ERASER:
-		i = Server_get_client_id(s, recv_addr, recv_addr_len);
-		if (i >= s->cl_slots) {
-			NET_logln("Invalid signal %i from %s\n", recv_mt, ip);
+		i = ServerGetClientId(s, recvAddr, recvAddrLen);
+		if (i >= s->clSlots) {
+			NET_logln("Invalid signal %i from %s\n", recvMt, ip);
 			return;
 		}
 
-		mte = *(struct MsgToolEraser*) ((void*) recv_buf);
+		mte = *(struct MsgToolEraser*) ((void*) recvBuf);
 		WorldUseEraser(w, mte.x, mte.y, mte.radius);
 		break;
 
 	case MT_TOOL_HEATER:
-		i = Server_get_client_id(s, recv_addr, recv_addr_len);
-		if (i >= s->cl_slots) {
-			NET_logln("Invalid signal %i from %s\n", recv_mt, ip);
+		i = ServerGetClientId(s, recvAddr, recvAddrLen);
+		if (i >= s->clSlots) {
+			NET_logln("Invalid signal %i from %s\n", recvMt, ip);
 			return;
 		}
 
-		mth = *(struct MsgToolHeater*) ((void*) recv_buf);
+		mth = *(struct MsgToolHeater*) ((void*) recvBuf);
 		WorldUseHeater(w, mth.delta, mth.x, mth.y, mth.radius);
 		break;
 
 	case MT_TOOL_COOLER:
-		i = Server_get_client_id(s, recv_addr, recv_addr_len);
-		if (i >= s->cl_slots) {
-			NET_logln("Invalid signal %i from %s\n", recv_mt, ip);
+		i = ServerGetClientId(s, recvAddr, recvAddrLen);
+		if (i >= s->clSlots) {
+			NET_logln("Invalid signal %i from %s\n", recvMt, ip);
 			return;
 		}
 
-		mtc = *(struct MsgToolCooler*) ((void*) recv_buf);
+		mtc = *(struct MsgToolCooler*) ((void*) recvBuf);
 		WorldUseCooler(w, mtc.delta, mtc.x, mtc.y, mtc.radius);
 		break;
 
@@ -1300,205 +1378,217 @@ Server_handle_message(struct Server         *s,
 }
 
 void
-Server_housekeeping(struct Server  *s,
-                    const NSecs     now)
+ServerHousekeeping(
+	struct Server  *s,
+	const NSecs     now)
 {
 	size_t i;
 
-	for (i = 0; i < s->cl_slots; i++) {
-		if (false == s->cl_connected[i]) {
+	for (i = 0; i < s->clSlots; i++) {
+		if (false == s->clConnected[i]) {
 			continue;
 		}
 
-		if (true == Server_get_client_active(s, i)) {
-			if ((now - s->cl_last_seen[i]) / NANOS_PER_SEC >
+		if (true == ServerGetClientActive(s, i)) {
+			if ((now - s->clLastSeen[i]) / NANOS_PER_SEC >
 			     NET_SERVER_SLOT_DEACTIVATE_TIME) {
-				Server_set_client_active(s, i, false);
-				NET_logln("No lifesignal from %s, disconnecting",
-				          s->cl_ip[i]);
+				ServerSetClientActive(s, i, false);
+				NET_logln(
+					"No lifesignal from %s, disconnecting",
+					s->clIp[i]);
 			}
 		} else {
-			if ((now - s->cl_last_seen[i]) / NANOS_PER_SEC >
+			if ((now - s->clLastSeen[i]) / NANOS_PER_SEC >
 			     NET_SERVER_SLOT_DISCONNECT_TIME) {
-				Server_disconnect_client(s, i, MT_TIMEOUT);
+				ServerDisconnectClient(s, i, MT_TIMEOUT);
 			}
 		}
 	}
 }
 
 void
-Server_remove_client(struct Server *s,
-                     const size_t   cid)
+ServerRemoveClient(
+	struct Server *s,
+	const size_t   cid)
 {
-	if (cid > s->cl_slots) {
+	if (cid > s->clSlots) {
 		return;
 	}
 
-	Server_set_client_active(s, cid, false);
-	memset(&s->cl_addr[cid], 0, sizeof(s->cl_addr[cid]));
-	s->cl_addr_len[cid] = 0;
-	s->cl_connected[cid] = false;
-	s->cl_last_seen[cid] = 0;
-	s->cl_last_update[cid] = 0;
+	ServerSetClientActive(s, cid, false);
+	memset(&s->clAddr[cid], 0, sizeof(s->clAddr[cid]));
+	s->clAddrLen[cid] = 0;
+	s->clConnected[cid] = false;
+	s->clLastSeen[cid] = 0;
+	s->clLastUpdate[cid] = 0;
 }
 
 void
-Server_send_worldarr(struct Server          *s,
-                     size_t                  client_id,
-                     void                   *world_arr,
-                     const size_t            world_arr_size,
-                     const enum MessageType  mt_wldarr)
+ServerSendWorldarr(
+	struct Server          *s,
+	size_t                  clientId,
+	void                   *worldArr,
+	const size_t            worldArrSize,
+	const enum MessageType  mtWldarr)
 {
 	size_t len;
 	size_t pos;
 
 	pos = 0;
-	len = sizeof(mt_wldarr);
-	memset(s->sendbuf, mt_wldarr, len);
+	len = sizeof(mtWldarr);
+	memset(s->sendbuf, mtWldarr, len);
 	pos += len;
-	len = world_arr_size;
-	memcpy(&s->sendbuf[pos], world_arr, len);
+	len = worldArrSize;
+	memcpy(&s->sendbuf[pos], worldArr, len);
 	pos += len;
 	s->sendbuf[pos] = '\0';
-	sendto(s->sockfd, s->sendbuf, s->sendbuf_size, 0,
-	       &s->cl_addr[client_id], s->cl_addr_len[client_id]);
+	sendto(
+		s->sockfd,
+		s->sendbuf,
+		s->sendbufSize,
+		0,
+		&s->clAddr[clientId],
+		s->clAddrLen[clientId]);
 }
 
 void
-Server_set_client_active(struct Server *s,
-                         const size_t   cid,
-                         const bool     active)
+ServerSetClientActive(
+	struct Server *s,
+	const size_t   cid,
+	const bool     active)
 {
 	size_t i;
-	bool is_active;
+	bool isActive;
 
-	is_active = Server_get_client_active(s, cid);
+	isActive = ServerGetClientActive(s, cid);
 
-	if (active == is_active) {
+	if (active == isActive) {
 		return;
 	}
 
 	if (active == true) {
 		/* no bounds check needed */
-		s->active_cl[s->active_cls] = cid;
-		s->active_cls++;
+		s->activeCl[s->activeCls] = cid;
+		s->activeCls++;
 	} else {
-		for (i = 0; i < s->active_cls; i++) {
-			if (cid != s->active_cl[i]) {
+		for (i = 0; i < s->activeCls; i++) {
+			if (cid != s->activeCl[i]) {
 				continue;
 			}
 
 			break;
 		}
 
-		for ( ; i < s->active_cls - 1; i++) {
-			s->active_cl[i] = s->active_cl[i + 1];
+		for ( ; i < s->activeCls - 1; i++) {
+			s->activeCl[i] = s->activeCl[i + 1];
 		}
-		s->active_cls--;
+		s->activeCls--;
 	}
 }
 
 void
-Server_shutdown(struct Server *s)
+ServerShutdown(struct Server *s)
 {
-	const enum MessageType dc_reason = MT_SHUTDOWN;
+	const enum MessageType dcReason = MT_SHUTDOWN;
 
 	size_t i;
 
-	for (i = 0; i < s->cl_slots; i++) {
-		Server_disconnect_client(s, i, dc_reason);
+	for (i = 0; i < s->clSlots; i++) {
+		ServerDisconnectClient(s, i, dcReason);
 	}
 }
 
 void
-Server_tick(struct Server  *s,
-            const NSecs     now,
-            struct World   *w)
+ServerTick(
+	struct Server  *s,
+	const NSecs     now,
+	struct World   *w)
 {
 	size_t           i;
-	struct sockaddr  recv_addr;
-	socklen_t        recv_addr_len = sizeof(recv_addr);
-	char             recv_buf[NET_MEDIUM_MSG_SIZE];
+	struct sockaddr  recvAddr;
+	socklen_t        recvAddrLen = sizeof(recvAddr);
+	char             recvBuf[NET_MEDIUM_MSG_SIZE];
 
-	for (i = 0; i < s->active_cls; i++) {
-		if (now - s->cl_last_update[s->active_cl[i]] <
+	for (i = 0; i < s->activeCls; i++) {
+		if (now - s->clLastUpdate[s->activeCl[i]] <
 		    (NSecs) (NANOS_PER_SEC / s->sendrate)) {
 			continue;
 		}
 
-		s->cl_last_update[s->active_cl[i]] = now;
+		s->clLastUpdate[s->activeCl[i]] = now;
 
-		Server_send_worldarr(s,
-		                     s->active_cl[i],
-		                     w->_dissol,
-		                     w->w * w->h * sizeof(*w->_dissol),
-		                     MT_WLDARR_DISSOL);
-		Server_send_worldarr(s,
-		                     s->active_cl[i],
-		                     w->_dot,
-		                     w->w * w->h * sizeof(*w->_dot),
-		                     MT_WLDARR_DOT);
-		Server_send_worldarr(s,
-		                     s->active_cl[i],
-		                     w->_oxid,
-		                     w->w * w->h * sizeof(*w->_oxid),
-		                     MT_WLDARR_OXID);
-		Server_send_worldarr(s,
-		                     s->active_cl[i],
-		                     w->_thermo,
-		                     w->w * w->h * sizeof(*w->_thermo),
-		                     MT_WLDARR_THERMO);
+		ServerSendWorldarr(
+			s,
+			s->activeCl[i],
+			w->_dissol,
+			w->w * w->h * sizeof(*w->_dissol),
+			MT_WLDARR_DISSOL);
+		ServerSendWorldarr(
+			s,
+			s->activeCl[i],
+			w->_dot,
+			w->w * w->h * sizeof(*w->_dot),
+			MT_WLDARR_DOT);
+		ServerSendWorldarr(
+			s,
+			s->activeCl[i],
+			w->_oxid,
+			w->w * w->h * sizeof(*w->_oxid),
+			MT_WLDARR_OXID);
+		ServerSendWorldarr(
+			s,
+			s->activeCl[i],
+			w->_thermo,
+			w->w * w->h * sizeof(*w->_thermo),
+			MT_WLDARR_THERMO);
 	}
 
 	errno = 0;
-	while (recvfrom(s->sockfd, &recv_buf, NET_MEDIUM_MSG_SIZE, MSG_DONTWAIT,
-	                &recv_addr, &recv_addr_len) > 0 &&
+	while (recvfrom(s->sockfd, &recvBuf, NET_MEDIUM_MSG_SIZE, MSG_DONTWAIT,
+	                &recvAddr, &recvAddrLen) > 0 &&
 	       0 == errno) {
-		Server_handle_message(s,
-		                      now,
-		                      recv_addr,
-		                      recv_addr_len,
-		                      recv_buf,
-		                      w);
+		ServerHandleMessage(s, now, recvAddr, recvAddrLen, recvBuf, w);
 	}
 
-	if (now - s->last_housekeep >=
+	if (now - s->lastHousekeep >=
 	    (NSecs) (NANOS_PER_SEC / NET_SERVER_HOUSEKEEPRATE)) {
-		s->last_housekeep = now;
-		Server_housekeeping(s, now);
+		s->lastHousekeep = now;
+		ServerHousekeeping(s, now);
 	}
 }
 
 void
-Server_unban_ip(struct Server *s,
-                const char    *ip)
+ServerUnbanIp(
+	struct Server *s,
+	const char    *ip)
 {
 	size_t i;
 	size_t idx = -1;
 
-	for (i = 0; i < s->banned_ips; i++) {
-		if (strcmp(ip, s->banned_ip[i]) == 0) {
+	for (i = 0; i < s->bannedIps; i++) {
+		if (strcmp(ip, s->bannedIp[i]) == 0) {
 			idx = i;
 			break;
 		}
 	}
 
-	if (idx > s->banned_ips) {
+	if (idx > s->bannedIps) {
 		return;
 	}
 
-	free(s->banned_ip[i]);
-	s->banned_ip[i] = NULL;
+	free(s->bannedIp[i]);
+	s->bannedIp[i] = NULL;
 
-	memmove(&s->banned_ip[idx],
-	        &s->banned_ip[idx + 1],
-	        sizeof(s->banned_ip[0]));
+	memmove(
+		&s->bannedIp[idx],
+		&s->bannedIp[idx + 1],
+		sizeof(s->bannedIp[0]));
 
-	s->banned_ips -= 1;
+	s->bannedIps -= 1;
 }
 
 void
-Server_free(struct Server *s)
+ServerFree(struct Server *s)
 {
 	size_t i;
 
@@ -1506,44 +1596,44 @@ Server_free(struct Server *s)
 		free(s->sendbuf);
 		s->sendbuf = NULL;
 	}
-	if (s->banned_ip != NULL) {
-		for (i = 0; i < s->banned_ips; i++) {
-			free(s->banned_ip[i]);
+	if (s->bannedIp != NULL) {
+		for (i = 0; i < s->bannedIps; i++) {
+			free(s->bannedIp[i]);
 		}
-		free(s->banned_ip);
-		s->banned_ip = NULL;
+		free(s->bannedIp);
+		s->bannedIp = NULL;
 	}
-	if (s->cl_addr != NULL) {
-		free(s->cl_addr);
-		s->cl_addr = NULL;
+	if (s->clAddr != NULL) {
+		free(s->clAddr);
+		s->clAddr = NULL;
 	}
-	if (s->cl_addr_len != NULL) {
-		free(s->cl_addr_len);
-		s->cl_addr_len = NULL;
+	if (s->clAddrLen != NULL) {
+		free(s->clAddrLen);
+		s->clAddrLen = NULL;
 	}
-	if (s->cl_connected != NULL) {
-		free(s->cl_connected);
-		s->cl_connected = NULL;
+	if (s->clConnected != NULL) {
+		free(s->clConnected);
+		s->clConnected = NULL;
 	}
-	if (s->cl_ip != NULL) {
-		for (i = 0; i < s->cl_slots; i++) {
-			free(s->cl_ip[i]);
+	if (s->clIp != NULL) {
+		for (i = 0; i < s->clSlots; i++) {
+			free(s->clIp[i]);
 		}
-		free(s->cl_ip);
-		s->cl_ip = NULL;
+		free(s->clIp);
+		s->clIp = NULL;
 	}
-	if (s->cl_last_seen != NULL) {
-		free(s->cl_last_seen);
-		s->cl_last_seen = NULL;
+	if (s->clLastSeen != NULL) {
+		free(s->clLastSeen);
+		s->clLastSeen = NULL;
 	}
-	if (s->cl_last_update != NULL) {
-		free(s->cl_last_update);
-		s->cl_last_update = NULL;
+	if (s->clLastUpdate != NULL) {
+		free(s->clLastUpdate);
+		s->clLastUpdate = NULL;
 	}
 
-	if (s->active_cl != NULL) {
-		free(s->active_cl);
-		s->active_cl = NULL;
+	if (s->activeCl != NULL) {
+		free(s->activeCl);
+		s->activeCl = NULL;
 	}
 
 	close(s->sockfd);
@@ -1553,12 +1643,13 @@ Server_free(struct Server *s)
 }
 
 bool
-sockaddr_equal(const struct sockaddr a,
-               const socklen_t       a_len,
-               const struct sockaddr b,
-               const socklen_t       b_len)
+sockaddrEqual(
+	const struct sockaddr a,
+	const socklen_t       aLen,
+	const struct sockaddr b,
+	const socklen_t       bLen)
 {
-	if (a_len == b_len &&
+	if (aLen == bLen &&
 	    a.sa_family == b.sa_family &&
 	    strcmp(a.sa_data, b.sa_data) == 0) {
 		return true;

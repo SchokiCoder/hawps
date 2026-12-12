@@ -26,29 +26,29 @@ struct ThArgsServer {
 static struct World world;
 
 void*
-threadfn_sv(void *arg)
+threadfnSv(void *arg)
 {
 	struct ThArgsServer *args = arg;
-	NSecs                last_tick = 0;
+	NSecs                lastTick = 0;
 	NSecs                now = 0;
 
 	while (*args->active) {
-		now = get_now();
-		if (now - last_tick < (NSecs) (NANOS_PER_SEC / TICKRATE)) {
+		now = getNow();
+		if (now - lastTick < (NSecs) (NANOS_PER_SEC / TICKRATE)) {
 			continue;
 		}
-		last_tick = now;
+		lastTick = now;
 
-		Server_tick(args->sv, now, args->w);
-		World_update(args->w, WORLD_TEMPERATURE);
-		World_sim(args->w);
+		ServerTick(args->sv, now, args->w);
+		WorldUpdate(args->w, WORLD_TEMPERATURE);
+		WorldSim(args->w);
 	}
 
 	return NULL;
 }
 
 void
-test_rgba_blend(void)
+testRgbaBlend(void)
 {
 	const struct Rgba src = {
 		.r = 30,
@@ -70,7 +70,7 @@ test_rgba_blend(void)
 	};
 	struct Rgba res;
 
-	res = Rgba_blend(src, dest);
+	res = RgbaBlend(src, dest);
 
 	assert(expected.r == res.r);
 	assert(expected.g == res.g);
@@ -79,74 +79,74 @@ test_rgba_blend(void)
 }
 
 void
-test_heat_glow(void)
+testHeatGlow(void)
 {
 	struct Rgba cold;
 	struct Rgba draper;
 	struct Rgba hot;
-	struct Rgba super_hot;
+	struct Rgba superHot;
 
-	cold = Rgba_from_thermo(0.0);
-	draper = Rgba_from_thermo(800.0);
-	hot = Rgba_from_thermo(3000.0);
-	super_hot = Rgba_from_thermo(9001.0);
+	cold = RgbaFromThermo(0.0);
+	draper = RgbaFromThermo(800.0);
+	hot = RgbaFromThermo(3000.0);
+	superHot = RgbaFromThermo(9001.0);
 
 	assert(0 == cold.a);
 	assert(draper.a > 0);
 	assert(draper.a < 64);
 	assert(hot.a > 128);
 	assert(hot.a < 256);
-	assert(0 == super_hot.a);
+	assert(0 == superHot.a);
 }
 
 void
-test_strtoaddr(void)
+testStrtoaddr(void)
 {
 	struct NetAddr na;
 
-	na = NetAddr_from_str("192.168.0.43");
+	na = NetAddrFromStr("192.168.0.43");
 	assert(strcmp("192.168.0.43", na.host) == 0);
 	assert(NULL == na.port);
-	NetAddr_free(&na);
+	NetAddrFree(&na);
 
-	na = NetAddr_from_str("102.16.0.200:25565");
+	na = NetAddrFromStr("102.16.0.200:25565");
 	assert(strcmp("102.16.0.200", na.host) == 0);
 	assert(strcmp("25565", na.port) == 0);
-	NetAddr_free(&na);
+	NetAddrFree(&na);
 
-	na = NetAddr_from_str("a00:d993::");
+	na = NetAddrFromStr("a00:d993::");
 	assert(strcmp("a00:d993::", na.host) == 0);
 	assert(NULL == na.port);
-	NetAddr_free(&na);
+	NetAddrFree(&na);
 
-	na = NetAddr_from_str("[a00:d993::]");
+	na = NetAddrFromStr("[a00:d993::]");
 	assert(strcmp("a00:d993::", na.host) == 0);
 	assert(NULL == na.port);
-	NetAddr_free(&na);
+	NetAddrFree(&na);
 
-	na = NetAddr_from_str("[a00:d993::]:25565");
+	na = NetAddrFromStr("[a00:d993::]:25565");
 	assert(strcmp("a00:d993::", na.host) == 0);
 	assert(strcmp("25565", na.port) == 0);
-	NetAddr_free(&na);
+	NetAddrFree(&na);
 
-	na = NetAddr_from_str("www.youactuallyhostthis.net");
+	na = NetAddrFromStr("www.youactuallyhostthis.net");
 	assert(strcmp("www.youactuallyhostthis.net", na.host) == 0);
 	assert(NULL == na.port);
-	NetAddr_free(&na);
+	NetAddrFree(&na);
 
-	na = NetAddr_from_str("www.youactuallyhostthis.net:420");
+	na = NetAddrFromStr("www.youactuallyhostthis.net:420");
 	assert(strcmp("www.youactuallyhostthis.net", na.host) == 0);
 	assert(strcmp("420", na.port) == 0);
-	NetAddr_free(&na);
+	NetAddrFree(&na);
 
-	na = NetAddr_from_str("]a00:d993::[:25565");
+	na = NetAddrFromStr("]a00:d993::[:25565");
 	assert(NULL == na.host);
 	assert(NULL == na.port);
-	NetAddr_free(&na);
+	NetAddrFree(&na);
 }
 
 void
-test_network(void)
+testNetwork(void)
 {
 	const enum Mat      bmat = MAT_COAL;
 	const enum Mat      smat = MAT_WATER;
@@ -154,90 +154,92 @@ test_network(void)
 	bool                active = true;
 	struct Client       cl;
 	struct Server       sv;
-	pthread_t           th_sv = 0;
-	struct ThArgsServer tha_sv;
-	struct World        w_cl;
-	struct World        w_sv;
+	pthread_t           thSv = 0;
+	struct ThArgsServer thaSv;
+	struct World        wCl;
+	struct World        wSv;
 
-	memset(&w_cl, 0, sizeof(w_cl));
-	w_sv = World_new(WORLD_W, WORLD_H);
+	memset(&wCl, 0, sizeof(wCl));
+	wSv = WorldNew(WORLD_W, WORLD_H);
 
-	assert(Server_new(&sv, SLOTS, PORT, WORLD_W, WORLD_H) == NE_OKAY);
+	assert(ServerNew(&sv, SLOTS, PORT, WORLD_W, WORLD_H) == NE_OKAY);
 
-	tha_sv.active = &active;
-	tha_sv.sv = &sv;
-	tha_sv.w = &w_sv;
+	thaSv.active = &active;
+	thaSv.sv = &sv;
+	thaSv.w = &wSv;
 
-	assert(pthread_create(&th_sv, NULL, threadfn_sv, &tha_sv) == 0);
+	assert(pthread_create(&thSv, NULL, threadfnSv, &thaSv) == 0);
 
-	assert(Client_connect(&cl, "localhost", PORT_STR, &w_cl) == NE_OKAY);
-	assert(w_cl.w == WORLD_W);
-	assert(w_cl.h == WORLD_H);
+	assert(ClientConnect(&cl, "localhost", PORT_STR, &wCl) == NE_OKAY);
+	assert(wCl.w == WORLD_W);
+	assert(wCl.h == WORLD_H);
 
-	assert(MAT_NONE == w_sv.dot[0][WORLD_H - 1]);
-	assert(MAT_NONE == w_sv.dot[WORLD_W - 1][WORLD_H - 1]);
-	assert(MAT_NONE == w_sv.dot[WORLD_W / 2 - 2][WORLD_H / 2 - 2]);
+	assert(MAT_NONE == wSv.dot[0][WORLD_H - 1]);
+	assert(MAT_NONE == wSv.dot[WORLD_W - 1][WORLD_H - 1]);
+	assert(MAT_NONE == wSv.dot[WORLD_W / 2 - 2][WORLD_H / 2 - 2]);
 
-	Client_use_brush(&cl, bmat, WORLD_TEMPERATURE,
-	                 WORLD_W / 2, WORLD_H / 2, 2);
-	Client_use_eraser(&cl, WORLD_W / 2, WORLD_H / 2, 1);
-	Client_use_spawner(&cl, smat, 0, WORLD_H - 2);
+	ClientUseBrush(&cl, bmat, WORLD_TEMPERATURE, WORLD_W / 2, WORLD_H / 2, 2);
+	ClientUseEraser(&cl, WORLD_W / 2, WORLD_H / 2, 1);
+	ClientUseSpawner(&cl, smat, 0, WORLD_H - 2);
 	sleep(1);
 
-	assert(MAT_NONE == w_sv.dot[WORLD_W / 2][WORLD_H / 2]);
-	assert(bmat == w_sv.dot[WORLD_W / 2 - 2][WORLD_H / 2 - 2]);
-	assert(bmat == w_sv.dot[WORLD_W / 2 + 2][WORLD_H / 2 + 2]);
-	assert(MAT_NONE == w_sv.dot[WORLD_W / 2 - 3][WORLD_H / 2 - 3]);
-	assert(MAT_NONE == w_sv.dot[WORLD_W / 2 + 3][WORLD_H / 2 + 3]);
+	assert(MAT_NONE == wSv.dot[WORLD_W / 2][WORLD_H / 2]);
+	assert(bmat == wSv.dot[WORLD_W / 2 - 2][WORLD_H / 2 - 2]);
+	assert(bmat == wSv.dot[WORLD_W / 2 + 2][WORLD_H / 2 + 2]);
+	assert(MAT_NONE == wSv.dot[WORLD_W / 2 - 3][WORLD_H / 2 - 3]);
+	assert(MAT_NONE == wSv.dot[WORLD_W / 2 + 3][WORLD_H / 2 + 3]);
 
-	assert(smat == w_sv.spawner_mat[0][WORLD_H - 2]);
-	assert(smat == w_sv.dot[0][WORLD_H - 1]);
-	assert(smat == w_sv.dot[WORLD_W - 1][WORLD_H - 1]);
+	assert(smat == wSv.spawnerMat[0][WORLD_H - 2]);
+	assert(smat == wSv.dot[0][WORLD_H - 1]);
+	assert(smat == wSv.dot[WORLD_W - 1][WORLD_H - 1]);
 
-	assert(WORLD_TEMPERATURE + 1.0 > w_sv.thermo[WORLD_W / 2 - 2][WORLD_H / 2 - 2]);
-	assert(WORLD_TEMPERATURE - 1.0 < w_sv.thermo[WORLD_W / 2 - 2][WORLD_H / 2 - 2]);
-	assert(WORLD_TEMPERATURE + 1.0 > w_sv.thermo[WORLD_W / 2 + 2][WORLD_H / 2 + 2]);
-	assert(WORLD_TEMPERATURE - 1.0 < w_sv.thermo[WORLD_W / 2 + 2][WORLD_H / 2 + 2]);
-	assert(WORLD_TEMPERATURE + 1.0 > w_sv.thermo[0][WORLD_H - 1]);
-	assert(WORLD_TEMPERATURE - 1.0 < w_sv.thermo[0][WORLD_H - 1]);
-	assert(WORLD_TEMPERATURE + 1.0 > w_sv.thermo[WORLD_W - 1][WORLD_H - 1]);
-	assert(WORLD_TEMPERATURE - 1.0 < w_sv.thermo[WORLD_W - 1][WORLD_H - 1]);
+	assert(WORLD_TEMPERATURE + 1.0 > wSv.thermo[WORLD_W / 2 - 2][WORLD_H / 2 - 2]);
+	assert(WORLD_TEMPERATURE - 1.0 < wSv.thermo[WORLD_W / 2 - 2][WORLD_H / 2 - 2]);
+	assert(WORLD_TEMPERATURE + 1.0 > wSv.thermo[WORLD_W / 2 + 2][WORLD_H / 2 + 2]);
+	assert(WORLD_TEMPERATURE - 1.0 < wSv.thermo[WORLD_W / 2 + 2][WORLD_H / 2 + 2]);
+	assert(WORLD_TEMPERATURE + 1.0 > wSv.thermo[0][WORLD_H - 1]);
+	assert(WORLD_TEMPERATURE - 1.0 < wSv.thermo[0][WORLD_H - 1]);
+	assert(WORLD_TEMPERATURE + 1.0 > wSv.thermo[WORLD_W - 1][WORLD_H - 1]);
+	assert(WORLD_TEMPERATURE - 1.0 < wSv.thermo[WORLD_W - 1][WORLD_H - 1]);
 
-	Client_use_heater(&cl, WORLD_TEMPERATURE,
-	                  WORLD_W / 2, WORLD_H / 2, 2);
-	Client_use_cooler(&cl, WORLD_TEMPERATURE * 2,
-	                  WORLD_W / 2, WORLD_H * 1.495, WORLD_W / 2);
+	ClientUseHeater(&cl, WORLD_TEMPERATURE, WORLD_W / 2, WORLD_H / 2, 2);
+	ClientUseCooler(
+		&cl,
+		WORLD_TEMPERATURE * 2,
+		WORLD_W / 2,
+		WORLD_H * 1.495,
+		WORLD_W / 2);
 	sleep(1);
 
-	assert(WORLD_TEMPERATURE * 2 + 1.0 > w_sv.thermo[WORLD_W / 2 - 2][WORLD_H / 2 - 2]);
-	assert(WORLD_TEMPERATURE * 2 - 1.0 < w_sv.thermo[WORLD_W / 2 - 2][WORLD_H / 2 - 2]);
-	assert(WORLD_TEMPERATURE * 2 + 1.0 > w_sv.thermo[WORLD_W / 2 + 2][WORLD_H / 2 + 2]);
-	assert(WORLD_TEMPERATURE * 2 - 1.0 < w_sv.thermo[WORLD_W / 2 + 2][WORLD_H / 2 + 2]);
+	assert(WORLD_TEMPERATURE * 2 + 1.0 > wSv.thermo[WORLD_W / 2 - 2][WORLD_H / 2 - 2]);
+	assert(WORLD_TEMPERATURE * 2 - 1.0 < wSv.thermo[WORLD_W / 2 - 2][WORLD_H / 2 - 2]);
+	assert(WORLD_TEMPERATURE * 2 + 1.0 > wSv.thermo[WORLD_W / 2 + 2][WORLD_H / 2 + 2]);
+	assert(WORLD_TEMPERATURE * 2 - 1.0 < wSv.thermo[WORLD_W / 2 + 2][WORLD_H / 2 + 2]);
 
-	assert(WORLD_TEMPERATURE > w_sv.thermo[0][WORLD_H - 1]);
-	assert(-1.0 < w_sv.thermo[0][WORLD_H - 1]);
-	assert(1.0 > w_sv.thermo[WORLD_W - 1][WORLD_H - 1]);
-	assert(-1.0 < w_sv.thermo[WORLD_W - 1][WORLD_H - 1]);
+	assert(WORLD_TEMPERATURE > wSv.thermo[0][WORLD_H - 1]);
+	assert(-1.0 < wSv.thermo[0][WORLD_H - 1]);
+	assert(1.0 > wSv.thermo[WORLD_W - 1][WORLD_H - 1]);
+	assert(-1.0 < wSv.thermo[WORLD_W - 1][WORLD_H - 1]);
 
 	active = false;
-	pthread_join(th_sv, NULL);
+	pthread_join(thSv, NULL);
 
-	Client_free(&cl);
-	Server_free(&sv);
-	World_free(&w_cl);
-	World_free(&w_sv);
+	ClientFree(&cl);
+	ServerFree(&sv);
+	WorldFree(&wCl);
+	WorldFree(&wSv);
 }
 
 int
-main()
+main(void)
 {
-	hawps_core_init();
-	hawps_extra_init();
+	hawpsCoreInit();
+	hawpsExtraInit();
 
-	test_rgba_blend();
-	test_heat_glow();
-	test_strtoaddr();
-	test_network();
+	testRgbaBlend();
+	testHeatGlow();
+	testStrtoaddr();
+	testNetwork();
 
 	printf("All tests passed :)\n");
 	return 0;

@@ -31,25 +31,28 @@ enum NumberRequirement {
  */
 
 bool
-check_flag_arg(int         argc,
-               char      **argv,
-               const int   idx);
+checkFlagArg(
+	int         argc,
+	char      **argv,
+	const int   idx);
 
 bool
-handle_flag_number_arg(int                            argc,
-                       char                         **argv,
-                       int                           *idx,
-                       float                         *out,
-                       const enum NumberRequirement   requirement);
+handleFlagNumberArg(
+	int                            argc,
+	char                         **argv,
+	int                           *idx,
+	float                         *out,
+	const enum NumberRequirement   requirement);
 
 bool
-handle_number_arg(const char                    *parent,
-                  const char                    *arg,
-                  float                         *out,
-                  const enum NumberRequirement   requirement);
+handleNumberArg(
+	const char                    *parent,
+	const char                    *arg,
+	float                         *out,
+	const enum NumberRequirement   requirement);
 
 void
-hawps_extra_init(void);
+hawpsExtraInit(void);
 
 /* Function definitions
  */
@@ -57,14 +60,16 @@ hawps_extra_init(void);
 #ifdef HAWPS_IMPL
 
 bool
-check_flag_arg(int         argc,
-               char      **argv,
-               const int   idx)
+checkFlagArg(
+	int         argc,
+	char      **argv,
+	const int   idx)
 {
 	if (argc <= idx + 1) {
-		fprintf(stderr,
-		        "The argument \"%s\" needs to be followed by a value\n",
-		        argv[idx]);
+		fprintf(
+			stderr,
+			"The argument \"%s\" needs to be followed by a value\n",
+			argv[idx]);
 		return false;
 	}
 
@@ -72,41 +77,45 @@ check_flag_arg(int         argc,
 }
 
 bool
-handle_flag_number_arg(int                            argc,
-                       char                         **argv,
-                       int                           *idx,
-                       float                         *out,
-                       const enum NumberRequirement   requirement)
+handleFlagNumberArg(
+	int                            argc,
+	char                         **argv,
+	int                           *idx,
+	float                         *out,
+	const enum NumberRequirement   requirement)
 {
-	if (!check_flag_arg(argc, argv, *idx)) {
+	if (!checkFlagArg(argc, argv, *idx)) {
 		return false;
 	}
 	*idx += 1;
 
-	return handle_number_arg(argv[*idx - 1], argv[*idx], out, requirement);
+	return handleNumberArg(argv[*idx - 1], argv[*idx], out, requirement);
 }
 
 bool
-handle_number_arg(const char                    *parent,
-                  const char                    *arg,
-                  float                         *out,
-                  const enum NumberRequirement   requirement)
+handleNumberArg(
+	const char                    *parent,
+	const char                    *arg,
+	float                         *out,
+	const enum NumberRequirement   requirement)
 {
 	float val;
 
 	if (NULL == arg) {
-		fprintf(stderr,
-		        "The argument \"%s\" needs to be followed by a value\n",
-		        parent);
+		fprintf(
+			stderr,
+			"The argument \"%s\" needs to be followed by a value\n",
+			parent);
 		return false;
 	}
 
 	errno = 0;
 	val = strtof(arg, NULL);
 	if (errno != 0) {
-		fprintf(stderr,
-		        "The value for \"%s\" is malformed\n",
-		        parent);
+		fprintf(
+			stderr,
+			"The value for \"%s\" is malformed\n",
+			parent);
 		return false;
 	}
 
@@ -116,18 +125,20 @@ handle_number_arg(const char                    *parent,
 
 	case NR_NOT_NEGATIVE:
 		if (val < 0.0) {
-			fprintf(stderr,
-			        "The value for \"%s\" must not be negative\n",
-			        parent);
+			fprintf(
+				stderr,
+				"The value for \"%s\" must not be negative\n",
+				parent);
 			return false;
 		}
 		break;
 
 	case NR_POSITIVE:
 		if (val <= 0.0) {
-			fprintf(stderr,
-			        "The value for \"%s\" must be positive\n",
-			        parent);
+			fprintf(
+				stderr,
+				"The value for \"%s\" must be positive\n",
+				parent);
 			return false;
 		}
 		break;
@@ -138,11 +149,11 @@ handle_number_arg(const char                    *parent,
 }
 
 void
-hawps_extra_init(void)
+hawpsExtraInit(void)
 {
-	glowcolor_init();
+	glowcolorInit();
 
-	net_log = stdout;
+	netLog = stdout;
 }
 
 #endif /* HAWPS_IMPL */

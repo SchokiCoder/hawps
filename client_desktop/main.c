@@ -1203,10 +1203,10 @@ command_connect(
 	tempwld = *world;
 	memset(world, 0, sizeof(*world));
 
-	if (Client_connect(cl, na->host, na->port, world) != NE_OKAY) {
-		set_feedback(feedback, feedback_expiration, get_now(),
+	if (ClientConnect(cl, na->host, na->port, world) != NE_OKAY) {
+		set_feedback(feedback, feedback_expiration, getNow(),
 		             "Could not connect.");
-		NetAddr_free(na);
+		NetAddrFree(na);
 		*world = tempwld;
 		handle_statusbar_resize(
 #ifdef BACKEND_SDL
@@ -1241,8 +1241,8 @@ command_disconnect_core(struct Client  *cl,
 		return;
 	}
 
-	NetAddr_free(na);
-	Client_disconnect(cl);
+	NetAddrFree(na);
+	ClientDisconnect(cl);
 }
 
 void
@@ -1803,7 +1803,7 @@ get_normal_dot_color(const struct World world,
 {
 	struct Rgba a, b;
 
-	a = Rgba_from_thermo(world.thermo[x][y]);
+	a = RgbaFromThermo(world.thermo[x][y]);
 
 	b.r = MAT_R[world.dot[x][y]];
 	b.g = MAT_G[world.dot[x][y]];
@@ -1827,7 +1827,7 @@ get_normal_dot_color(const struct World world,
 		break;
 	}
 
-	return Rgba_blend(a, b);
+	return RgbaBlend(a, b);
 }
 
 struct Rgba
@@ -1930,7 +1930,7 @@ handle_advanced_command(const char            *cmd,
 	           strcmp(cmd, CMD_CONNECT_SHORT) == 0) {
 		command_disconnect_core(cl, na);
 
-		*na = NetAddr_from_str(arg);
+		*na = NetAddrFromStr(arg);
 		command_connect(
 #ifdef BACKEND_SDL
 		                font,
@@ -2245,7 +2245,7 @@ handle_args(int                  argc,
 			*autosave_none = true;
 		} else if (strcmp(argv[i], FLAG_BRUSHRADIUS) == 0 ||
 		           strcmp(argv[i], FLAG_BRUSHRADIUS_SHORT) == 0) {
-			if (!handle_flag_number_arg(argc, argv,
+			if (!handleFlagNumberArg(argc, argv,
 			                            &i,
 			                            &f,
 			                            NR_NOT_NEGATIVE)) {
@@ -2254,14 +2254,14 @@ handle_args(int                  argc,
 			tool_opts->brush_radius = f;
 		} else if (strcmp(argv[i], FLAG_CONNECT) == 0 ||
 		           strcmp(argv[i], FLAG_CONNECT_SHORT) == 0) {
-			if (!check_flag_arg(argc, argv, i)) {
+			if (!checkFlagArg(argc, argv, i)) {
 				return false;
 			}
 			i++;
-			*na = NetAddr_from_str(argv[i]);
+			*na = NetAddrFromStr(argv[i]);
 		} else if (strcmp(argv[i], FLAG_ERASERRADIUS) == 0 ||
 		           strcmp(argv[i], FLAG_ERASERRADIUS_SHORT) == 0) {
-			if (!handle_flag_number_arg(argc, argv,
+			if (!handleFlagNumberArg(argc, argv,
 			                            &i,
 			                            &f,
 			                            NR_NOT_NEGATIVE)) {
@@ -2270,7 +2270,7 @@ handle_args(int                  argc,
 			tool_opts->eraser_radius = f;
 		} else if (strcmp(argv[i], FLAG_FRAMERATE) == 0 ||
 		           strcmp(argv[i], FLAG_FRAMERATE_SHORT) == 0) {
-			if (!handle_flag_number_arg(argc, argv,
+			if (!handleFlagNumberArg(argc, argv,
 			                            &i,
 			                            &f,
 			                            NR_POSITIVE)) {
@@ -2355,7 +2355,7 @@ handle_args(int                  argc,
 			return false;
 		} else if (strcmp(argv[i], FLAG_LOAD_WORLD) == 0 ||
 		           strcmp(argv[i], FLAG_LOAD_WORLD_SHORT) == 0) {
-			if (!check_flag_arg(argc, argv, i)) {
+			if (!checkFlagArg(argc, argv, i)) {
 				return false;
 			}
 			i++;
@@ -2365,7 +2365,7 @@ handle_args(int                  argc,
 			*no_glowcolor = true;
 		} else if (strcmp(argv[i], FLAG_SPAWNTEMPERATURE) == 0 ||
 		           strcmp(argv[i], FLAG_SPAWNTEMPERATURE_SHORT) == 0) {
-			if (!handle_flag_number_arg(argc, argv,
+			if (!handleFlagNumberArg(argc, argv,
 			                            &i,
 			                            &tool_opts->spawn_temperature,
 			                            NR_NOT_NEGATIVE)) {
@@ -2373,7 +2373,7 @@ handle_args(int                  argc,
 			}
 		} else if (strcmp(argv[i], FLAG_THERMORADIUS) == 0 ||
 		           strcmp(argv[i], FLAG_THERMORADIUS_SHORT) == 0) {
-			if (!handle_flag_number_arg(argc, argv,
+			if (!handleFlagNumberArg(argc, argv,
 			                            &i,
 			                            &f,
 			                            NR_NOT_NEGATIVE)) {
@@ -2382,7 +2382,7 @@ handle_args(int                  argc,
 			tool_opts->thermo_radius = f;
 		} else if (strcmp(argv[i], FLAG_THERMORATE) == 0 ||
 		           strcmp(argv[i], FLAG_THERMORATE_SHORT) == 0) {
-			if (!handle_flag_number_arg(argc, argv,
+			if (!handleFlagNumberArg(argc, argv,
 			                            &i,
 			                            &tool_opts->thermo_rate,
 			                            NR_NOT_NEGATIVE)) {
@@ -2390,7 +2390,7 @@ handle_args(int                  argc,
 			}
 		} else if (strcmp(argv[i], FLAG_TICKRATE) == 0 ||
 		           strcmp(argv[i], FLAG_TICKRATE_SHORT) == 0) {
-			if (!handle_flag_number_arg(argc, argv,
+			if (!handleFlagNumberArg(argc, argv,
 			                            &i,
 			                            tickrate,
 			                            NR_POSITIVE)) {
@@ -2403,14 +2403,14 @@ handle_args(int                  argc,
 #ifdef BACKEND_SDL
 		} else if (strcmp(argv[i], FLAG_FONT_PATH_SHORT) == 0 ||
 		           strcmp(argv[i], FLAG_FONT_PATH) == 0) {
-			if (!check_flag_arg(argc, argv, i)) {
+			if (!checkFlagArg(argc, argv, i)) {
 				return false;
 			}
 			i++;
 			*font_path = argv[i];
 		} else if (strcmp(argv[i], FLAG_FONT_SIZE_SHORT) == 0 ||
 		           strcmp(argv[i], FLAG_FONT_SIZE) == 0) {
-			if (!handle_flag_number_arg(argc, argv,
+			if (!handleFlagNumberArg(argc, argv,
 			                            &i,
 			                            &f,
 			                            NR_POSITIVE)) {
@@ -2423,7 +2423,7 @@ handle_args(int                  argc,
 			*font_size = f;
 		} else if (strcmp(argv[i], FLAG_WORLD_SCALE_SHORT) == 0 ||
 		           strcmp(argv[i], FLAG_WORLD_SCALE) == 0) {
-			if (!handle_flag_number_arg(argc, argv,
+			if (!handleFlagNumberArg(argc, argv,
 			                            &i,
 			                            &f,
 			                            NR_POSITIVE)) {
@@ -4181,8 +4181,8 @@ net_tick(struct Client          *cl,
          struct World           *world,
          const char             *world_name)
 {
-	if (Client_tick(cl, now, world) != NE_OKAY) {
-		NetAddr_free(na);
+	if (ClientTick(cl, now, world) != NE_OKAY) {
+		NetAddrFree(na);
 		handle_statusbar_resize(
 #ifdef BACKEND_SDL
 			                font,
@@ -4551,7 +4551,7 @@ use_tool(struct Client        *cl,
 	if (NULL != na.host) {
 		switch (tool_opts.sel_tool) {
 		case TOOL_BRUSH:
-			Client_use_brush(cl,
+			ClientUseBrush(cl,
 			                 tool_opts.brush_mat,
 			                 tool_opts.spawn_temperature,
 			                 tool_opts.x,
@@ -4560,21 +4560,21 @@ use_tool(struct Client        *cl,
 			break;
 
 		case TOOL_SPAWNER:
-			Client_use_spawner(cl,
+			ClientUseSpawner(cl,
 			                   tool_opts.spawner_mat,
 			                   tool_opts.x,
 			                   tool_opts.y);
 			break;
 
 		case TOOL_ERASER:
-			Client_use_eraser(cl,
+			ClientUseEraser(cl,
 			                  tool_opts.x,
 			                  tool_opts.y,
 			                  tool_opts.eraser_radius);
 			break;
 
 		case TOOL_HEATER:
-			Client_use_heater(cl,
+			ClientUseHeater(cl,
 			                  tool_opts.thermo_rate * delta,
 			                  tool_opts.x,
 			                  tool_opts.y,
@@ -4582,7 +4582,7 @@ use_tool(struct Client        *cl,
 			break;
 
 		case TOOL_COOLER:
-			Client_use_cooler(cl,
+			ClientUseCooler(cl,
 			                  tool_opts.thermo_rate * delta,
 			                  tool_opts.x,
 			                  tool_opts.y,
@@ -4824,9 +4824,9 @@ main_init(
 	getcwd(cwd, PATH_SIZE);
 
 	hawpsCoreInit();
-	hawps_extra_init();
+	hawpsExtraInit();
 
-	*cl = Client_new();
+	*cl = ClientNew();
 
 	if (NULL == world_init_path) {
 		string_copy(world_name, WORLDNAME_SIZE, WORLDNAME_NEW);
@@ -5008,7 +5008,7 @@ main(int    argc,
 #endif
 
 	cmdline[0] = '\0';
-	na = NetAddr_new();
+	na = NetAddrNew();
 	tool_opts = ToolOptions_new();
 	memset(&world, 0, sizeof(world));
 
@@ -5067,7 +5067,7 @@ main(int    argc,
 		goto cleanup;
 	}
 
-	now = get_now();
+	now = getNow();
 
 	if (na.host != NULL) {
 		command_connect(
@@ -5143,7 +5143,7 @@ main(int    argc,
 	                    world);
 
 	while (active) {
-		now = get_now();
+		now = getNow();
 		delta = (float) (now - last_input) / (float) NANOS_PER_SEC;
 
 		last_input = now;
@@ -5340,8 +5340,8 @@ cleanup:
 #endif
 
 	WorldFree(&world);
-	Client_free(&cl);
-	NetAddr_free(&na);
+	ClientFree(&cl);
+	NetAddrFree(&na);
 
 	return 0;
 }
