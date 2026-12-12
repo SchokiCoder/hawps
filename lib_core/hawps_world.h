@@ -31,8 +31,8 @@ struct World {
 
 	bool      *_spawner;
 	bool     **spawner;
-	enum Mat  *_spawner_mat;
-	enum Mat **spawner_mat;
+	enum Mat  *_spawnerMat;
+	enum Mat **spawnerMat;
 
 	float          *_dissol;
 	float         **dissol;
@@ -65,187 +65,209 @@ struct WorldFileV1 {
 	uint8_t  *state;
 	float    *thermo;
 	/* weight is calculated, omitted */
-	uint32_t *spawner_x;
-	uint32_t *spawner_y;
-	uint16_t *spawner_mat;
+	uint32_t *spawnerX;
+	uint32_t *spawnerY;
+	uint16_t *spawnerMat;
 };
 
 /* Function declarations
  */
 
 struct World
-World_new(const int w,
-          const int h);
+WorldNew(
+	const int w,
+	const int h);
 
 bool
-World_can_displace(struct World *w,
-                   const int     x,
-                   const int     y,
-                   const int     dx,
-                   const int     dy);
+WorldCanDisplace(
+	struct World *w,
+	const int     x,
+	const int     y,
+	const int     dx,
+	const int     dy);
 
 void
-World_clear(struct World *w);
+WorldClear(struct World *w);
 
 void
-World_clear_dot(struct World *w,
-                const int     x,
-                const int     y);
+WorldClearDot(
+	struct World *w,
+	const int     x,
+	const int     y);
 
 static bool
-World_collapse_gas_stack(struct World *w,
-                         const int     x,
-                         const int     y,
-                         const int     dx,
-                         const int     dy);
+WorldCollapseGasStack(
+	struct World *w,
+	const int     x,
+	const int     y,
+	const int     dx,
+	const int     dy);
 
 static bool
-World_collapse_liquid_stack(struct World *w,
-                            const int     x,
-                            const int     y,
-                            const int     dx,
-                            const int     dy);
+WorldCollapseLiquidStack(
+	struct World *w,
+	const int     x,
+	const int     y,
+	const int     dx,
+	const int     dy);
 
 static void
-World_drop_gas(struct World *w,
-               const int     x,
-               const int     y);
+WorldDropGas(
+	struct World *w,
+	const int     x,
+	const int     y);
 
 static void
-World_drop_grain(struct World *w,
-                 const int     x,
-                 const int     y);
+WorldDropGrain(
+	struct World *w,
+	const int     x,
+	const int     y);
 
 static void
-World_drop_liquid(struct World *w,
-                  const int     x,
-                  const int     y);
+WorldDropLiquid(
+	struct World *w,
+	const int     x,
+	const int     y);
 
 void
-World_free(struct World *w);
+WorldFree(struct World *w);
 
 struct World
-World_load(FILE *f);
+WorldLoad(FILE *f);
 
 void
-World_save(const struct World  w,
-           FILE               *f);
+WorldSave(
+	const struct World  w,
+	FILE               *f);
 
-/* You SHOULD call World_update before this.
+/* You SHOULD call WorldUpdate before this.
  */
 void
-World_sim(struct World *w);
+WorldSim(struct World *w);
 
 static void
-World_sim_chemical_reaction(struct World *w,
-                            const int     x,
-                            const int     y,
-                            const int     dx,
-                            const int     dy);
+WorldSimChemicalReaction(
+	struct World *w,
+	const int     x,
+	const int     y,
+	const int     dx,
+	const int     dy);
 
 static void
-World_sim_gravity(struct World *w,
-                  const int     x,
-                  const int     y);
+WorldSimGravity(
+	struct World *w,
+	const int     x,
+	const int     y);
 
 static void
-World_sim_th_conduction(struct World *w,
-                        const int     x,
-                        const int     y,
-                        const int     x2,
-                        const int     y2);
+WorldSimThConduction(
+	struct World *w,
+	const int     x,
+	const int     y,
+	const int     x2,
+	const int     y2);
 
 static void
-World_sim_to_right(struct World *w,
-                   int          *x,
-                   const int     y);
+WorldSimToRight(
+	struct World *w,
+	int          *x,
+	const int     y);
 
 static void
-World_sim_to_left(struct World *w,
-                  int          *x,
-                  const int     y);
+WorldSimToLeft(
+	struct World *w,
+	int          *x,
+	const int     y);
 
 /* Swaps all properties of two coordinates.
  */
 static void
-World_swap_dots(struct World *w,
-                const int     x,
-                const int     y,
-                const int     x2,
-                const int     y2);
+WorldSwapDots(
+	struct World *w,
+	const int     x,
+	const int     y,
+	const int     x2,
+	const int     y2);
 
-/* You may want to call World_sim after this.
+/* You may want to call WorldSim after this.
  */
 void
-World_update(struct World *w,
-             const float   spawner_temperature);
+WorldUpdate(
+	struct World *w,
+	const float   spawnerTemperature);
 
 static void
-World_update_dot_from_thermo(struct World *w,
-                             const int     x,
-                             const int     y);
+WorldUpdateDotFromThermo(
+	struct World *w,
+	const int     x,
+	const int     y);
 
 void
-World_use_brush(struct World   *w,
-                const enum Mat  m,
-                const float     t,
-                const int       x_c,
-                const int       y_c,
-                const int       radius);
+WorldUseBrush(
+	struct World   *w,
+	const enum Mat  m,
+	const float     t,
+	const int       xC,
+	const int       yC,
+	const int       radius);
 
 /* Using this to increase temperature, by giving a negative delta,
  * is inefficient. Cooling requires an additional check.
- * To heat, see World_use_heater
+ * To heat, see WorldUseHeater
  */
 void
-World_use_cooler(struct World *w,
-                 const float   delta,
-                 const int     x_c,
-                 const int     y_c,
-                 const int     radius);
+WorldUseCooler(
+	struct World *w,
+	const float   delta,
+	const int     xC,
+	const int     yC,
+	const int     radius);
 
 void
-World_use_eraser(struct World *w,
-                 const int     x_c,
-                 const int     y_c,
-                 const int     radius);
+WorldUseEraser(
+	struct World *w,
+	const int     xC,
+	const int     yC,
+	const int     radius);
 
 /* Using this to decrease temperature, by giving a negative delta,
  * may cause issues, as soon as the temperature of a dot goes negative.
- * To cool, see World_use_cooler
+ * To cool, see WorldUseCooler
  */
 void
-World_use_heater(struct World *w,
-                 const float   delta,
-                 const int     x_c,
-                 const int     y_c,
-                 const int     radius);
+WorldUseHeater(
+	struct World *w,
+	const float   delta,
+	const int     xC,
+	const int     yC,
+	const int     radius);
 
 struct WorldFileV1
-WorldFileV1_new(void);
+WorldFileV1New(void);
 
 /* @f: File pointer to read from.
  *
  * Returns a struct with invalid version number upon failure.
  */
 struct WorldFileV1
-WorldFileV1_from_file(FILE *f);
+WorldFileV1FromFile(FILE *f);
 
 struct WorldFileV1
-WorldFileV1_from_world(const struct World w);
+WorldFileV1FromWorld(const struct World w);
 
 void
-WorldFileV1_set_invalid(struct WorldFileV1 *wf);
+WorldFileV1SetInvalid(struct WorldFileV1 *wf);
 
 bool
-WorldFileV1_to_file(const struct WorldFileV1  wf,
-                    FILE                     *f);
+WorldFileV1ToFile(
+	const struct WorldFileV1  wf,
+	FILE                     *f);
 
 struct World
-WorldFileV1_to_world(const struct WorldFileV1 wf);
+WorldFileV1ToWorld(const struct WorldFileV1 wf);
 
 void
-WorldFileV1_free(struct WorldFileV1 *pw);
+WorldFileV1Free(struct WorldFileV1 *wf);
 
 /* Function definitions
  */
@@ -253,8 +275,9 @@ WorldFileV1_free(struct WorldFileV1 *pw);
 #ifdef HAWPS_IMPL
 
 struct World
-World_new(const int w,
-          const int h)
+WorldNew(
+	const int w,
+	const int h)
 {
 	int x;
 	int y;
@@ -270,8 +293,8 @@ World_new(const int w,
 		._oxid =        calloc(w * h, sizeof(float)),
 		.spawner =      calloc(w, sizeof(int*)),
 		._spawner =     calloc(w * h, sizeof(int)),
-		.spawner_mat =  calloc(w, sizeof(enum Mat*)),
-		._spawner_mat = calloc(w * h, sizeof(enum Mat)),
+		.spawnerMat =  calloc(w, sizeof(enum Mat*)),
+		._spawnerMat = calloc(w * h, sizeof(enum Mat)),
 		.state =        calloc(w, sizeof(enum MatState*)),
 		._state =       calloc(w * h, sizeof(enum MatState)),
 		.thermo =       calloc(w, sizeof(float*)),
@@ -285,7 +308,7 @@ World_new(const int w,
 		ret.dot[x] = &ret._dot[x * h];
 		ret.oxid[x] = &ret._oxid[x * h];
 		ret.spawner[x] = &ret._spawner[x * h];
-		ret.spawner_mat[x] = &ret._spawner_mat[x * h];
+		ret.spawnerMat[x] = &ret._spawnerMat[x * h];
 		ret.state[x] = &ret._state[x * h];
 		ret.thermo[x] = &ret._thermo[x * h];
 		ret.weight[x] = &ret._weight[x * h];
@@ -295,11 +318,12 @@ World_new(const int w,
 }
 
 bool
-World_can_displace(struct World *w,
-                   const int     x,
-                   const int     y,
-                   const int     dx,
-                   const int     dy)
+WorldCanDisplace(
+	struct World *w,
+	const int     x,
+	const int     y,
+	const int     dx,
+	const int     dy)
 {
 	if (MAT_NONE == w->dot[dx][dy]) {
 		return true;
@@ -331,22 +355,23 @@ World_can_displace(struct World *w,
 }
 
 void
-World_clear(struct World *w)
+WorldClear(struct World *w)
 {
 	int x, y;
 
 	for (x = 0; x < w->w; x++) {
 		for (y = 0; y < w->h; y++) {
 			w->spawner[x][y] = false;
-			World_clear_dot(w, x, y);
+			WorldClearDot(w, x, y);
 		}
 	}
 }
 
 void
-World_clear_dot(struct World *w,
-                const int     x,
-                const int     y)
+WorldClearDot(
+	struct World *w,
+	const int     x,
+	const int     y)
 {
 	w->dot[x][y] = MAT_NONE;
 	w->state[x][y] = MS_STATIC;
@@ -354,14 +379,15 @@ World_clear_dot(struct World *w,
 }
 
 static bool
-World_collapse_gas_stack(struct World *w,
-                         const int     x,
-                         const int     y,
-                         const int     dx,
-                         const int     dy)
+WorldCollapseGasStack(
+	struct World *w,
+	const int     x,
+	const int     y,
+	const int     dx,
+	const int     dy)
 {
-	if (World_can_displace(w, x, y, dx, dy)) {
-		World_swap_dots(w, x, y, dx, dy);
+	if (WorldCanDisplace(w, x, y, dx, dy)) {
+		WorldSwapDots(w, x, y, dx, dy);
 		return false;
 	}
 
@@ -374,14 +400,15 @@ World_collapse_gas_stack(struct World *w,
 }
 
 static bool
-World_collapse_liquid_stack(struct World *w,
-                            const int     x,
-                            const int     y,
-                            const int     dx,
-                            const int     dy)
+WorldCollapseLiquidStack(
+	struct World *w,
+	const int     x,
+	const int     y,
+	const int     dx,
+	const int     dy)
 {
-	if (World_can_displace(w, x, y, dx, dy)) {
-		World_swap_dots(w, x, y, dx, dy);
+	if (WorldCanDisplace(w, x, y, dx, dy)) {
+		WorldSwapDots(w, x, y, dx, dy);
 		return false;
 	}
 
@@ -394,43 +421,45 @@ World_collapse_liquid_stack(struct World *w,
 }
 
 static void
-World_drop_gas(struct World *w,
-               const int     x,
-               const int     y)
+WorldDropGas(
+	struct World *w,
+	const int     x,
+	const int     y)
 {
 	int dx, dy;
 
 	dx = x;
 	dy = y + 1;
-	if (World_can_displace(w, x, y, dx, dy)) {
-		World_swap_dots(w, x, y, dx, dy);
+	if (WorldCanDisplace(w, x, y, dx, dy)) {
+		WorldSwapDots(w, x, y, dx, dy);
 		return;
 	}
 
 	dy = y + 1;
 	for (dx = x - 1; dx >= 0; dx--) {
-		if (World_collapse_gas_stack(w, x, y, dx, dy)) {
+		if (WorldCollapseGasStack(w, x, y, dx, dy)) {
 			break;
 		}
 	}
 	for (dx = x + 1; dx < w->w; dx++) {
-		if (World_collapse_gas_stack(w, x, y, dx, dy)) {
+		if (WorldCollapseGasStack(w, x, y, dx, dy)) {
 			break;
 		}
 	}
 }
 
 static void
-World_drop_grain(struct World *w,
-                 const int     x,
-                 const int     y)
+WorldDropGrain(
+	struct World *w,
+	const int     x,
+	const int     y)
 {
 	int dx, dy;
 
 	dx = x;
 	dy = y + 1;
-	if (World_can_displace(w, x, y, dx, dy)) {
-		World_swap_dots(w, x, y, dx, dy);
+	if (WorldCanDisplace(w, x, y, dx, dy)) {
+		WorldSwapDots(w, x, y, dx, dy);
 		return;
 	}
 
@@ -438,8 +467,8 @@ World_drop_grain(struct World *w,
 		dx = x - 1;
 		dy = y + 1;
 
-		if (World_can_displace(w, x, y, dx, dy)) {
-			World_swap_dots(w, x, y, dx, dy);
+		if (WorldCanDisplace(w, x, y, dx, dy)) {
+			WorldSwapDots(w, x, y, dx, dy);
 			return;
 		}
 	}
@@ -447,42 +476,43 @@ World_drop_grain(struct World *w,
 		dx = x + 1;
 		dy = y + 1;
 
-		if (World_can_displace(w, x, y, dx, dy)) {
-			World_swap_dots(w, x, y, dx, dy);
+		if (WorldCanDisplace(w, x, y, dx, dy)) {
+			WorldSwapDots(w, x, y, dx, dy);
 			return;
 		}
 	}
 }
 
 static void
-World_drop_liquid(struct World *w,
-                  const int     x,
-                  const int     y)
+WorldDropLiquid(
+	struct World *w,
+	const int     x,
+	const int     y)
 {
 	int dx, dy;
 
 	dx = x;
 	dy = y + 1;
-	if (World_can_displace(w, x, y, dx, dy)) {
-		World_swap_dots(w, x, y, dx, dy);
+	if (WorldCanDisplace(w, x, y, dx, dy)) {
+		WorldSwapDots(w, x, y, dx, dy);
 		return;
 	}
 
 	dy = y + 1;
 	for (dx = x - 1; dx >= 0; dx--) {
-		if (World_collapse_liquid_stack(w, x, y, dx, dy)) {
+		if (WorldCollapseLiquidStack(w, x, y, dx, dy)) {
 			break;
 		}
 	}
 	for (dx = x + 1; dx < w->w; dx++) {
-		if (World_collapse_liquid_stack(w, x, y, dx, dy)) {
+		if (WorldCollapseLiquidStack(w, x, y, dx, dy)) {
 			break;
 		}
 	}
 }
 
 void
-World_free(struct World *w)
+WorldFree(struct World *w)
 {
 	if (w->dissol != NULL) {
 		free(w->dissol);
@@ -524,14 +554,14 @@ World_free(struct World *w)
 		w->_spawner = NULL;
 	}
 
-	if (w->spawner_mat != NULL) {
-		free(w->spawner_mat);
-		w->spawner_mat = NULL;
+	if (w->spawnerMat != NULL) {
+		free(w->spawnerMat);
+		w->spawnerMat = NULL;
 	}
 
-	if (w->_spawner_mat != NULL) {
-		free(w->_spawner_mat);
-		w->_spawner_mat = NULL;
+	if (w->_spawnerMat != NULL) {
+		free(w->_spawnerMat);
+		w->_spawnerMat = NULL;
 	}
 
 	if (w->state != NULL) {
@@ -566,39 +596,40 @@ World_free(struct World *w)
 }
 
 struct World
-World_load(FILE *f)
+WorldLoad(FILE *f)
 {
 	struct World       ret;
 	struct WorldFileV1 wf;
 
-	wf = WorldFileV1_from_file(f);
+	wf = WorldFileV1FromFile(f);
 	if (0 == wf.version) {
 		ret.w = 0;
 		ret.h = 0;
 		return ret;
 	}
 
-	ret = WorldFileV1_to_world(wf);
+	ret = WorldFileV1ToWorld(wf);
 
-	WorldFileV1_free(&wf);
+	WorldFileV1Free(&wf);
 
 	return ret;
 }
 
 void
-World_save(const struct World  w,
-           FILE               *f)
+WorldSave(
+	const struct World  w,
+	FILE               *f)
 {
 	struct WorldFileV1 wf;
 
-	wf = WorldFileV1_from_world(w);
-	WorldFileV1_to_file(wf, f);
+	wf = WorldFileV1FromWorld(w);
+	WorldFileV1ToFile(wf, f);
 
-	WorldFileV1_free(&wf);
+	WorldFileV1Free(&wf);
 }
 
 void
-World_sim(struct World *w)
+WorldSim(struct World *w)
 {
 	int x, y;
 
@@ -608,28 +639,28 @@ World_sim(struct World *w)
 			continue;
 		}
 
-		World_sim_th_conduction(w, x, y, x - 1, y);
-		World_sim_th_conduction(w, x, y, x + 1, y);
-		World_sim_chemical_reaction(w, x, y, x - 1, y);
-		World_sim_chemical_reaction(w, x, y, x + 1, y);
-		World_sim_chemical_reaction(w, x, y, x, y - 1);
+		WorldSimThConduction(w, x, y, x - 1, y);
+		WorldSimThConduction(w, x, y, x + 1, y);
+		WorldSimChemicalReaction(w, x, y, x - 1, y);
+		WorldSimChemicalReaction(w, x, y, x + 1, y);
+		WorldSimChemicalReaction(w, x, y, x, y - 1);
 	}
 
-	World_sim_chemical_reaction(w, 0, w->h - 1, 1, w->h - 1);
-	World_sim_chemical_reaction(w, w->w - 1, w->h - 1, w->w - 2, w->h - 1);
+	WorldSimChemicalReaction(w, 0, w->h - 1, 1, w->h - 1);
+	WorldSimChemicalReaction(w, w->w - 1, w->h - 1, w->w - 2, w->h - 1);
 
 	y = w->h - 2;
 	while (1) {
 		if (y <= 0) {
 			break;
 		}
-		World_sim_to_right(w, &x, y);
+		WorldSimToRight(w, &x, y);
 		y -= 1;
 
 		if (y <= 0) {
 			break;
 		}
-		World_sim_to_left(w, &x, y);
+		WorldSimToLeft(w, &x, y);
 		y -= 1;
 	}
 
@@ -639,17 +670,17 @@ World_sim(struct World *w)
 			continue;
 		}
 
-		World_sim_th_conduction(w, x, y, x, y + 1);
-		World_sim_th_conduction(w, x, y, x - 1, y);
-		World_sim_th_conduction(w, x, y, x + 1, y);
-		World_sim_chemical_reaction(w, x, y, x, y + 1);
-		World_sim_chemical_reaction(w, x, y, x - 1, y);
-		World_sim_chemical_reaction(w, x, y, x + 1, y);
-		World_sim_gravity(w, x, y);
+		WorldSimThConduction(w, x, y, x, y + 1);
+		WorldSimThConduction(w, x, y, x - 1, y);
+		WorldSimThConduction(w, x, y, x + 1, y);
+		WorldSimChemicalReaction(w, x, y, x, y + 1);
+		WorldSimChemicalReaction(w, x, y, x - 1, y);
+		WorldSimChemicalReaction(w, x, y, x + 1, y);
+		WorldSimGravity(w, x, y);
 	}
 
-	World_sim_chemical_reaction(w, 0, 0, 1, 0);
-	World_sim_chemical_reaction(w, w->w - 1, 0, w->w - 2, 0);
+	WorldSimChemicalReaction(w, 0, 0, 1, 0);
+	WorldSimChemicalReaction(w, w->w - 1, 0, w->w - 2, 0);
 
 	x = 0;
 	for (y = w->h - 2; y >= 0; y--) {
@@ -657,10 +688,10 @@ World_sim(struct World *w)
 			continue;
 		}
 
-		World_sim_th_conduction(w, x, y, x, y + 1);
-		World_sim_chemical_reaction(w, x, y, x, y + 1);
-		World_sim_chemical_reaction(w, x, y, x + 1, y);
-		World_sim_gravity(w, x, y);
+		WorldSimThConduction(w, x, y, x, y + 1);
+		WorldSimChemicalReaction(w, x, y, x, y + 1);
+		WorldSimChemicalReaction(w, x, y, x + 1, y);
+		WorldSimGravity(w, x, y);
 	}
 
 	x = w->w - 1;
@@ -669,84 +700,89 @@ World_sim(struct World *w)
 			continue;
 		}
 
-		World_sim_th_conduction(w, x, y, x, y + 1);
-		World_sim_chemical_reaction(w, x, y, x, y + 1);
-		World_sim_chemical_reaction(w, x, y, x - 1, y);
-		World_sim_gravity(w, x, y);
+		WorldSimThConduction(w, x, y, x, y + 1);
+		WorldSimChemicalReaction(w, x, y, x, y + 1);
+		WorldSimChemicalReaction(w, x, y, x - 1, y);
+		WorldSimGravity(w, x, y);
 	}
 }
 
 static void
-World_sim_chemical_reaction(struct World *w,
-                            const int     x,
-                            const int     y,
-                            const int     dx,
-                            const int     dy)
+WorldSimChemicalReaction(
+	struct World *w,
+	const int     x,
+	const int     y,
+	const int     dx,
+	const int     dy)
 {
-	float acid_backfire;
-	float acid_damage;
+	float acidBackfire;
+	float acidDamage;
 	float th;
 
-	acid_damage = MAT_ACIDITY[w->dot[dx][dy]] * MAT_ACID_VULN[w->dot[x][y]];
-	if (acid_damage > 0.0) {
-		acid_backfire = MAT_ACIDITY[w->dot[dx][dy]] *
-		                (1.0 - MAT_ACID_VULN[w->dot[x][y]]) *
-		                0.1;
+	acidDamage = MAT_ACIDITY[w->dot[dx][dy]] * MAT_ACID_VULN[w->dot[x][y]];
+	if (acidDamage > 0.0) {
+		acidBackfire =
+			MAT_ACIDITY[w->dot[dx][dy]] *
+			(1.0 - MAT_ACID_VULN[w->dot[x][y]]) *
+			0.1;
 
-		w->dissol[x][y] += acid_damage;
-		w->dissol[dx][dy] += acid_backfire;
+		w->dissol[x][y] += acidDamage;
+		w->dissol[dx][dy] += acidBackfire;
 
 		if (w->dissol[x][y] >= 1.0) {
 			w->dissol[x][y] = 0.0;
-			World_clear_dot(w, x, y);
+			WorldClearDot(w, x, y);
 		}
 		if (w->dissol[dx][dy] >= 1.0) {
 			w->dissol[dx][dy] = 0.0;
-			World_clear_dot(w, dx, dy);
+			WorldClearDot(w, dx, dy);
 		}
 	}
 
 	if (MAT_OXYGEN == w->dot[dx][dy] &&
 	    MAT_OXID_SPEED[w->dot[x][y]] > 0.0 &&
 	    w->thermo[x][y] >= MAT_OXID_P[w->dot[x][y]]) {
-		th = MAT_OXID_HEAT[w->dot[x][y]] *
-		     MAT_OXID_SPEED[w->dot[x][y]] /
-		     2.0;
+		th =
+			MAT_OXID_HEAT[w->dot[x][y]] *
+			MAT_OXID_SPEED[w->dot[x][y]] /
+			2.0;
 
 		w->oxid[x][y] += MAT_OXID_SPEED[w->dot[x][y]];
 		w->thermo[x][y] += th;
 		w->thermo[dx][dy] += th;
 
 		if (w->oxid[x][y] >= 1.0) {
-			Mat_oxid_prdcts(w->dot[x][y],
-			                &w->dot[x][y],
-			                &w->dot[dx][dy]);
+			MatOxidPrdcts(
+				w->dot[x][y],
+				&w->dot[x][y],
+				&w->dot[dx][dy]);
 			w->oxid[x][y] = 0.0;
 		}
 	}
 
 	if (MAT_TOUCH_REAGENT[w->dot[x][y]] != MAT_NONE &&
 	    MAT_TOUCH_REAGENT[w->dot[x][y]] == w->dot[dx][dy]) {
-		Mat_touch_prdcts(w->dot[x][y], &w->dot[x][y], &w->dot[dx][dy]);
+		MatTouchPrdcts(w->dot[x][y], &w->dot[x][y], &w->dot[dx][dy]);
 	}
 }
 
 static void
-World_sim_gravity(struct World *w,
-                  const int     x,
-                  const int     y)
+WorldSimGravity(
+	struct World *w,
+	const int     x,
+	const int     y)
 {
 	switch (w->state[x][y]) {
 	case MS_GAS:
-		World_drop_gas(w, x, y);
+		WorldDropGas(w, x, y);
 		break;
 
 	case MS_GRAIN:
-		World_drop_grain(w, x, y);
+		WorldDropGrain(w, x, y);
 		break;
 
 	case MS_LIQUID:
-		World_drop_liquid(w, x, y);
+		WorldDropLiquid(w, x, y);
 		break;
 
 	default:
@@ -755,11 +791,12 @@ World_sim_gravity(struct World *w,
 }
 
 static void
-World_sim_th_conduction(struct World *w,
-                        const int     x,
-                        const int     y,
-                        const int     x2,
-                        const int     y2)
+WorldSimThConduction(
+	struct World *w,
+	const int     x,
+	const int     y,
+	const int     x2,
+	const int     y2)
 {
 	float c1, c2, combCond;
 
@@ -776,59 +813,62 @@ World_sim_th_conduction(struct World *w,
 }
 
 static void
-World_sim_to_right(struct World *w,
-                   int          *x,
-                   const int     y)
+WorldSimToRight(
+	struct World *w,
+	int          *x,
+	const int     y)
 {
 	for (*x = 1; *x <= w->w - 2; *x += 1) {
 		if (MAT_NONE == w->dot[*x][y]) {
 			continue;
 		}
 
-		World_sim_th_conduction(w, *x, y, *x, y + 1);
-		World_sim_th_conduction(w, *x, y, *x - 1, y);
-		World_sim_th_conduction(w, *x, y, *x + 1, y);
-		World_sim_chemical_reaction(w, *x, y, *x, y + 1);
-		World_sim_chemical_reaction(w, *x, y, *x, y - 1);
-		World_sim_chemical_reaction(w, *x, y, *x - 1, y);
-		World_sim_chemical_reaction(w, *x, y, *x + 1, y);
-		World_sim_gravity(w, *x, y);
+		WorldSimThConduction(w, *x, y, *x, y + 1);
+		WorldSimThConduction(w, *x, y, *x - 1, y);
+		WorldSimThConduction(w, *x, y, *x + 1, y);
+		WorldSimChemicalReaction(w, *x, y, *x, y + 1);
+		WorldSimChemicalReaction(w, *x, y, *x, y - 1);
+		WorldSimChemicalReaction(w, *x, y, *x - 1, y);
+		WorldSimChemicalReaction(w, *x, y, *x + 1, y);
+		WorldSimGravity(w, *x, y);
 	}
 }
 
 static void
-World_sim_to_left(struct World *w,
-                  int          *x,
-                  const int     y)
+WorldSimToLeft(
+	struct World *w,
+	int          *x,
+	const int     y)
 {
 	for (*x = w->w - 2; *x >= 1; *x -= 1) {
 		if (MAT_NONE == w->dot[*x][y]) {
 			continue;
 		}
 
-		World_sim_th_conduction(w, *x, y, *x, y + 1);
-		World_sim_th_conduction(w, *x, y, *x - 1, y);
-		World_sim_th_conduction(w, *x, y, *x + 1, y);
-		World_sim_chemical_reaction(w, *x, y, *x, y + 1);
-		World_sim_chemical_reaction(w, *x, y, *x, y - 1);
-		World_sim_chemical_reaction(w, *x, y, *x - 1, y);
-		World_sim_chemical_reaction(w, *x, y, *x + 1, y);
-		World_sim_gravity(w, *x, y);
+		WorldSimThConduction(w, *x, y, *x, y + 1);
+		WorldSimThConduction(w, *x, y, *x - 1, y);
+		WorldSimThConduction(w, *x, y, *x + 1, y);
+		WorldSimChemicalReaction(w, *x, y, *x, y + 1);
+		WorldSimChemicalReaction(w, *x, y, *x, y - 1);
+		WorldSimChemicalReaction(w, *x, y, *x - 1, y);
+		WorldSimChemicalReaction(w, *x, y, *x + 1, y);
+		WorldSimGravity(w, *x, y);
 	}
 }
 
 static void
-World_swap_dots(struct World *w,
-                const int     x,
-                const int     y,
-                const int     x2,
-                const int     y2)
+WorldSwapDots(
+	struct World *w,
+	const int     x,
+	const int     y,
+	const int     x2,
+	const int     y2)
 {
-	float         tmp_d = w->dissol[x][y];
-	enum Mat      tmp_m = w->dot[x][y];
-	float         tmp_o = w->oxid[x][y];
-	enum MatState tmp_s = w->state[x][y];
-	float         tmp_t = w->thermo[x][y];
+	float         tmpD = w->dissol[x][y];
+	enum Mat      tmpM = w->dot[x][y];
+	float         tmpO = w->oxid[x][y];
+	enum MatState tmpS = w->state[x][y];
+	float         tmpT = w->thermo[x][y];
 
 	w->dissol[x][y] = w->dissol[x2][y2];
 	w->dot[x][y] = w->dot[x2][y2];
@@ -836,35 +876,37 @@ World_swap_dots(struct World *w,
 	w->state[x][y] = w->state[x2][y2];
 	w->thermo[x][y] = w->thermo[x2][y2];
 
-	w->dissol[x2][y2] = tmp_d;
-	w->dot[x2][y2] = tmp_m;
-	w->oxid[x2][y2] = tmp_o;
-	w->state[x2][y2] = tmp_s;
-	w->thermo[x2][y2] = tmp_t;
+	w->dissol[x2][y2] = tmpD;
+	w->dot[x2][y2] = tmpM;
+	w->oxid[x2][y2] = tmpO;
+	w->state[x2][y2] = tmpS;
+	w->thermo[x2][y2] = tmpT;
 }
 
 void
-World_update(struct World *w,
-             const float   spawner_temperature)
+WorldUpdate(
+	struct World *w,
+	const float   spawnerTemperature)
 {
 	int x, y;
 
 	for (x = 0; x < w->w; x++) {
 		for (y = 0; y < w->h; y++) {
 			if (w->spawner[x][y]) {
-				w->dot[x][y] = w->spawner_mat[x][y];
-				w->thermo[x][y] = spawner_temperature;
+				w->dot[x][y] = w->spawnerMat[x][y];
+				w->thermo[x][y] = spawnerTemperature;
 			}
 
-			World_update_dot_from_thermo(w, x, y);
+			WorldUpdateDotFromThermo(w, x, y);
 		}
 	}
 }
 
 static void
-World_update_dot_from_thermo(struct World *w,
-                             const int     x,
-                             const int     y)
+WorldUpdateDotFromThermo(
+	struct World *w,
+	const int     x,
+	const int     y)
 {
 	if (w->thermo[x][y] < MAT_MELT_P[w->dot[x][y]]) {
 		w->state[x][y] = MAT_SOLID_S[w->dot[x][y]];
@@ -873,35 +915,38 @@ World_update_dot_from_thermo(struct World *w,
 		w->state[x][y] = MS_LIQUID;
 
 		if (MAT_MELT_DECOMP[w->dot[x][y]]) {
-			w->dot[x][y] = Mat_melt_prdct(w->dot[x][y]);
+			w->dot[x][y] = MatMeltPrdct(w->dot[x][y]);
 		}
 
-		w->weight[x][y] = MAT_FULL_WEIGHT[w->dot[x][y]] *
-		                  WEIGHT_FACTOR_LIQUID;
+		w->weight[x][y] =
+			MAT_FULL_WEIGHT[w->dot[x][y]] *
+			WEIGHT_FACTOR_LIQUID;
 	} else {
 		w->state[x][y] = MS_GAS;
-		w->weight[x][y] = MAT_FULL_WEIGHT[w->dot[x][y]] *
-		                  WEIGHT_FACTOR_GAS;
-		w->weight[x][y] -= w->weight[x][y] *
-		                   (w->thermo[x][y] -
-		                    MAT_BOIL_P[w->dot[x][y]]) /
-		                   WEIGHTLOSS_LIMIT_GAS;
+		w->weight[x][y] =
+			MAT_FULL_WEIGHT[w->dot[x][y]] *
+			WEIGHT_FACTOR_GAS;
+		w->weight[x][y] -=
+			w->weight[x][y] *
+			(w->thermo[x][y] - MAT_BOIL_P[w->dot[x][y]]) /
+			WEIGHTLOSS_LIMIT_GAS;
 	}
 }
 
 void
-World_use_brush(struct World   *w,
-                const enum Mat  m,
-                const float     t,
-                const int       x_c,
-                const int       y_c,
-                const int       radius)
+WorldUseBrush(
+	struct World   *w,
+	const enum Mat  m,
+	const float     t,
+	const int       xC,
+	const int       yC,
+	const int       radius)
 {
 	int x, y;
-	int x1 = x_c - radius;
-	int x2 = x_c + radius;
-	int y1 = y_c - radius;
-	int y2 = y_c + radius;
+	int x1 = xC - radius;
+	int x2 = xC + radius;
+	int y1 = yC - radius;
+	int y2 = yC + radius;
 
 	if (x1 < 0) {
 		x1 = 0;
@@ -925,7 +970,8 @@ World_use_brush(struct World   *w,
 
 			if (w->thermo[x][y] >= MAT_BOIL_P[w->dot[x][y]]) {
 				if (MAT_MELT_DECOMP[w->dot[x][y]]) {
-					w->dot[x][y] = Mat_melt_prdct(w->dot[x][y]);
+					w->dot[x][y] =
+						MatMeltPrdct(w->dot[x][y]);
 				}
 			}
 		}
@@ -933,17 +979,18 @@ World_use_brush(struct World   *w,
 }
 
 void
-World_use_cooler(struct World *w,
-                 const float   delta,
-                 const int     x_c,
-                 const int     y_c,
-                 const int     radius)
+WorldUseCooler(
+	struct World *w,
+	const float   delta,
+	const int     xC,
+	const int     yC,
+	const int     radius)
 {
 	int x, y;
-	int x1 = x_c - radius;
-	int x2 = x_c + radius;
-	int y1 = y_c - radius;
-	int y2 = y_c + radius;
+	int x1 = xC - radius;
+	int x2 = xC + radius;
+	int y1 = yC - radius;
+	int y2 = yC + radius;
 
 	if (x1 < 0) {
 		x1 = 0;
@@ -970,16 +1017,17 @@ World_use_cooler(struct World *w,
 }
 
 void
-World_use_eraser(struct World *w,
-                 const int     x_c,
-                 const int     y_c,
-                 const int     radius)
+WorldUseEraser(
+	struct World *w,
+	const int     xC,
+	const int     yC,
+	const int     radius)
 {
 	int x, y;
-	int x1 = x_c - radius;
-	int x2 = x_c + radius;
-	int y1 = y_c - radius;
-	int y2 = y_c + radius;
+	int x1 = xC - radius;
+	int x2 = xC + radius;
+	int y1 = yC - radius;
+	int y2 = yC + radius;
 
 	if (x1 < 0) {
 		x1 = 0;
@@ -996,24 +1044,25 @@ World_use_eraser(struct World *w,
 
 	for (x = x1; x <= x2; x++) {
 		for (y = y1; y <= y2; y++) {
-			World_clear_dot(w, x, y);
+			WorldClearDot(w, x, y);
 			w->spawner[x][y] = 0;
 		}
 	}
 }
 
 void
-World_use_heater(struct World *w,
-                 const float   delta,
-                 const int     x_c,
-                 const int     y_c,
-                 const int     radius)
+WorldUseHeater(
+	struct World *w,
+	const float   delta,
+	const int     xC,
+	const int     yC,
+	const int     radius)
 {
 	int x, y;
-	int x1 = x_c - radius;
-	int x2 = x_c + radius;
-	int y1 = y_c - radius;
-	int y2 = y_c + radius;
+	int x1 = xC - radius;
+	int x2 = xC + radius;
+	int y1 = yC - radius;
+	int y2 = yC + radius;
 
 	if (x1 < 0) {
 		x1 = 0;
@@ -1036,7 +1085,7 @@ World_use_heater(struct World *w,
 }
 
 struct WorldFileV1
-WorldFileV1_new(void)
+WorldFileV1New(void)
 {
 	struct WorldFileV1 ret;
 
@@ -1053,30 +1102,30 @@ WorldFileV1_new(void)
 	ret.oxid = NULL;
 	ret.state = NULL;
 	ret.thermo = NULL;
-	ret.spawner_x = NULL;
-	ret.spawner_y = NULL;
-	ret.spawner_mat = NULL;
+	ret.spawnerX = NULL;
+	ret.spawnerX = NULL;
+	ret.spawnerMat = NULL;
 
 	return ret;
 }
 
 struct WorldFileV1
-WorldFileV1_from_file(FILE *f)
+WorldFileV1FromFile(FILE *f)
 {
 	uint32_t temp;
 	struct WorldFileV1 ret;
 
-	ret = WorldFileV1_new();
+	ret = WorldFileV1New();
 
 	if (!f) {
-		WorldFileV1_set_invalid(&ret);
+		WorldFileV1SetInvalid(&ret);
 		return ret;
 	}
 
 	assert(1 == fread(&temp, sizeof(temp), 1, f));
 
 	if (temp != ret.version) {
-		WorldFileV1_set_invalid(&ret);
+		WorldFileV1SetInvalid(&ret);
 		return ret;
 	}
 
@@ -1093,39 +1142,47 @@ WorldFileV1_from_file(FILE *f)
 	ret.oxid   = malloc(sizeof(float) * ret.width * ret.height);
 	ret.state  = malloc(sizeof(uint8_t) * ret.width * ret.height);
 	ret.thermo = malloc(sizeof(float) * ret.width * ret.height);
-	ret.spawner_x   = malloc(sizeof(uint32_t) * ret.spawners);
-	ret.spawner_y   = malloc(sizeof(uint32_t) * ret.spawners);
-	ret.spawner_mat = malloc(sizeof(uint16_t) * ret.spawners);
+	ret.spawnerX   = malloc(sizeof(uint32_t) * ret.spawners);
+	ret.spawnerY   = malloc(sizeof(uint32_t) * ret.spawners);
+	ret.spawnerMat = malloc(sizeof(uint16_t) * ret.spawners);
 
-	assert(ret.width * ret.height ==
-	       fread(ret.dissol, sizeof(ret.dissol[0]), ret.width * ret.height, f));
-	assert(ret.width * ret.height ==
-	       fread(ret.dot, sizeof(ret.dot[0]), ret.width * ret.height, f));
-	assert(ret.width * ret.height ==
-	       fread(ret.oxid, sizeof(ret.oxid[0]), ret.width * ret.height, f));
-	assert(ret.width * ret.height ==
-	       fread(ret.state, sizeof(ret.state[0]), ret.width * ret.height, f));
-	assert(ret.width * ret.height ==
-	       fread(ret.thermo, sizeof(ret.thermo[0]), ret.width * ret.height, f));
+	assert(
+		ret.width * ret.height ==
+		fread(ret.dissol, sizeof(ret.dissol[0]), ret.width * ret.height, f));
+	assert(
+		ret.width * ret.height ==
+		fread(ret.dot, sizeof(ret.dot[0]), ret.width * ret.height, f));
+	assert(
+		ret.width * ret.height ==
+		fread(ret.oxid, sizeof(ret.oxid[0]), ret.width * ret.height, f));
+	assert(
+		ret.width * ret.height ==
+		fread(ret.state, sizeof(ret.state[0]), ret.width * ret.height, f));
+	assert(
+		ret.width * ret.height ==
+		fread(ret.thermo, sizeof(ret.thermo[0]), ret.width * ret.height, f));
 
-	assert(ret.spawners ==
-	       fread(ret.spawner_x, sizeof(ret.spawner_x[0]), ret.spawners, f));
-	assert(ret.spawners ==
-	       fread(ret.spawner_y, sizeof(ret.spawner_y[0]), ret.spawners, f));
-	assert(ret.spawners ==
-	       fread(ret.spawner_mat, sizeof(ret.spawner_mat[0]), ret.spawners, f));
+	assert(
+		ret.spawners ==
+		fread(ret.spawnerX, sizeof(ret.spawnerX[0]), ret.spawners, f));
+	assert(
+		ret.spawners ==
+		fread(ret.spawnerX, sizeof(ret.spawnerX[0]), ret.spawners, f));
+	assert(
+		ret.spawners ==
+		fread(ret.spawnerMat, sizeof(ret.spawnerMat[0]), ret.spawners, f));
 
 	return ret;
 }
 
 struct WorldFileV1
-WorldFileV1_from_world(const struct World w)
+WorldFileV1FromWorld(const struct World w)
 {
 	struct WorldFileV1 ret;
-	size_t spawners_alloc = 8;
+	size_t spawnersAlloc = 8;
 	uint32_t x, y;
 
-	ret = WorldFileV1_new();
+	ret = WorldFileV1New();
 	ret.width = w.w;
 	ret.height = w.h;
 	ret.dissol = malloc(sizeof(float) * ret.width * ret.height);
@@ -1133,9 +1190,9 @@ WorldFileV1_from_world(const struct World w)
 	ret.oxid   = malloc(sizeof(float) * ret.width * ret.height);
 	ret.state  = malloc(sizeof(uint8_t) * ret.width * ret.height);
 	ret.thermo = malloc(sizeof(float) * ret.width * ret.height);
-	ret.spawner_x   = malloc(sizeof(uint32_t) * spawners_alloc);
-	ret.spawner_y   = malloc(sizeof(uint32_t) * spawners_alloc);
-	ret.spawner_mat = malloc(sizeof(uint16_t) * spawners_alloc);
+	ret.spawnerX   = malloc(sizeof(uint32_t) * spawnersAlloc);
+	ret.spawnerY   = malloc(sizeof(uint32_t) * spawnersAlloc);
+	ret.spawnerMat = malloc(sizeof(uint16_t) * spawnersAlloc);
 
 	for (x = 0; x < (uint32_t) w.w; x++) {
 		for (y = 0; y < (uint32_t) w.h; y++) {
@@ -1150,21 +1207,24 @@ WorldFileV1_from_world(const struct World w)
 			}
 
 			ret.spawners++;
-			if (ret.spawners > spawners_alloc) {
-				spawners_alloc *= 2;
-				ret.spawner_x = realloc(ret.spawner_x,
-				                        sizeof(ret.spawner_x[0]) *
-				                        spawners_alloc);
-				ret.spawner_y = realloc(ret.spawner_y,
-				                        sizeof(ret.spawner_y[0]) *
-				                        spawners_alloc);
-				ret.spawner_mat = realloc(ret.spawner_mat,
-				                          sizeof(ret.spawner_mat[0]) *
-				                          spawners_alloc);
+			if (ret.spawners > spawnersAlloc) {
+				spawnersAlloc *= 2;
+				ret.spawnerX = realloc(
+					ret.spawnerX,
+					sizeof(ret.spawnerX[0]) *
+						spawnersAlloc);
+				ret.spawnerX = realloc(
+					ret.spawnerX,
+					sizeof(ret.spawnerX[0]) *
+						spawnersAlloc);
+				ret.spawnerMat = realloc(
+					ret.spawnerMat,
+					sizeof(ret.spawnerMat[0]) *
+						spawnersAlloc);
 			}
-			ret.spawner_x[ret.spawners - 1] = x;
-			ret.spawner_y[ret.spawners - 1] = y;
-			ret.spawner_mat[ret.spawners - 1] = w.spawner_mat[x][y];
+			ret.spawnerX[ret.spawners - 1] = x;
+			ret.spawnerX[ret.spawners - 1] = y;
+			ret.spawnerMat[ret.spawners - 1] = w.spawnerMat[x][y];
 		}
 	}
 
@@ -1172,9 +1232,9 @@ WorldFileV1_from_world(const struct World w)
 }
 
 void
-WorldFileV1_set_invalid(struct WorldFileV1 *wf)
+WorldFileV1SetInvalid(struct WorldFileV1 *wf)
 {
-	*wf = WorldFileV1_new();
+	*wf = WorldFileV1New();
 	wf->version = 0;
 	wf->width = -1;
 	wf->height = -1;
@@ -1182,10 +1242,11 @@ WorldFileV1_set_invalid(struct WorldFileV1 *wf)
 }
 
 bool
-WorldFileV1_to_file(const struct WorldFileV1  wf,
-                    FILE                     *f)
+WorldFileV1ToFile(
+	const struct WorldFileV1  wf,
+	FILE                     *f)
 {
-	if (!f) {
+	if (NULL == f) {
 		return false;
 	}
 
@@ -1198,34 +1259,42 @@ WorldFileV1_to_file(const struct WorldFileV1  wf,
 	assert(1 == fwrite(&wf.unused3, sizeof(wf.unused3), 1, f));
 	assert(1 == fwrite(&wf.unused4, sizeof(wf.unused4), 1, f));
 
-	assert(wf.width * wf.height ==
-	       fwrite(wf.dissol, sizeof(wf.dissol[0]), wf.width * wf.height, f));
-	assert(wf.width * wf.height ==
-	       fwrite(wf.dot, sizeof(wf.dot[0]), wf.width * wf.height, f));
-	assert(wf.width * wf.height ==
-	       fwrite(wf.oxid, sizeof(wf.oxid[0]), wf.width * wf.height, f));
-	assert(wf.width * wf.height ==
-	       fwrite(wf.state, sizeof(wf.state[0]), wf.width * wf.height, f));
-	assert(wf.width * wf.height ==
-	       fwrite(wf.thermo, sizeof(wf.thermo[0]), wf.width * wf.height, f));
+	assert(
+		wf.width * wf.height ==
+		fwrite(wf.dissol, sizeof(wf.dissol[0]), wf.width * wf.height, f));
+	assert(
+		wf.width * wf.height ==
+		fwrite(wf.dot, sizeof(wf.dot[0]), wf.width * wf.height, f));
+	assert(
+		wf.width * wf.height ==
+		fwrite(wf.oxid, sizeof(wf.oxid[0]), wf.width * wf.height, f));
+	assert(
+		wf.width * wf.height ==
+		fwrite(wf.state, sizeof(wf.state[0]), wf.width * wf.height, f));
+	assert(
+		wf.width * wf.height ==
+		fwrite(wf.thermo, sizeof(wf.thermo[0]), wf.width * wf.height, f));
 
-	assert(wf.spawners ==
-	       fwrite(wf.spawner_x, sizeof(wf.spawner_x[0]), wf.spawners, f));
-	assert(wf.spawners ==
-	       fwrite(wf.spawner_y, sizeof(wf.spawner_y[0]), wf.spawners, f));
-	assert(wf.spawners ==
-	       fwrite(wf.spawner_mat, sizeof(wf.spawner_mat[0]), wf.spawners, f));
+	assert(
+		wf.spawners ==
+		fwrite(wf.spawnerX, sizeof(wf.spawnerX[0]), wf.spawners, f));
+	assert(
+		wf.spawners ==
+		fwrite(wf.spawnerX, sizeof(wf.spawnerX[0]), wf.spawners, f));
+	assert(
+		wf.spawners ==
+		fwrite(wf.spawnerMat, sizeof(wf.spawnerMat[0]), wf.spawners, f));
 
 	return true;
 }
 
 struct World
-WorldFileV1_to_world(const struct WorldFileV1 wf)
+WorldFileV1ToWorld(const struct WorldFileV1 wf)
 {
 	struct World ret;
 	uint32_t i, x, y;
 
-	ret = World_new(wf.width, wf.height);
+	ret = WorldNew(wf.width, wf.height);
 
 	for (x = 0; x < wf.width; x++) {
 		for (y = 0; y < wf.height; y++) {
@@ -1238,47 +1307,47 @@ WorldFileV1_to_world(const struct WorldFileV1 wf)
 	}
 
 	for (i = 0; i < wf.spawners; i++) {
-		ret.spawner[wf.spawner_x[i]][wf.spawner_y[i]] = true;
-		ret.spawner_mat[wf.spawner_x[i]][wf.spawner_y[i]] = wf.spawner_mat[i];
+		ret.spawner[wf.spawnerX[i]][wf.spawnerX[i]] = true;
+		ret.spawnerMat[wf.spawnerX[i]][wf.spawnerX[i]] = wf.spawnerMat[i];
 	}
 
 	return ret;
 }
 
 void
-WorldFileV1_free(struct WorldFileV1 *wf)
+WorldFileV1Free(struct WorldFileV1 *wf)
 {
-	if (wf->dissol) {
+	if (NULL != wf->dissol) {
 		free(wf->dissol);
 		wf->dissol = NULL;
 	}
-	if (wf->dot) {
+	if (NULL != wf->dot) {
 		free(wf->dot);
 		wf->dot = NULL;
 	}
-	if (wf->oxid) {
+	if (NULL != wf->oxid) {
 		free(wf->oxid);
 		wf->oxid = NULL;
 	}
-	if (wf->state) {
+	if (NULL != wf->state) {
 		free(wf->state);
 		wf->state = NULL;
 	}
-	if (wf->thermo) {
+	if (NULL != wf->thermo) {
 		free(wf->thermo);
 		wf->thermo = NULL;
 	}
-	if (wf->spawner_x) {
-		free(wf->spawner_x);
-		wf->spawner_x = NULL;
+	if (NULL != wf->spawnerX) {
+		free(wf->spawnerX);
+		wf->spawnerX = NULL;
 	}
-	if (wf->spawner_y) {
-		free(wf->spawner_y);
-		wf->spawner_y = NULL;
+	if (NULL != wf->spawnerY) {
+		free(wf->spawnerY);
+		wf->spawnerY = NULL;
 	}
-	if (wf->spawner_mat) {
-		free(wf->spawner_mat);
-		wf->spawner_mat = NULL;
+	if (NULL != wf->spawnerMat) {
+		free(wf->spawnerMat);
+		wf->spawnerMat = NULL;
 	}
 	wf->version = 0;
 	wf->width = 0;

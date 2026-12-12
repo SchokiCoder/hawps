@@ -422,7 +422,7 @@ save_world(const struct World *w,
 		return;
 	}
 
-	World_save(*w, file);
+	WorldSave(*w, file);
 	fclose(file);
 
 	printf("World saved\n");
@@ -467,7 +467,7 @@ main(int    argc,
 		return 0;
 	}
 
-	hawps_core_init();
+	hawpsCoreInit();
 	hawps_extra_init();
 
 	file = fopen(world_path, "r");
@@ -475,13 +475,13 @@ main(int    argc,
 		w.w = 0;
 		w.h = 0;
 	} else {
-		w = World_load(file);
+		w = WorldLoad(file);
 		fclose(file);
 	}
 
 	if (0 == w.w ||
 	    0 == w.h) {
-		w = World_new(new_world_w, new_world_h);
+		w = WorldNew(new_world_w, new_world_h);
 	} else {
 		printf("World successfully loaded\n");
 	}
@@ -507,8 +507,8 @@ main(int    argc,
 		}
 		last_tick = now;
 
-		World_update(&w, world_temperature);
-		World_sim(&w);
+		WorldUpdate(&w, world_temperature);
+		WorldSim(&w);
 
 		if (autosave_interval > 0 &&
 		    now - last_autosave >= NANOS_PER_SEC * autosave_interval) {
@@ -540,7 +540,7 @@ main(int    argc,
 cleanup:
 	fcntl(STDIN_FILENO, F_SETFL, stdin_flags);
 	Server_free(&sv);
-	World_free(&w);
+	WorldFree(&w);
 
 	return 0;
 }

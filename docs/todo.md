@@ -336,6 +336,14 @@ Net tickrate command and flag are casualties.
 
 - [x] fix strict prototype warnings
 
+- [x] enforce SDB c code style in lib core
+You may take a look at the doc, though it might receive updates:
+<https://github.com/SchokiCoder/smng/blob/c42ff313bce29636fd0bb3a56d894219c2027f3a/docs/c_code_style.md>
+
+- [ ] enforce SDB c code style in lib extra
+- [ ] enforce SDB c code style in server
+- [ ] enforce SDB c code style in desktop client
+
 - [ ] server: use `NET_logln` instead of printf, for errors (this is not a purge)
 - [ ] server: add log filepath flag
 

@@ -1221,7 +1221,7 @@ command_connect(
 	}
 
 	string_copy(world_name, WORLDNAME_SIZE, NET_DISCONNECT_WORLDNAME);
-	World_free(&tempwld);
+	WorldFree(&tempwld);
 	handle_statusbar_resize(
 #ifdef BACKEND_SDL
 	                        font,
@@ -1269,7 +1269,7 @@ command_load_core(struct Client  *cl,
 	}
 
 	command_disconnect_core(cl, na);
-	*world = World_load(file);
+	*world = WorldLoad(file);
 	fclose(file);
 }
 
@@ -1296,7 +1296,7 @@ command_new(
 	int new_world_w;
 	int new_world_h;
 
-	World_free(world);
+	WorldFree(world);
 	world->w = 0;
 	world->h = 0;
 
@@ -1309,7 +1309,7 @@ command_new(
 #endif
 
 	string_copy(world_name, WORLDNAME_SIZE, WORLDNAME_NEW);
-	*world = World_new(new_world_w, new_world_h);
+	*world = WorldNew(new_world_w, new_world_h);
 
 	handle_world_resize(
 #ifdef BACKEND_SDL
@@ -1343,7 +1343,7 @@ command_save_core(const char         *cwd,
 	path_len += string_cat(path, PATH_SIZE, path_len, WORLDNAME_TYPE);
 
 	file = fopen(path, "w");
-	World_save(world, file);
+	WorldSave(world, file);
 	fclose(file);
 }
 
@@ -1469,7 +1469,7 @@ command_temperature(const float   new_temperature,
 
 			if (world->thermo[x][y] >= MAT_BOIL_P[world->dot[x][y]]) {
 				if (MAT_MELT_DECOMP[world->dot[x][y]]) {
-					world->dot[x][y] = Mat_melt_prdct(world->dot[x][y]);
+					world->dot[x][y] = MatMeltPrdct(world->dot[x][y]);
 				}
 			}
 		}
@@ -1908,7 +1908,7 @@ handle_advanced_command(const char            *cmd,
 	if (strcmp(cmd, CMD_BRUSH) == 0 ||
 	    strcmp(cmd, CMD_BRUSH_SHORT) == 0) {
 		tool_opts->sel_tool = TOOL_BRUSH;
-		if (Mat_from_string(arg, &tool_opts->brush_mat)) {
+		if (MatFromString(arg, &tool_opts->brush_mat)) {
 			return;
 		}
 
@@ -1993,7 +1993,7 @@ handle_advanced_command(const char            *cmd,
 			             "World could not be loaded.");
 			return;
 		}
-		World_free(world);
+		WorldFree(world);
 		*world = tempworld;
 
 		string_copy(world_name, WORLDNAME_SIZE, arg);
@@ -2027,7 +2027,7 @@ handle_advanced_command(const char            *cmd,
 	           strcmp(cmd, CMD_MAT_SHORT) == 0) {
 		switch (tool_opts->sel_tool) {
 		case TOOL_BRUSH:
-			if (Mat_from_string(arg, &tool_opts->brush_mat)) {
+			if (MatFromString(arg, &tool_opts->brush_mat)) {
 				return;
 			}
 
@@ -2036,7 +2036,7 @@ handle_advanced_command(const char            *cmd,
 			break;
 
 		case TOOL_SPAWNER:
-			if (Mat_from_string(arg, &tool_opts->spawner_mat)) {
+			if (MatFromString(arg, &tool_opts->spawner_mat)) {
 				return;
 			}
 
@@ -2076,7 +2076,7 @@ handle_advanced_command(const char            *cmd,
 	} else if (strcmp(cmd, CMD_SPAWNER) == 0 ||
 	           strcmp(cmd, CMD_SPAWNER_SHORT) == 0) {
 		tool_opts->sel_tool = TOOL_SPAWNER;
-		if (Mat_from_string(arg, &tool_opts->spawner_mat)) {
+		if (MatFromString(arg, &tool_opts->spawner_mat)) {
 			return;
 		}
 
@@ -3842,7 +3842,7 @@ handle_simple_command(const char             *cmdline,
 
 		for (x = 0; x < world->w; x++) {
 			for (y = 0; y < world->h; y++) {
-				World_clear_dot(world, x, y);
+				WorldClearDot(world, x, y);
 			}
 		}
 	} else if (strcmp(cmdline, CMD_CLEARALL) == 0 ||
@@ -3853,7 +3853,7 @@ handle_simple_command(const char             *cmdline,
 			return;
 		}
 
-		World_clear(world);
+		WorldClear(world);
 	} else if (strcmp(cmdline, CMD_CONNECT) == 0 ||
 	           strcmp(cmdline, CMD_CONNECT_SHORT) == 0) {
 		command_disconnect_core(cl, na);
@@ -4219,7 +4219,7 @@ quickload(struct Client   *cl,
 		             "World could not be loaded.");
 		return;
 	}
-	World_free(world);
+	WorldFree(world);
 	*world = tempworld;
 }
 
@@ -4596,7 +4596,7 @@ use_tool(struct Client        *cl,
 
 	switch (tool_opts.sel_tool) {
 	case TOOL_BRUSH:
-		World_use_brush(world,
+		WorldUseBrush(world,
 		                tool_opts.brush_mat,
 		                tool_opts.spawn_temperature,
 		                tool_opts.x,
@@ -4606,18 +4606,18 @@ use_tool(struct Client        *cl,
 
 	case TOOL_SPAWNER:
 		world->spawner[tool_opts.x][tool_opts.y] = true;
-		world->spawner_mat[tool_opts.x][tool_opts.y] = tool_opts.spawner_mat;
+		world->spawnerMat[tool_opts.x][tool_opts.y] = tool_opts.spawner_mat;
 		break;
 
 	case TOOL_ERASER:
-		World_use_eraser(world,
+		WorldUseEraser(world,
 		                 tool_opts.x,
 		                 tool_opts.y,
 		                 tool_opts.eraser_radius);
 		break;
 
 	case TOOL_HEATER:
-		World_use_heater(world,
+		WorldUseHeater(world,
 		                 tool_opts.thermo_rate * delta,
 		                 tool_opts.x,
 		                 tool_opts.y,
@@ -4625,7 +4625,7 @@ use_tool(struct Client        *cl,
 		break;
 
 	case TOOL_COOLER:
-		World_use_cooler(world,
+		WorldUseCooler(world,
 		                 tool_opts.thermo_rate * delta,
 		                 tool_opts.x,
 		                 tool_opts.y,
@@ -4823,7 +4823,7 @@ main_init(
 
 	getcwd(cwd, PATH_SIZE);
 
-	hawps_core_init();
+	hawpsCoreInit();
 	hawps_extra_init();
 
 	*cl = Client_new();
@@ -5097,7 +5097,7 @@ main(int    argc,
 				goto cleanup;
 			}
 
-			world = World_load(file);
+			world = WorldLoad(file);
 			fclose(file);
 		} else {
 			command_load_core(&cl, cwd, &na, &world, WORLDNAME_NEW);
@@ -5222,10 +5222,10 @@ main(int    argc,
 					 world_name);
 			}
 
-			World_update(&world, tool_opts.spawn_temperature);
+			WorldUpdate(&world, tool_opts.spawn_temperature);
 
 			if (!paused) {
-				World_sim(&world);
+				WorldSim(&world);
 			}
 
 			if (now - last_autosave >=
@@ -5339,7 +5339,7 @@ cleanup:
 		free(display);
 #endif
 
-	World_free(&world);
+	WorldFree(&world);
 	Client_free(&cl);
 	NetAddr_free(&na);
 

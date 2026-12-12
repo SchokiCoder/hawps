@@ -15,14 +15,14 @@
 static struct World world;
 
 void
-tick_world(void)
+tickWorld(void)
 {
-	World_update(&world, WORLD_TEMPERATURE);
-	World_sim(&world);
+	WorldUpdate(&world, WORLD_TEMPERATURE);
+	WorldSim(&world);
 }
 
 float
-trunc_float(const float f)
+truncFloat(const float f)
 {
 	return floorf(f * 100000.0f) / 100000.0f;
 }
@@ -30,33 +30,38 @@ trunc_float(const float f)
 
 
 void
-test_trunc_float(void)
+testTruncFloat(void)
 {
-	assert(trunc_float(0.123456789f) == 0.123450000f);
+	assert(truncFloat(0.123456789f) == 0.123450000f);
 }
 
 void
-test_gravity(void)
+testGravity(void)
 {
-	World_clear(&world);
-	World_use_brush(&world, MAT_SAND, WORLD_TEMPERATURE, 0, 0, 0);
-	tick_world();
+	WorldClear(&world);
+	WorldUseBrush(&world, MAT_SAND, WORLD_TEMPERATURE, 0, 0, 0);
+	tickWorld();
 	assert(world.dot[0][0] != MAT_SAND);
 }
 
 void
-test_stack_collapse_grain(void)
+testStackCollapseGrain(void)
 {
 	const enum Mat mat = MAT_SAND;
 	int i;
 
-	World_clear(&world);
+	WorldClear(&world);
 	for (i = 1; i < 5; i++) {
-		World_use_brush(&world, mat, WORLD_TEMPERATURE,
-			        WORLD_W / 2, WORLD_H - i, 0);
+		WorldUseBrush(
+			&world,
+			mat,
+			WORLD_TEMPERATURE,
+			WORLD_W / 2,
+			WORLD_H - i,
+			0);
 	}
 	for (i = 0; i < 100; i++) {
-		tick_world();
+		tickWorld();
 	}
 
 	assert(world.dot[WORLD_W / 2 - 0][WORLD_H - 4] != mat);
@@ -68,17 +73,22 @@ test_stack_collapse_grain(void)
 }
 
 void
-test_stack_collapse_liquid_or_gas(const enum Mat mat)
+testStackCollapseLiquidOrGas(const enum Mat mat)
 {
 	int i;
 
-	World_clear(&world);
+	WorldClear(&world);
 	for (i = 1; i < 5; i++) {
-		World_use_brush(&world, mat, WORLD_TEMPERATURE,
-			        WORLD_W / 2, WORLD_H - i, 0);
+		WorldUseBrush(
+			&world,
+			mat,
+			WORLD_TEMPERATURE,
+			WORLD_W / 2,
+			WORLD_H - i,
+			0);
 	}
 	for (i = 0; i < 4; i++) {
-		tick_world();
+		tickWorld();
 	}
 
 	assert(world.dot[WORLD_W / 2][WORLD_H - 2] != mat);
@@ -86,80 +96,86 @@ test_stack_collapse_liquid_or_gas(const enum Mat mat)
 	assert(world.dot[WORLD_W / 2][WORLD_H - 4] != mat);
 
 	assert(mat == world.dot[WORLD_W / 2 - 0][WORLD_H - 1]);
-	assert(mat == world.dot[WORLD_W / 2 - 1][WORLD_H - 1] ||
-	       mat == world.dot[WORLD_W / 2 + 1][WORLD_H - 1]);
-	assert(mat == world.dot[WORLD_W / 2 - 2][WORLD_H - 1] ||
-	       mat == world.dot[WORLD_W / 2 + 2][WORLD_H - 1]);
-	assert(mat == world.dot[WORLD_W / 2 - 3][WORLD_H - 1] ||
-	       mat == world.dot[WORLD_W / 2 + 3][WORLD_H - 1]);
+	assert(
+		mat == world.dot[WORLD_W / 2 - 1][WORLD_H - 1] ||
+		mat == world.dot[WORLD_W / 2 + 1][WORLD_H - 1]);
+	assert(
+		mat == world.dot[WORLD_W / 2 - 2][WORLD_H - 1] ||
+		mat == world.dot[WORLD_W / 2 + 2][WORLD_H - 1]);
+	assert(
+		mat == world.dot[WORLD_W / 2 - 3][WORLD_H - 1] ||
+		mat == world.dot[WORLD_W / 2 + 3][WORLD_H - 1]);
 }
 
 void
-test_thermal_conduction(void)
+testThermalConduction(void)
 {
 	const float cold = 0.0;
 	const float hot = 9001.69;
 
-	World_clear(&world);
+	WorldClear(&world);
 
-	World_use_brush(&world, MAT_IRON, cold,
-		        WORLD_W / 2, WORLD_H - 1, 0);
-	World_use_brush(&world, MAT_IRON, hot,
-		        WORLD_W / 2, WORLD_H - 2, 0);
+	WorldUseBrush(&world, MAT_IRON, cold, WORLD_W / 2, WORLD_H - 1, 0);
+	WorldUseBrush(&world, MAT_IRON, hot, WORLD_W / 2, WORLD_H - 2, 0);
 
-	assert(trunc_float(cold) ==
-	       trunc_float(world.thermo[WORLD_W / 2][WORLD_H - 1]));
-	assert(trunc_float(hot) ==
-	       trunc_float(world.thermo[WORLD_W / 2][WORLD_H - 2]));
+	assert(
+		truncFloat(cold) ==
+		truncFloat(world.thermo[WORLD_W / 2][WORLD_H - 1]));
+	assert(
+		truncFloat(hot) ==
+		truncFloat(world.thermo[WORLD_W / 2][WORLD_H - 2]));
 
-	tick_world();
+	tickWorld();
 
-	assert(trunc_float(world.thermo[WORLD_W / 2][WORLD_H - 1]) >
-	       trunc_float(cold));
-	assert(trunc_float(world.thermo[WORLD_W / 2][WORLD_H - 2]) <
-	       trunc_float(hot));
+	assert(truncFloat(world.thermo[WORLD_W / 2][WORLD_H - 1]) >
+		truncFloat(cold));
+	assert(truncFloat(world.thermo[WORLD_W / 2][WORLD_H - 2]) <
+		truncFloat(hot));
 }
 
 void
-test_thermal_nonconduction(void)
+testThermalNonconduction(void)
 {
 	const float temp = 420.0;
 
-	World_clear(&world);
+	WorldClear(&world);
 
-	World_use_brush(&world, MAT_IRON, temp,
-		        WORLD_W / 2, WORLD_H - 1, 0);
-	World_use_brush(&world, MAT_IRON, temp,
-		        WORLD_W / 2, WORLD_H - 2, 0);
+	WorldUseBrush(&world, MAT_IRON, temp, WORLD_W / 2, WORLD_H - 1, 0);
+	WorldUseBrush(&world, MAT_IRON, temp, WORLD_W / 2, WORLD_H - 2, 0);
 
-	assert(trunc_float(temp) ==
-	       trunc_float(world.thermo[WORLD_W / 2][WORLD_H - 1]));
-	assert(trunc_float(temp) ==
-	       trunc_float(world.thermo[WORLD_W / 2][WORLD_H - 2]));
+	assert(
+		truncFloat(temp) ==
+		truncFloat(world.thermo[WORLD_W / 2][WORLD_H - 1]));
+	assert(
+		truncFloat(temp) ==
+		truncFloat(world.thermo[WORLD_W / 2][WORLD_H - 2]));
 
-	tick_world();
+	tickWorld();
 
-	assert(trunc_float(temp) ==
-	       trunc_float(world.thermo[WORLD_W / 2][WORLD_H - 1]));
-	assert(trunc_float(temp) ==
-	       trunc_float(world.thermo[WORLD_W / 2][WORLD_H - 2]));
+	assert(
+		truncFloat(temp) ==
+		truncFloat(world.thermo[WORLD_W / 2][WORLD_H - 1]));
+	assert(
+		truncFloat(temp) ==
+		truncFloat(world.thermo[WORLD_W / 2][WORLD_H - 2]));
 }
 
 void
-test_melt_decomposition(void)
+testMeltDecomposition(void)
 {
-	World_clear(&world);
-	World_use_brush(&world, MAT_SAND, 9999.9, 0, 0, 0);
-	World_use_brush(&world, MAT_CALCIUM_CARBONATE, 9999.9, 0, 1, 0);
+	WorldClear(&world);
+	WorldUseBrush(&world, MAT_SAND, 9999.9, 0, 0, 0);
+	WorldUseBrush(&world, MAT_CALCIUM_CARBONATE, 9999.9, 0, 1, 0);
 	/* no tick needed */
 
 	assert(MAT_MELT_PRDCT1[MAT_SAND] == world.dot[0][0]);
-	assert(MAT_MELT_PRDCT1[MAT_CALCIUM_CARBONATE] == world.dot[0][1] ||
-	       MAT_MELT_PRDCT2[MAT_CALCIUM_CARBONATE] == world.dot[0][1]);
+	assert(
+		MAT_MELT_PRDCT1[MAT_CALCIUM_CARBONATE] == world.dot[0][1] ||
+		MAT_MELT_PRDCT2[MAT_CALCIUM_CARBONATE] == world.dot[0][1]);
 }
 
 void
-test_oxidation(void)
+testOxidation(void)
 {
 	const enum Mat mat = MAT_IRON;
 	const int x = 0;
@@ -168,15 +184,15 @@ test_oxidation(void)
 	const int oy = y;
 	int i;
 
-	World_clear(&world);
-	World_use_brush(&world, mat, WORLD_TEMPERATURE, x, y, 0);
-	World_use_brush(&world, MAT_OXYGEN, WORLD_TEMPERATURE, ox, oy, 0);
+	WorldClear(&world);
+	WorldUseBrush(&world, mat, WORLD_TEMPERATURE, x, y, 0);
+	WorldUseBrush(&world, MAT_OXYGEN, WORLD_TEMPERATURE, ox, oy, 0);
 
 	assert(mat        == world.dot[x][y]);
 	assert(MAT_OXYGEN == world.dot[ox][oy]);
 
 	for (i = 0; i < (1.0 / MAT_OXID_SPEED[mat]); i++) {
-		tick_world();
+		tickWorld();
 	}
 
 	assert(MAT_OXID_PRDCT1[mat] == world.dot[x][y]);
@@ -184,7 +200,7 @@ test_oxidation(void)
 }
 
 void
-test_nonoxidation(void)
+testNonoxidation(void)
 {
 	const enum Mat amat = MAT_HYDROGEN;
 	const int      ax = 0;
@@ -194,32 +210,37 @@ test_nonoxidation(void)
 	const int      by = ay;
 	int i;
 
-	World_clear(&world);
-	World_use_brush(&world, MAT_OXYGEN, WORLD_TEMPERATURE,
-	                WORLD_W / 2, WORLD_H / 2, WORLD_W * 2);
+	WorldClear(&world);
+	WorldUseBrush(
+		&world,
+		MAT_OXYGEN,
+		WORLD_TEMPERATURE,
+		WORLD_W / 2,
+		WORLD_H / 2,
+		WORLD_W * 2);
 
 	assert(MAT_OXYGEN == world.dot[WORLD_W / 2][0]);
 	assert(MAT_OXYGEN == world.dot[WORLD_W / 2][WORLD_H - 1]);
 
-	World_use_brush(&world, amat, WORLD_TEMPERATURE, ax, ay, 0);
-	World_use_brush(&world, bmat, WORLD_TEMPERATURE, bx, by, 0);
+	WorldUseBrush(&world, amat, WORLD_TEMPERATURE, ax, ay, 0);
+	WorldUseBrush(&world, bmat, WORLD_TEMPERATURE, bx, by, 0);
 
 	assert(amat == world.dot[ax][ay]);
 	assert(bmat == world.dot[bx][by]);
 
-	tick_world();
+	tickWorld();
 
 	assert(world.oxid[ax][ay] <= 0.0);
 	assert(world.oxid[bx][by] <= 0.0);
 
-	tick_world();
+	tickWorld();
 
 	assert(world.oxid[ax][ay] <= 0.0);
 	assert(world.oxid[bx][by] <= 0.0);
 }
 
 void
-test_random_oxidation(void)
+testRandomOxidation(void)
 {
 	const enum Mat mat = MAT_IRON_THERMITE;
 	const int x = WORLD_W - 1;
@@ -228,25 +249,27 @@ test_random_oxidation(void)
 	const int oy = y;
 	int i;
 
-	World_clear(&world);
-	World_use_brush(&world, mat, MAT_OXID_P[mat] + 1, x, y, 0);
-	World_use_brush(&world, MAT_OXYGEN, MAT_OXID_P[mat] + 1, ox, oy, 0);
+	WorldClear(&world);
+	WorldUseBrush(&world, mat, MAT_OXID_P[mat] + 1, x, y, 0);
+	WorldUseBrush(&world, MAT_OXYGEN, MAT_OXID_P[mat] + 1, ox, oy, 0);
 
 	assert(mat        == world.dot[x][y]);
 	assert(MAT_OXYGEN == world.dot[ox][oy]);
 
 	for (i = 0; i < (1.0 / MAT_OXID_SPEED[mat]); i++) {
-		tick_world();
+		tickWorld();
 	}
 
-	assert(MAT_OXID_PRDCT1[mat] == world.dot[x][y] ||
-	       MAT_OXID_PRDCT2[mat] == world.dot[x][y]);
-	assert(MAT_OXID_PRDCT1[mat] == world.dot[ox][oy] ||
-	       MAT_OXID_PRDCT2[mat] == world.dot[ox][oy]);
+	assert(
+		MAT_OXID_PRDCT1[mat] == world.dot[x][y] ||
+		MAT_OXID_PRDCT2[mat] == world.dot[x][y]);
+	assert(
+		MAT_OXID_PRDCT1[mat] == world.dot[ox][oy] ||
+		MAT_OXID_PRDCT2[mat] == world.dot[ox][oy]);
 }
 
 void
-test_touch(void)
+testTouch(void)
 {
 	const int ax = 1;
 	const int ay = WORLD_H - 1;
@@ -254,23 +277,27 @@ test_touch(void)
 	const int by = ay;
 	const enum Mat mat = MAT_CALCIUM_OXIDE;
 
-	World_clear(&world);
-	World_use_brush(&world, mat, WORLD_TEMPERATURE,
-	                ax, ay, 0);
-	World_use_brush(&world, MAT_TOUCH_REAGENT[mat], WORLD_TEMPERATURE,
-	                bx, by, 0);
+	WorldClear(&world);
+	WorldUseBrush(&world, mat, WORLD_TEMPERATURE, ax, ay, 0);
+	WorldUseBrush(
+		&world,
+		MAT_TOUCH_REAGENT[mat],
+		WORLD_TEMPERATURE,
+		bx,
+		by,
+		0);
 
 	assert(mat                    == world.dot[ax][ay]);
 	assert(MAT_TOUCH_REAGENT[mat] == world.dot[bx][by]);
 
-	tick_world();
+	tickWorld();
 
 	assert(MAT_TOUCH_PRDCT1[mat] == world.dot[ax][ay]);
 	assert(MAT_TOUCH_PRDCT2[mat] == world.dot[bx][by]);
 }
 
 void
-test_random_touch(void)
+testRandomTouch(void)
 {
 	const int ax = 1;
 	const int ay = WORLD_H - 1;
@@ -278,66 +305,74 @@ test_random_touch(void)
 	const int by = ay;
 	const enum Mat mat = MAT_CALCIUM_HYDROXIDE;
 
-	World_clear(&world);
-	World_use_brush(&world, mat, WORLD_TEMPERATURE,
-	                ax, ay, 0);
-	World_use_brush(&world, MAT_TOUCH_REAGENT[mat], WORLD_TEMPERATURE,
-	                bx, by, 0);
+	WorldClear(&world);
+	WorldUseBrush(&world, mat, WORLD_TEMPERATURE, ax, ay, 0);
+	WorldUseBrush(
+		&world,
+		MAT_TOUCH_REAGENT[mat],
+		WORLD_TEMPERATURE,
+		bx,
+		by,
+		0);
 
 	assert(mat                    == world.dot[ax][ay]);
 	assert(MAT_TOUCH_REAGENT[mat] == world.dot[bx][by]);
 
-	tick_world();
+	tickWorld();
 
 	assert(MAT_TOUCH_PRDCT1[mat] == world.dot[ax][ay]);
-	assert(MAT_TOUCH_PRDCT2[mat] == world.dot[bx][by] ||
-	       MAT_TOUCH_ALTPRDCT2[mat] == world.dot[bx][by]);
+	assert(
+		MAT_TOUCH_PRDCT2[mat] == world.dot[bx][by] ||
+		MAT_TOUCH_ALTPRDCT2[mat] == world.dot[bx][by]);
 }
 
 void
-test_mass_loss_upon_heat_up(void)
+testMassLossUponHeatUp(void)
 {
 	const enum Mat mat = MAT_OXYGEN;
 	const int x = 0;
 	const int y = WORLD_H - 1;
 
-	World_clear(&world);
-	World_use_brush(&world, mat, 0.0, x, y, 0);
+	WorldClear(&world);
+	WorldUseBrush(&world, mat, 0.0, x, y, 0);
 
-	tick_world();
+	tickWorld();
 
-	assert(trunc_float(MAT_FULL_WEIGHT[mat]) ==
-	       trunc_float(world.weight[x][y]));
+	assert(
+		truncFloat(MAT_FULL_WEIGHT[mat]) ==
+		truncFloat(world.weight[x][y]));
 
-	World_use_heater(&world, MAT_BOIL_P[mat], x, y, 0);
-	tick_world();
+	WorldUseHeater(&world, MAT_BOIL_P[mat], x, y, 0);
+	tickWorld();
 
-	assert(trunc_float(world.weight[x][y]) <
-	       trunc_float(MAT_FULL_WEIGHT[mat]));
+	assert(
+		truncFloat(world.weight[x][y]) <
+		truncFloat(MAT_FULL_WEIGHT[mat]));
 }
 
 void
-test_spawner(void)
+testSpawner(void)
 {
 	const enum Mat mat = MAT_OXYGEN;
 	const int x = 0;
 	const int y = 0;
 
-	World_clear(&world);
+	WorldClear(&world);
 
 	assert(MAT_NONE == world.dot[x][y]);
 	assert(MAT_NONE == world.dot[x][y + 1]);
 
 	world.spawner[x][y] = true;
-	world.spawner_mat[x][y] = mat;
-	tick_world();
+	world.spawnerMat[x][y] = mat;
+	tickWorld();
 
-	assert(mat == world.dot[x][y] ||
-	       mat == world.dot[x][y + 1]);
+	assert(
+		mat == world.dot[x][y] ||
+		mat == world.dot[x][y + 1]);
 }
 
 void
-test_acidity(void)
+testAcidity(void)
 {
 	const enum Mat acid = MAT_SULFURIC_ACID;
 	const int ax = 0;
@@ -348,53 +383,53 @@ test_acidity(void)
 	size_t i;
 	enum Mat vuln = 0;
 
-	World_clear(&world);
+	WorldClear(&world);
 	vuln = MAT_GLASS;
-	World_use_brush(&world, vuln, WORLD_TEMPERATURE, vx, vy, 0);
-	World_use_brush(&world, acid, WORLD_TEMPERATURE, ax, ay, 0);
+	WorldUseBrush(&world, vuln, WORLD_TEMPERATURE, vx, vy, 0);
+	WorldUseBrush(&world, acid, WORLD_TEMPERATURE, ax, ay, 0);
 
 	for (i = 0; i < 9999; i++) {
-		tick_world();
+		tickWorld();
 	}
 	assert(vuln == world.dot[vx][vy]);
 	assert(acid == world.dot[ax][ay]);
 
-	World_clear(&world);
+	WorldClear(&world);
 	vuln = MAT_IRON;
-	World_use_brush(&world, vuln, WORLD_TEMPERATURE, vx, vy, 0);
-	World_use_brush(&world, acid, WORLD_TEMPERATURE, ax, ay, 0);
+	WorldUseBrush(&world, vuln, WORLD_TEMPERATURE, vx, vy, 0);
+	WorldUseBrush(&world, acid, WORLD_TEMPERATURE, ax, ay, 0);
 
 	for (i = 0; i < (1.0 / (MAT_ACIDITY[acid] * MAT_ACID_VULN[vuln])); i++) {
-		tick_world();
+		tickWorld();
 	}
 	assert(MAT_NONE == world.dot[vx][vy]);
 	assert(acid == world.dot[ax][ay]);
 
-	World_clear(&world);
+	WorldClear(&world);
 	vuln = MAT_SULFUR;
-	World_use_brush(&world, vuln, WORLD_TEMPERATURE, vx, vy, 0);
-	World_use_brush(&world, acid, WORLD_TEMPERATURE, ax, ay, 0);
+	WorldUseBrush(&world, vuln, WORLD_TEMPERATURE, vx, vy, 0);
+	WorldUseBrush(&world, acid, WORLD_TEMPERATURE, ax, ay, 0);
 
 	for (i = 0; i < (1.0 / (MAT_ACIDITY[acid] * MAT_ACID_VULN[vuln])); i++) {
-		tick_world();
+		tickWorld();
 	}
 	assert(vuln == world.dot[vx][vy]);
 	assert(MAT_NONE == world.dot[ax][ay]);
 
-	World_clear(&world);
+	WorldClear(&world);
 	vuln = MAT_IRON_OXIDE;
-	World_use_brush(&world, vuln, WORLD_TEMPERATURE, vx, vy, 0);
-	World_use_brush(&world, acid, WORLD_TEMPERATURE, ax, ay, 0);
+	WorldUseBrush(&world, vuln, WORLD_TEMPERATURE, vx, vy, 0);
+	WorldUseBrush(&world, acid, WORLD_TEMPERATURE, ax, ay, 0);
 
 	for (i = 0; i < (1.0 / (MAT_ACIDITY[acid] * MAT_ACID_VULN[vuln])); i++) {
-		tick_world();
+		tickWorld();
 	}
 	assert(MAT_NONE == world.dot[vx][vy]);
 	assert(acid == world.dot[ax][ay]);
 }
 
 void
-test_mat_property_table_len(void)
+testMatPropertyTableLen(void)
 {
 	assert(MAT_COUNT == ARRLEN(MAT_NAME));
 	assert(MAT_COUNT == ARRLEN(MAT_ACIDITY));
@@ -426,13 +461,13 @@ test_mat_property_table_len(void)
 }
 
 void
-test_world_file_v1(void)
+testWorldFileV1(void)
 {
 	struct WorldFileV1 wf;
 
-	World_clear(&world);
+	WorldClear(&world);
 
-	wf = WorldFileV1_from_world(world);
+	wf = WorldFileV1FromWorld(world);
 
 	assert(1 == wf.version);
 	assert(WORLD_W == wf.width);
@@ -443,7 +478,7 @@ test_world_file_v1(void)
 	assert(0 == wf.unused3);
 	assert(0 == wf.unused4);
 
-	WorldFileV1_free(&wf);
+	WorldFileV1Free(&wf);
 
 	assert(0 == wf.version);
 	assert(0 == wf.width);
@@ -452,31 +487,31 @@ test_world_file_v1(void)
 }
 
 void
-test_world_file_v1_save(const char *path)
+testWorldFileV1Save(const char *path)
 {
 	FILE *f;
 	struct WorldFileV1 wf;
 
-	World_clear(&world);
-	World_use_brush(&world, MAT_IRON, WORLD_TEMPERATURE, 0, 0, 0);
-	World_use_brush(&world, MAT_OXYGEN, WORLD_TEMPERATURE, WORLD_W - 1, WORLD_H - 1, 0);
+	WorldClear(&world);
+	WorldUseBrush(&world, MAT_IRON, WORLD_TEMPERATURE, 0, 0, 0);
+	WorldUseBrush(&world, MAT_OXYGEN, WORLD_TEMPERATURE, WORLD_W - 1, WORLD_H - 1, 0);
 	world.spawner[WORLD_W - 1][0] = true;
-	world.spawner_mat[WORLD_W - 1][0] = MAT_WATER;
+	world.spawnerMat[WORLD_W - 1][0] = MAT_WATER;
 
 	f = fopen(path, "w");
 	assert(f);
 
-	wf = WorldFileV1_from_world(world);
+	wf = WorldFileV1FromWorld(world);
 
 	/* it has its own asserts */
-	assert(WorldFileV1_to_file(wf, f));
+	assert(WorldFileV1ToFile(wf, f));
 
 	fclose(f);
-	WorldFileV1_free(&wf);
+	WorldFileV1Free(&wf);
 }
 
 void
-test_world_file_v1_load(const char *path)
+testWorldFileV1Load(const char *path)
 {
 	FILE *f;
 	struct World tw;
@@ -486,7 +521,7 @@ test_world_file_v1_load(const char *path)
 	assert(f);
 
 	/* it has its own asserts */
-	wf = WorldFileV1_from_file(f);
+	wf = WorldFileV1FromFile(f);
 
 	assert(1 == wf.version);
 	assert(WORLD_W == wf.width);
@@ -497,7 +532,7 @@ test_world_file_v1_load(const char *path)
 	assert(0 == wf.unused3);
 	assert(0 == wf.unused4);
 
-	tw = WorldFileV1_to_world(wf);
+	tw = WorldFileV1ToWorld(wf);
 
 	assert(WORLD_W == tw.w);
 	assert(WORLD_H == tw.h);
@@ -505,41 +540,42 @@ test_world_file_v1_load(const char *path)
 	assert(MAT_OXYGEN == tw.dot[WORLD_W - 1][WORLD_H - 1]);
 
 	fclose(f);
-	World_free(&tw);
-	WorldFileV1_free(&wf);
+	WorldFree(&tw);
+	WorldFileV1Free(&wf);
 }
 
 int
-main(int    argc,
-     char **argv)
+main(
+	int    argc,
+	char **argv)
 {
-	hawps_core_init();
-	world = World_new(WORLD_W, WORLD_H);
+	hawpsCoreInit();
+	world = WorldNew(WORLD_W, WORLD_H);
 
 	assert(2 <= argc);
-	test_trunc_float();
+	testTruncFloat();
 
-	test_gravity();
-	test_stack_collapse_grain();
-	test_stack_collapse_liquid_or_gas(MAT_WATER);
-	test_stack_collapse_liquid_or_gas(MAT_OXYGEN);
-	test_thermal_conduction();
-	test_thermal_nonconduction();
-	test_melt_decomposition();
-	test_oxidation();
-	test_nonoxidation();
-	test_random_oxidation();
-	test_touch();
-	test_random_touch();
-	test_mass_loss_upon_heat_up();
-	test_spawner();
-	test_acidity();
-	test_mat_property_table_len();
-	test_world_file_v1();
-	test_world_file_v1_save(argv[1]);
-	test_world_file_v1_load(argv[1]);
+	testGravity();
+	testStackCollapseGrain();
+	testStackCollapseLiquidOrGas(MAT_WATER);
+	testStackCollapseLiquidOrGas(MAT_OXYGEN);
+	testThermalConduction();
+	testThermalNonconduction();
+	testMeltDecomposition();
+	testOxidation();
+	testNonoxidation();
+	testRandomOxidation();
+	testTouch();
+	testRandomTouch();
+	testMassLossUponHeatUp();
+	testSpawner();
+	testAcidity();
+	testMatPropertyTableLen();
+	testWorldFileV1();
+	testWorldFileV1Save(argv[1]);
+	testWorldFileV1Load(argv[1]);
 
-	World_free(&world); /* goodbye, cruel world */
+	WorldFree(&world); /* goodbye, cruel world */
 	printf("All tests passed :)\n");
 	return 0;
 }

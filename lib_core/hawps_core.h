@@ -28,7 +28,7 @@
  */
 
 void
-hawps_core_init(void);
+hawpsCoreInit(void);
 
 /* Function definitions
  */
@@ -36,7 +36,7 @@ hawps_core_init(void);
 #ifdef HAWPS_IMPL
 
 void
-hawps_core_init(void)
+hawpsCoreInit(void)
 {
 	srand(clock());
 }

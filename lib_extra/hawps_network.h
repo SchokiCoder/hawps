@@ -613,8 +613,8 @@ Client_handle_worldinfo(struct Client  *c,
                         const int       wld_w,
                         const int       wld_h)
 {
-	World_free(w);
-	*w = World_new(wld_w, wld_h);
+	WorldFree(w);
+	*w = WorldNew(wld_w, wld_h);
 
 	c->recvbuf_size = sizeof(enum MessageType) +
 		          (NET_WORLD_AE_BYTES * w->w * w->h) +
@@ -1240,7 +1240,7 @@ Server_handle_message(struct Server         *s,
 		}
 
 		mtb = *(struct MsgToolBrush*) ((void*) recv_buf);
-		World_use_brush(w, mtb.mat, mtb.t, mtb.x, mtb.y, mtb.radius);
+		WorldUseBrush(w, mtb.mat, mtb.t, mtb.x, mtb.y, mtb.radius);
 		break;
 
 	case MT_TOOL_SPAWNER:
@@ -1256,7 +1256,7 @@ Server_handle_message(struct Server         *s,
 		}
 
 		w->spawner[mts.x][mts.y] = true;
-		w->spawner_mat[mts.x][mts.y] = mts.mat;
+		w->spawnerMat[mts.x][mts.y] = mts.mat;
 		break;
 
 	case MT_TOOL_ERASER:
@@ -1267,7 +1267,7 @@ Server_handle_message(struct Server         *s,
 		}
 
 		mte = *(struct MsgToolEraser*) ((void*) recv_buf);
-		World_use_eraser(w, mte.x, mte.y, mte.radius);
+		WorldUseEraser(w, mte.x, mte.y, mte.radius);
 		break;
 
 	case MT_TOOL_HEATER:
@@ -1278,7 +1278,7 @@ Server_handle_message(struct Server         *s,
 		}
 
 		mth = *(struct MsgToolHeater*) ((void*) recv_buf);
-		World_use_heater(w, mth.delta, mth.x, mth.y, mth.radius);
+		WorldUseHeater(w, mth.delta, mth.x, mth.y, mth.radius);
 		break;
 
 	case MT_TOOL_COOLER:
@@ -1289,7 +1289,7 @@ Server_handle_message(struct Server         *s,
 		}
 
 		mtc = *(struct MsgToolCooler*) ((void*) recv_buf);
-		World_use_cooler(w, mtc.delta, mtc.x, mtc.y, mtc.radius);
+		WorldUseCooler(w, mtc.delta, mtc.x, mtc.y, mtc.radius);
 		break;
 
 	default:

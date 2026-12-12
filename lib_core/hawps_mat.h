@@ -100,25 +100,29 @@ static const short MAT_B[]                    = {0,         86,        237,     
  * Returns if the str contained a mat name at all.
  */
 bool
-Mat_from_string(const char *str,
-                enum Mat   *mat);
+MatFromString(
+	const char *str,
+	enum Mat   *mat);
 
 enum Mat
-Mat_melt_prdct(const enum Mat mat);
+MatMeltPrdct(const enum Mat mat);
 
 void
-Mat_oxid_prdcts(const enum Mat           mat,
-                enum Mat       *restrict out1,
-                enum Mat       *restrict out2);
+MatOxidPrdcts(
+	const enum Mat           mat,
+	enum Mat       *restrict out1,
+	enum Mat       *restrict out2);
 
 enum MatState
-Mat_thermo_to_state(const enum Mat mat,
-                    const float    thermo);
+MatThermoToState(
+	const enum Mat mat,
+	const float    thermo);
 
 void
-Mat_touch_prdcts(const enum Mat           mat,
-                 enum Mat       *restrict out1,
-                 enum Mat       *restrict out2);
+MatTouchPrdcts(
+	const enum Mat           mat,
+	enum Mat       *restrict out1,
+	enum Mat       *restrict out2);
 
 /* Function definitions
  */
@@ -126,8 +130,9 @@ Mat_touch_prdcts(const enum Mat           mat,
 #ifdef HAWPS_IMPL
 
 bool
-Mat_from_string(const char *str,
-                enum Mat   *mat)
+MatFromString(
+	const char *str,
+	enum Mat   *mat)
 {
 	size_t i;
 
@@ -142,7 +147,7 @@ Mat_from_string(const char *str,
 }
 
 enum Mat
-Mat_melt_prdct(const enum Mat mat)
+MatMeltPrdct(const enum Mat mat)
 {
 	if ((rand() % 100) < MAT_MELT_PRDCT1_CHANCE[mat]) {
 		return MAT_MELT_PRDCT1[mat];
@@ -152,9 +157,10 @@ Mat_melt_prdct(const enum Mat mat)
 }
 
 void
-Mat_oxid_prdcts(const enum Mat           mat,
-                enum Mat       *restrict out1,
-                enum Mat       *restrict out2)
+MatOxidPrdcts(
+	const enum Mat           mat,
+	enum Mat       *restrict out1,
+	enum Mat       *restrict out2)
 {
 	if (MAT_OXID_RANDOM[mat]) {
 		if ((rand() % 100) <= MAT_OXID_PRDCT1_CHANCE[mat]) {
@@ -174,8 +180,9 @@ Mat_oxid_prdcts(const enum Mat           mat,
 }
 
 enum MatState
-Mat_thermo_to_state(const enum Mat mat,
-                    const float    thermo)
+MatThermoToState(
+	const enum Mat mat,
+	const float    thermo)
 {
 	enum MatState ret;
 
@@ -191,9 +198,10 @@ Mat_thermo_to_state(const enum Mat mat,
 }
 
 void
-Mat_touch_prdcts(const enum Mat           mat,
-                 enum Mat       *restrict out1,
-                 enum Mat       *restrict out2)
+MatTouchPrdcts(
+	const enum Mat           mat,
+	enum Mat       *restrict out1,
+	enum Mat       *restrict out2)
 {
 	*out1 = MAT_TOUCH_PRDCT1[mat];
 
