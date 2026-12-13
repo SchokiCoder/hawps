@@ -345,11 +345,23 @@ You may take a look at the doc, though it might receive updates:
 
 - [x] enforce SDB c code style in lib extra
 
+- [x] server, desktop client: unify flag separator, by removing it altogether
+This decision is guided by the Go compiler.
+
 - [ ] enforce SDB c code style in server
 spot violations with:  
 `grep -P "\t\ " server/*`
 `grep -P "[a-z,A-Z]_[a-z]" server/*`
 - [ ] enforce SDB c code style in desktop client
+
+- [ ] releng: cut the "hawps_" part from the binaries
+but name it properly during install scripts
+- [ ] releng: have different binary names for sdl and terminal client
+but just name it hawps during install scripts
+don't forget to update makefile:all
+- [ ] releng: add optimized target for server
+
+- [ ] server: fix clients not being registered after `MT_CONNECT` when -O3 ?
 
 - [ ] server: add list command (list connections and activity status)
 
@@ -361,7 +373,8 @@ spot violations with:
 - [ ] libextra net: "localhost" and "::1" works but "127.0.0.1" doesn't?
 do any IPv4s work?
 
-- [ ] terminal client: do I compile? I don't, don't I?
+- [ ] ensure compilation for ALL binaries
+- [ ] ensure -O3 works at runtime
 
 - [ ] desktop client: update help text
 - [ ] update README

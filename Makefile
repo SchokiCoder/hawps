@@ -46,6 +46,8 @@ SERVER_FILE_DEPS :=Makefile server/* lib_core/* lib_extra/*
 
 all: bin/$(DEFAULT_CLIENT) bin/$(APP_NAME)_server
 
+build: all
+
 clean:
 	rm -f bin/*
 	rm -f *.out
