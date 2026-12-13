@@ -348,11 +348,11 @@ You may take a look at the doc, though it might receive updates:
 - [x] server, desktop client: unify flag separator, by removing it altogether
 This decision is guided by the Go compiler.
 
-- [ ] enforce SDB c code style in server
+- [x] enforce SDB c code style in server
+- [ ] enforce SDB c code style in desktop client
 spot violations with:  
 `grep -P "\t\ " server/*`
 `grep -P "[a-z,A-Z]_[a-z]" server/*`
-- [ ] enforce SDB c code style in desktop client
 
 - [ ] releng: cut the "hawps_" part from the binaries
 but name it properly during install scripts

@@ -70,22 +70,6 @@
 /* Types
  */
 
-struct ThServerArgs {
-	bool          *active;
-	struct Server *sv;
-	float         *tickrate;
-	struct World  *w;
-};
-
-struct ThWorldArgs {
-	bool          *active;
-	int           *autosave_interval;
-	float         *tickrate;
-	struct World  *w;
-	char         **world_path;
-	float         *world_temperature;
-};
-
 /* Constants
  */
 
@@ -193,28 +177,31 @@ static const char APP_HELP_FLAGS[] = "Options:\n"
  */
 
 void
-save_world(const struct World *w,
-           const char         *world_path);
+saveWorld(
+	const struct World *w,
+	const char         *worldPath);
 
 /* Function definitions
  */
 
 bool
-handle_args(int      argc,
-            char   **argv,
-            int      *autosave_interval,
-            char    **log_path,
-            int      *net_port,
-            float    *net_sendrate,
-            size_t   *net_slots,
-            int      *new_world_w,
-            int      *new_world_h,
-            float    *tickrate,
-            char    **world_path,
-            float    *world_temperature)
+handleArgs(
+	int      argc,
+	char   **argv,
+	int      *autosaveInterval,
+	char    **logPath,
+	int      *netPort,
+	float    *netSendrate,
+	size_t   *netSlots,
+	int      *newWorldW,
+	int      *newWorldH,
+	float    *tickrate,
+	char    **worldPath,
+	float    *worldTemperature)
 {
 	int i;
 	float f;
+	bool ok;
 
 	for (i = 1; i < argc; i++) {
 		if (strcmp(argv[i], FLAG_ABOUT_SHORT) == 0 ||
@@ -223,26 +210,30 @@ handle_args(int      argc,
 			return false;
 		} else if (strcmp(argv[i], FLAG_AUTOSAVE_INTERVAL_SHORT) == 0 ||
 		           strcmp(argv[i], FLAG_AUTOSAVE_INTERVAL) == 0) {
-			if (!handleFlagNumberArg(argc, argv,
-			                            &i,
-			                            &f,
-			                            NR_NOT_NEGATIVE)) {
+			ok = handleFlagNumberArg(
+				argc,
+				argv,
+				&i,
+				&f,
+				NR_NOT_NEGATIVE);
+			if (!ok) {
 				return false;
 			}
-			*autosave_interval = f;
+			*autosaveInterval = f;
 		} else if (strcmp(argv[i], FLAG_HELP_SHORT) == 0 ||
 		           strcmp(argv[i], FLAG_HELP) == 0) {
 			printf(APP_HELP, argv[0]);
-			printf(APP_HELP_FLAGS,
-			       STD_AUTOSAVE_INTERVAL,
-			       STD_NET_PORT,
-			       STD_NET_SENDRATE,
-			       STD_NET_SLOTS,
-			       STD_TICKRATE,
-			       CELSIUS_TO_KELVIN,
-			       STD_WORLD_TEMPERATURE,
-			       STD_NEW_WORLD_W,
-			       STD_NEW_WORLD_H);
+			printf(
+				APP_HELP_FLAGS,
+				STD_AUTOSAVE_INTERVAL,
+				STD_NET_PORT,
+				STD_NET_SENDRATE,
+				STD_NET_SLOTS,
+				STD_TICKRATE,
+				CELSIUS_TO_KELVIN,
+				STD_WORLD_TEMPERATURE,
+				STD_NEW_WORLD_W,
+				STD_NEW_WORLD_H);
 			printf(APP_HELP_COMMANDS);
 			return false;
 		} else if (strcmp(argv[i], FLAG_LOG_PATH) == 0 ||
@@ -251,39 +242,51 @@ handle_args(int      argc,
 				return false;
 			}
 			i++;
-			*log_path = argv[i];
+			*logPath = argv[i];
 		} else if (strcmp(argv[i], FLAG_NET_PORT_SHORT) == 0 ||
 		           strcmp(argv[i], FLAG_NET_PORT) == 0) {
-			if (!handleFlagNumberArg(argc, argv,
-			                            &i,
-			                            &f,
-			                            NR_POSITIVE)) {
+			ok = handleFlagNumberArg(
+				argc,
+				argv,
+				&i,
+				&f,
+				NR_POSITIVE);
+			if (!ok) {
 				return false;
 			}
-			*net_port = f;
+			*netPort = f;
 		} else if (strcmp(argv[i], FLAG_NET_SENDRATE_SHORT) == 0 ||
 		           strcmp(argv[i], FLAG_NET_SENDRATE) == 0) {
-			if (!handleFlagNumberArg(argc, argv,
-			                            &i,
-			                            net_sendrate,
-			                            NR_POSITIVE)) {
+			ok = handleFlagNumberArg(
+				argc,
+				argv,
+				&i,
+				netSendrate,
+				NR_POSITIVE);
+			if (!ok) {
 				return false;
 			}
 		} else if (strcmp(argv[i], FLAG_NET_SLOTS_SHORT) == 0 ||
 		           strcmp(argv[i], FLAG_NET_SLOTS) == 0) {
-			if (!handleFlagNumberArg(argc, argv,
-			                            &i,
-			                            &f,
-			                            NR_POSITIVE)) {
+			ok = handleFlagNumberArg(
+				argc,
+				argv,
+				&i,
+				&f,
+				NR_POSITIVE);
+			if (!ok) {
 				return false;
 			}
-			*net_slots = f;
+			*netSlots = f;
 		} else if (strcmp(argv[i], FLAG_TICKRATE_SHORT) == 0 ||
 		           strcmp(argv[i], FLAG_TICKRATE) == 0) {
-			if (!handleFlagNumberArg(argc, argv,
-			                            &i,
-			                            tickrate,
-			                            NR_POSITIVE)) {
+			ok = handleFlagNumberArg(
+				argc,
+				argv,
+				&i,
+				tickrate,
+				NR_POSITIVE);
+			if (!ok) {
 				return false;
 			}
 		} else if (strcmp(argv[i], FLAG_WORLD_PATH) == 0 ||
@@ -292,37 +295,47 @@ handle_args(int      argc,
 				return false;
 			}
 			i++;
-			*world_path = argv[i];
+			*worldPath = argv[i];
 		} else if (strcmp(argv[i], FLAG_WORLD_TEMPERATURE_SHORT) == 0 ||
 		           strcmp(argv[i], FLAG_WORLD_TEMPERATURE) == 0) {
-			if (!handleFlagNumberArg(argc, argv,
-			                            &i,
-			                            world_temperature,
-			                            NR_POSITIVE)) {
+			ok = handleFlagNumberArg(
+				argc,
+				argv,
+				&i,
+				worldTemperature,
+				NR_POSITIVE);
+			if (!ok) {
 				return false;
 			}
 		} else if (strcmp(argv[i], FLAG_WORLD_W_SHORT) == 0 ||
 		           strcmp(argv[i], FLAG_WORLD_W) == 0) {
-			if (!handleFlagNumberArg(argc, argv,
-			                            &i,
-			                            &f,
-			                            NR_POSITIVE)) {
+			ok = handleFlagNumberArg(
+				argc,
+				argv,
+				&i,
+				&f,
+				NR_POSITIVE);
+			if (!ok) {
 				return false;
 			}
-			*new_world_w = f;
+			*newWorldW = f;
 		} else if (strcmp(argv[i], FLAG_WORLD_H_SHORT) == 0 ||
 		           strcmp(argv[i], FLAG_WORLD_H) == 0) {
-			if (!handleFlagNumberArg(argc, argv,
-			                            &i,
-			                            &f,
-			                            NR_POSITIVE)) {
+			ok = handleFlagNumberArg(
+				argc,
+				argv,
+				&i,
+				&f,
+				NR_POSITIVE);
+			if (!ok) {
 				return false;
 			}
-			*new_world_h = f;
+			*newWorldH = f;
 		} else {
-			fprintf(stderr,
-			        "Argument \"%s\" is not recognized\n",
-			        argv[i]);
+			fprintf(
+				stderr,
+				"Argument \"%s\" is not recognized\n",
+				argv[i]);
 			return false;
 		}
 	}
@@ -331,39 +344,40 @@ handle_args(int      argc,
 }
 
 void
-handle_command_input(char               *input,
-                     size_t              input_len,
-                     bool               *active,
-                     float              *net_sendrate,
-                     struct Server      *sv,
-                     float              *tickrate,
-                     const struct World  wld,
-                     const char         *world_path,
-                     float              *world_temperature)
+handleCommandInput(
+	char               *input,
+	size_t              inputLen,
+	bool               *active,
+	float              *netSendrate,
+	struct Server      *sv,
+	float              *tickrate,
+	const struct World  wld,
+	const char         *worldPath,
+	float              *worldTemperature)
 {
 	char *arg = NULL;
 	char *cmd = input;
-	size_t cl_id = -1;
+	size_t clId = -1;
 	size_t i;
 	float f;
 
-	for (i = 0; i < input_len; i++) {
+	for (i = 0; i < inputLen; i++) {
 		if (' ' == input[i]) {
 			input[i] = '\0';
 			i++;
-			if (i < input_len) {
+			if (i < inputLen) {
 				arg = &input[i];
 			} else {
 				arg = NULL;
 			}
 		} else if ('\n' == input[i]) {
 			input[i] = '\0';
-			input_len = i + 1;
+			inputLen = i + 1;
 			break;
 		}
 	}
 
-	if (input_len <= 1) {
+	if (inputLen <= 1) {
 		/* empty, do nothing */
 	} else if (strcmp(cmd, CMD_HELP) == 0 ||
 	           strcmp(cmd, CMD_HELP_SHORT) == 0) {
@@ -375,13 +389,13 @@ handle_command_input(char               *input,
 			return;
 		}
 
-		cl_id = ServerGetClientIdByIp(sv, arg);
-		if (cl_id > sv->clSlots) {
+		clId = ServerGetClientIdByIp(sv, arg);
+		if (clId > sv->clSlots) {
 			printf("Client \"%s\" not found\n", arg);
 			return;
 		}
 
-		ServerBanClient(sv, cl_id);
+		ServerBanClient(sv, clId);
 	} else if (strcmp(cmd, CMD_KICK) == 0 ||
 	           strcmp(cmd, CMD_KICK_SHORT) == 0) {
 		if (NULL == arg) {
@@ -389,23 +403,23 @@ handle_command_input(char               *input,
 			return;
 		}
 
-		cl_id = ServerGetClientIdByIp(sv, arg);
-		if (cl_id > sv->clSlots) {
+		clId = ServerGetClientIdByIp(sv, arg);
+		if (clId > sv->clSlots) {
 			printf("Client \"%s\" not found\n", arg);
 			return;
 		}
 
-		ServerDisconnectClient(sv, cl_id, MT_KICK);
+		ServerDisconnectClient(sv, clId, MT_KICK);
 	} else if (strcmp(cmd, CMD_NET_SENDRATE) == 0 ||
 	           strcmp(cmd, CMD_NET_SENDRATE_SHORT) == 0) {
-		handleNumberArg(cmd, arg, net_sendrate, NR_POSITIVE);
+		handleNumberArg(cmd, arg, netSendrate, NR_POSITIVE);
 	} else if (strcmp(cmd, CMD_QUIT) == 0 ||
 	           strcmp(cmd, CMD_QUIT_SHORT) == 0) {
 		*active = false;
 		ServerShutdown(sv);
 	} else if (strcmp(cmd, CMD_SAVE) == 0 ||
 	           strcmp(cmd, CMD_SAVE_SHORT) == 0) {
-		save_world(&wld, world_path);
+		saveWorld(&wld, worldPath);
 	} else if (strcmp(cmd, CMD_TICKRATE) == 0 ||
 	           strcmp(cmd, CMD_TICKRATE_SHORT) == 0) {
 		handleNumberArg(cmd, arg, tickrate, NR_POSITIVE);
@@ -419,19 +433,20 @@ handle_command_input(char               *input,
 		ServerUnbanIp(sv, arg);
 	} else if (strcmp(cmd, CMD_WORLD_TEMPERATURE) == 0 ||
 	           strcmp(cmd, CMD_WORLD_TEMPERATURE_SHORT) == 0) {
-		handleNumberArg(cmd, arg, world_temperature, NR_NOT_NEGATIVE);
+		handleNumberArg(cmd, arg, worldTemperature, NR_NOT_NEGATIVE);
 	} else {
 		printf("Command not recognized\n");
 	}
 }
 
 void
-save_world(const struct World *w,
-           const char         *world_path)
+saveWorld(
+	const struct World *w,
+	const char         *worldPath)
 {
 	FILE *file = NULL;
 
-	file = fopen(world_path, "w");
+	file = fopen(worldPath, "w");
 	if (NULL == file) {
 		NET_logln("World could not be saved");
 		return;
@@ -442,56 +457,61 @@ save_world(const struct World *w,
 }
 
 int
-main(int    argc,
-     char **argv)
+main(
+	int    argc,
+	char **argv)
 {
 	bool                active = true;
-	int                 autosave_interval = STD_AUTOSAVE_INTERVAL;
+	int                 autosaveInterval = STD_AUTOSAVE_INTERVAL;
 	FILE               *file = NULL;
 	size_t              i;
 	char               *input = NULL;
-	size_t              input_len = 64;
-	NSecs               last_tick = 0;
-	NSecs               last_autosave = 0;
-	char               *log_path = STD_LOG_PATH;
-	int                 net_port = STD_NET_PORT;
-	size_t              net_slots = STD_NET_SLOTS;
-	int                 new_world_w = STD_NEW_WORLD_W;
-	int                 new_world_h = STD_NEW_WORLD_H;
+	size_t              inputLen = 64;
+	NSecs               lastTick = 0;
+	NSecs               lastAutosave = 0;
+	char               *logPath = STD_LOG_PATH;
+	int                 netPort = STD_NET_PORT;
+	size_t              netSlots = STD_NET_SLOTS;
+	int                 newWorldW = STD_NEW_WORLD_W;
+	int                 newWorldH = STD_NEW_WORLD_H;
 	NSecs               now = 0;
-	float               temp_net_sendrate = STD_NET_SENDRATE;
-	ssize_t             read_len = 0;
-	int                 stdin_flags = 0;
+	bool                ok;
+	float               tempNetSendrate = STD_NET_SENDRATE;
+	ssize_t             readLen = 0;
+	int                 stdinFlags = 0;
 	struct Server       sv;
 	float               tickrate = STD_TICKRATE;
 	struct World        w;
-	char               *world_path = STD_WORLD_PATH;
-	float               world_temperature = STD_WORLD_TEMPERATURE;
+	char               *worldPath = STD_WORLD_PATH;
+	float               worldTemperature = STD_WORLD_TEMPERATURE;
 
-	if (handle_args(argc, argv,
-	                &autosave_interval,
-	                &log_path,
-	                &net_port,
-	                &temp_net_sendrate,
-	                &net_slots,
-	                &new_world_w,
-	                &new_world_h,
-	                &tickrate,
-	                &world_path,
-	                &world_temperature) == false) {
+	ok = handleArgs(
+		argc,
+		argv,
+		&autosaveInterval,
+		&logPath,
+		&netPort,
+		&tempNetSendrate,
+		&netSlots,
+		&newWorldW,
+		&newWorldH,
+		&tickrate,
+		&worldPath,
+		&worldTemperature);
+	if (!ok) {
 		return 0;
 	}
 
 	hawpsCoreInit();
 	hawpsExtraInit();
 
-	netLog = fopen(log_path, "a");
+	netLog = fopen(logPath, "a");
 	if (NULL == netLog) {
 		fprintf(stderr, "Couldn't open log file\n");
 		goto cleanup;
 	}
 
-	file = fopen(world_path, "r");
+	file = fopen(worldPath, "r");
 	if (NULL == file) {
 		w.w = 0;
 		w.h = 0;
@@ -502,54 +522,58 @@ main(int    argc,
 
 	if (0 == w.w ||
 	    0 == w.h) {
-		w = WorldNew(new_world_w, new_world_h);
+		w = WorldNew(newWorldW, newWorldH);
 	} else {
 		NET_logln("World successfully loaded");
 	}
 
-	if (ServerNew(&sv, net_slots, net_port, w.w, w.h) != NE_OKAY) {
+	if (ServerNew(&sv, netSlots, netPort, w.w, w.h) != NE_OKAY) {
 		fprintf(stderr, "Couldn't set up server\n");
 		goto cleanup;
 	}
-	sv.sendrate = temp_net_sendrate;
+	sv.sendrate = tempNetSendrate;
 
-	stdin_flags = fcntl(STDIN_FILENO, F_GETFL);
-	fcntl(STDIN_FILENO, F_SETFL, stdin_flags | O_NONBLOCK);
+	stdinFlags = fcntl(STDIN_FILENO, F_GETFL);
+	fcntl(STDIN_FILENO, F_SETFL, stdinFlags | O_NONBLOCK);
 
-	printf("Welcome\n"
-	       "Enter '%s' or '%s' to see all available commands\n"
-	       "> ",
-	       CMD_HELP, CMD_HELP_SHORT);
+	printf(
+		"Welcome\n"
+		"Enter '%s' or '%s' to see all available commands\n"
+		"> ",
+		CMD_HELP,
+		CMD_HELP_SHORT);
 
 	while (active) {
 		now = getNow();
-		if (now - last_tick < (NSecs) (NANOS_PER_SEC / tickrate)) {
+		if (now - lastTick < (NSecs) (NANOS_PER_SEC / tickrate)) {
 			continue;
 		}
-		last_tick = now;
+		lastTick = now;
 
-		WorldUpdate(&w, world_temperature);
+		WorldUpdate(&w, worldTemperature);
 		WorldSim(&w);
 
-		if (autosave_interval > 0 &&
-		    now - last_autosave >= NANOS_PER_SEC * autosave_interval) {
-			save_world(&w, world_path);
-			last_autosave = now;
+		if (autosaveInterval > 0 &&
+		    now - lastAutosave >= NANOS_PER_SEC * autosaveInterval) {
+			saveWorld(&w, worldPath);
+			lastAutosave = now;
 		}
 
 		ServerTick(&sv, now, &w);
 
 		errno = 0;
-		read_len = getline(&input, &input_len, stdin);
-		if (read_len >= 0) {
-			handle_command_input(input, input_len,
-				             &active,
-				             &sv.sendrate,
-				             &sv,
-				             &tickrate,
-				             w,
-				             world_path,
-				             &world_temperature);
+		readLen = getline(&input, &inputLen, stdin);
+		if (readLen >= 0) {
+			handleCommandInput(
+				input,
+				inputLen,
+				&active,
+				&sv.sendrate,
+				&sv,
+				&tickrate,
+				w,
+				worldPath,
+				&worldTemperature);
 			printf("> ");
 		} else if (EAGAIN == errno || EWOULDBLOCK == errno) {
 			clearerr(stdin);
@@ -559,7 +583,7 @@ main(int    argc,
 	}
 
 cleanup:
-	fcntl(STDIN_FILENO, F_SETFL, stdin_flags);
+	fcntl(STDIN_FILENO, F_SETFL, stdinFlags);
 	ServerFree(&sv);
 	WorldFree(&w);
 	if (NULL != netLog) {
