@@ -355,12 +355,15 @@ By replacing sleep() with usleep(),
 we can shorten the forced net connect wait to 0.2 seconds,
 addressing my complaint in d3c220e9ede068f0981f05da34e7ce80654447f8
 
-- [ ] releng: cut the "hawps_" part from the binaries
-but name it properly during install scripts
-- [ ] releng: have different binary names for sdl and terminal client
+- [x] Makefile: cut the "hawps_" part from the binary names
+Doesn't affect installed binary names.
+I changed the default install directory though.
+
+- [ ] releng: have different binary names for sdl and terminal client and add both as install target
 but just name it hawps during install scripts
 don't forget to update makefile:all
-- [ ] releng: add optimized target for server
+
+- [ ] releng: add optimized target for server and it as install target
 
 - [ ] server: fix clients not being registered after `MT_CONNECT` when -O3 ?
 

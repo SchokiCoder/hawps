@@ -1,9 +1,9 @@
 # SPDX-License-Identifier: MPL-2.0
 # Copyright (C) 2024 - 2026  Andy Frank Schoknecht
 
-# dest dir, uncomment below to install for only current user instead
-BIN_DESTDIR:="/usr/local/bin"
-#BIN_DESTDIR:="$(HOME)/.local/bin"
+# dest dir, uncomment below to install system wide instead
+BIN_DESTDIR:="$(HOME)/.local/bin"
+#BIN_DESTDIR:="/usr/local/bin"
 
 # comment out to use terminal backend
 #CLIENT_DESKTOP_BACKEND:=-D BACKEND_SDL
@@ -36,13 +36,13 @@ CLIENT_DESKTOP_CFLAGS       :=$(CLIENT_DESKTOP_BACKEND) -I lib_core -I lib_extra
 CLIENT_DESKTOP_FILE_DEPS    :=Makefile client_desktop/* client_desktop/int_to_string.h lib_core/* lib_extra/*
 CLIENT_DESKTOP_SRC_FILES    :=client_desktop/main.c
 
-DEFAULT_CLIENT :=$(APP_NAME)_desktop
+DEFAULT_CLIENT :=desktop
 
 GO_DEFINES :=-ldflags "-X 'main.AppName=$(APP_NAME)' -X 'main.AppNameFormal=$(APP_NAME_FORMAL)' -X 'main.AppLicense=$(APP_LICENSE)' -X 'main.AppLicenseUrl=$(APP_LICENSE_URL)' -X 'main.AppRepository=$(APP_REPOSITORY)' -X 'main.AppVersion=$(APP_VERSION)'"
 
 SERVER_FILE_DEPS :=Makefile server/* lib_core/* lib_extra/*
 
-.PHONY: all build clean generate install preinstall prerun preprofile profile remove run test vet
+.PHONY: all build clean generate install prerun preprofile profile remove run test vet
 
 all: bin/$(DEFAULT_CLIENT) bin/$(APP_NAME)_server
 
@@ -57,9 +57,6 @@ generate: client_desktop/int_to_string.h
 install: bin/$(DEFAULT_CLIENT)_release
 	mkdir -p $(BIN_DESTDIR)
 	cp $< $(BIN_DESTDIR)/$(APP_NAME)
-
-preinstall:
-	rm -f bin/$(DEFAULT_CLIENT)_release
 
 preprofile:
 	rm -f profiling/*$(GIT_HEAD)*
@@ -85,25 +82,25 @@ test: bin/lib_core_tests bin/lib_extra_tests
 vet:
 	go vet ./client_ebiten
 
-bin/$(APP_NAME)_ebiten: client_ebiten/*.go client_ebiten/ui/*.go core/*.go extra/*.go core/mat/mat_string.go extra/tool_string.go
+bin/ebiten: client_ebiten/*.go client_ebiten/ui/*.go core/*.go extra/*.go core/mat/mat_string.go extra/tool_string.go
 	go build $(GO_DEFINES) -o $@ ./client_ebiten
 
-bin/$(APP_NAME)_desktop: $(CLIENT_DESKTOP_FILE_DEPS)
+bin/desktop: $(CLIENT_DESKTOP_FILE_DEPS)
 	$(CC) $(C_FLAGS_DEBUG) $(C_DEFINES) -o $@ \
 		$(CLIENT_DESKTOP_CFLAGS) \
 		$(CLIENT_DESKTOP_SRC_FILES)
 
-bin/$(APP_NAME)_desktop_release: $(CLIENT_DESKTOP_FILE_DEPS)
+bin/desktop_release: $(CLIENT_DESKTOP_FILE_DEPS)
 	$(CC) $(C_FLAGS_RELEASE) $(C_DEFINES) -o $@ \
 		$(CLIENT_DESKTOP_CFLAGS) \
 		$(CLIENT_DESKTOP_SRC_FILES)
 
-bin/$(APP_NAME)_server: $(SERVER_FILE_DEPS)
+bin/server: $(SERVER_FILE_DEPS)
 	$(CC) $(C_FLAGS_DEBUG) $(C_DEFINES) -o $@ \
 		-I lib_core -I lib_extra \
 		server/main.c
 
-bin/$(APP_NAME)_tk: client_tk/* lib_core/* lib_extra/*
+bin/tk: client_tk/* lib_core/* lib_extra/*
 	$(CC) $(C_FLAGS_DEBUG) -o $@ \
 		$$(pkg-config --cflags tcl tk) \
 		client_tk/*.c \
