@@ -349,10 +349,11 @@ You may take a look at the doc, though it might receive updates:
 This decision is guided by the Go compiler.
 
 - [x] enforce SDB c code style in server
-- [ ] enforce SDB c code style in desktop client
-spot violations with:  
-`grep -P "\t\ " server/*`
-`grep -P "[a-z,A-Z]_[a-z]" server/*`
+
+- [x] libextra net: speed up client connect procedure again
+By replacing sleep() with usleep(),
+we can shorten the forced net connect wait to 0.2 seconds,
+addressing my complaint in d3c220e9ede068f0981f05da34e7ce80654447f8
 
 - [ ] releng: cut the "hawps_" part from the binaries
 but name it properly during install scripts
@@ -365,13 +366,37 @@ don't forget to update makefile:all
 
 - [ ] server: add list command (list connections and activity status)
 
-- [ ] libextra net: server needs to tell clients the world simrate
-- [ ] libextra net: server needs to tell clients the world temperature
+- [ ] libextra net: server needs to tell clients some basic runtime data
+Bundle world simrate and world temperature in a struct and send that.
+The struct can get more members when we need it.
+`MT_WLD_META` ?
 
 - [ ] libextra net: add server sending spawner info
 
 - [ ] libextra net: "localhost" and "::1" works but "127.0.0.1" doesn't?
 do any IPv4s work?
+When trying "127.0.0.1",
+the log gets invalid signal 1, 1, 1, 8, with empty lines in between.
+Empty `NET_logln("%s", gai_strerror());`s?
+First add prefix, so it's not empty anymore.
+Second, why fail when err empty?
+
+- [ ] server: add IP subnet banning
+By entering eg. "ban 192.168" every IP starting with "192.168" will be refused.
+Same for IPv6 where "ban a00:" refuses "a00:ab60::" and "a00:d194::"
+Make sure the help text mentions that this is a thing.
+This is to address IPv6's constant changing of addresses.
+A via specific IPv6 address banned client,
+could simply reconnect without restarting... anything at all.
+
+- [ ] server: add "-blacklistpath" "-blfp" flag
+This file contains all banned IPs and IP subnets
+in a simple newline separated list.
+
+- [ ] enforce SDB c code style in desktop client
+spot violations with:  
+`grep -P "\t\ " server/*`
+`grep -P "[a-z,A-Z]_[a-z]" server/*`
 
 - [ ] ensure compilation for ALL binaries
 - [ ] ensure -O3 works at runtime

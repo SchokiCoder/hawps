@@ -23,18 +23,18 @@
  */
 
 #define NET_CLIENT_LIFESIGNALRATE       0.33
-#define NET_CLIENT_DISCONNECT_TIME      30   /* seconds */
-#define NET_CONNECT_RECV_DELAY          1    /* seconds */
+#define NET_CLIENT_DISCONNECT_TIME      30     /* seconds */
+#define NET_CONNECT_RECV_DELAY          200000 /* micro seconds */
 #define NET_IPSTR_LEN                   INET6_ADDRSTRLEN
 #define NET_MAX_CONNECT_RETRIES         4
-#define NET_MEDIUM_MSG_SIZE             64   /* enough for type, version info | world info */
-#define NET_RETRY_SLEEP_LEN             5    /* seconds */
+#define NET_MEDIUM_MSG_SIZE             64     /* enough for type, version info | world info */
+#define NET_RETRY_SLEEP_LEN             (5000000 - NET_CONNECT_RECV_DELAY) /* micro seconds */
 #define NET_SERVER_HOUSEKEEPRATE        0.2
-#define NET_SERVER_SLOT_DEACTIVATE_TIME 30   /* seconds */
-#define NET_SERVER_SLOT_DISCONNECT_TIME 20   /* seconds */
+#define NET_SERVER_SLOT_DEACTIVATE_TIME 30     /* seconds */
+#define NET_SERVER_SLOT_DISCONNECT_TIME 20     /* seconds */
 #define NET_WORLD_AE_BYTES              8
 
-#define STD_NET_SENDRATE                1.0  /* seconds */
+#define STD_NET_SENDRATE                1.0    /* seconds */
 
 /* Types
  */
@@ -476,12 +476,12 @@ ClientConnect(
 		pos += sizeof(sendMt);
 		strncpy(&sendBuf[pos], APP_VERSION, NET_MEDIUM_MSG_SIZE - pos);
 		send(c->sockfd, sendBuf, NET_MEDIUM_MSG_SIZE, 0);
-		sleep(NET_CONNECT_RECV_DELAY);
+		usleep(NET_CONNECT_RECV_DELAY);
 
 		if (recv(c->sockfd, &recvMt, sizeof(recvMt), MSG_DONTWAIT) > 0) {
 			break;
 		}
-		sleep(NET_RETRY_SLEEP_LEN);
+		usleep(NET_RETRY_SLEEP_LEN);
 	}
 
 	if (i >= NET_MAX_CONNECT_RETRIES) {
@@ -517,7 +517,7 @@ ClientConnect(
 
 	sendMt = MT_REQ_WORLDINFO;
 	send(c->sockfd, &sendMt, sizeof(sendMt), 0);
-	sleep(NET_CONNECT_RECV_DELAY);
+	usleep(NET_CONNECT_RECV_DELAY);
 
 	for (i = 0; i < NET_MAX_CONNECT_RETRIES; i++) {
 		while (recv(c->sockfd, &recvBuf, sizeof(recvBuf), MSG_DONTWAIT) >
@@ -532,7 +532,7 @@ ClientConnect(
 		if (MT_WORLDINFO == recvMt) {
 			break;
 		}
-		sleep(NET_RETRY_SLEEP_LEN);
+		usleep(NET_RETRY_SLEEP_LEN);
 	}
 	if (i >= NET_MAX_CONNECT_RETRIES) {
 		NET_logln("Server did not respond properly");
