@@ -439,7 +439,7 @@ ClientConnect(
 
 	e = getaddrinfo(target, port, &hints, &c->ai);
 	if (e) {
-		NET_logln("%s", gai_strerror(e));
+		NET_logln("gai error: %s", gai_strerror(e));
 		return NE_COULDNT_GET_ADDRINFO;
 	}
 
@@ -1178,7 +1178,7 @@ ServerHandleMessage(
 		inet_ntop(recvAddr.sa_family, &recvAddr, ip, NET_IPSTR_LEN);
 
 		if (i < s->clSlots) {
-			NET_logln("Invalid signal %i from %s\n", recvMt, ip);
+			NET_logln("Invalid signal %i from %s", recvMt, ip);
 			return;
 		}
 
@@ -1257,7 +1257,7 @@ ServerHandleMessage(
 				&recvAddr,
 				ip,
 				NET_IPSTR_LEN);
-			NET_logln("Invalid signal %i from %s\n", recvMt, ip);
+			NET_logln("Invalid signal %i from %s", recvMt, ip);
 			return;
 		}
 
@@ -1279,7 +1279,7 @@ ServerHandleMessage(
 				&recvAddr,
 				ip,
 				NET_IPSTR_LEN);
-			NET_logln("Invalid signal %i from %s\n", recvMt, ip);
+			NET_logln("Invalid signal %i from %s", recvMt, ip);
 			return;
 		}
 
@@ -1302,7 +1302,7 @@ ServerHandleMessage(
 				&recvAddr,
 				ip,
 				NET_IPSTR_LEN);
-			NET_logln("Invalid signal %i from %s\n", recvMt, ip);
+			NET_logln("Invalid signal %i from %s", recvMt, ip);
 			return;
 		}
 
@@ -1313,7 +1313,7 @@ ServerHandleMessage(
 	case MT_TOOL_BRUSH:
 		i = ServerGetClientId(s, recvAddr, recvAddrLen);
 		if (i >= s->clSlots) {
-			NET_logln("Invalid signal %i from %s\n", recvMt, ip);
+			NET_logln("Invalid signal %i from %s", recvMt, ip);
 			return;
 		}
 
@@ -1324,7 +1324,7 @@ ServerHandleMessage(
 	case MT_TOOL_SPAWNER:
 		i = ServerGetClientId(s, recvAddr, recvAddrLen);
 		if (i >= s->clSlots) {
-			NET_logln("Invalid signal %i from %s\n", recvMt, ip);
+			NET_logln("Invalid signal %i from %s", recvMt, ip);
 			return;
 		}
 
@@ -1340,7 +1340,7 @@ ServerHandleMessage(
 	case MT_TOOL_ERASER:
 		i = ServerGetClientId(s, recvAddr, recvAddrLen);
 		if (i >= s->clSlots) {
-			NET_logln("Invalid signal %i from %s\n", recvMt, ip);
+			NET_logln("Invalid signal %i from %s", recvMt, ip);
 			return;
 		}
 
@@ -1351,7 +1351,7 @@ ServerHandleMessage(
 	case MT_TOOL_HEATER:
 		i = ServerGetClientId(s, recvAddr, recvAddrLen);
 		if (i >= s->clSlots) {
-			NET_logln("Invalid signal %i from %s\n", recvMt, ip);
+			NET_logln("Invalid signal %i from %s", recvMt, ip);
 			return;
 		}
 
@@ -1362,7 +1362,7 @@ ServerHandleMessage(
 	case MT_TOOL_COOLER:
 		i = ServerGetClientId(s, recvAddr, recvAddrLen);
 		if (i >= s->clSlots) {
-			NET_logln("Invalid signal %i from %s\n", recvMt, ip);
+			NET_logln("Invalid signal %i from %s", recvMt, ip);
 			return;
 		}
 

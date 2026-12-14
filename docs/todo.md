@@ -366,6 +366,8 @@ Also update README to mention this choice.
 - [x] releng: add optimized target for server and it as install target
 Also update README.
 
+- [x] libextra net: fix some error logs strings
+
 - [ ] server: fix clients not being registered after `MT_CONNECT` when -O3 ?
 
 - [ ] server: add list command (list connections and activity status)
