@@ -359,9 +359,9 @@ addressing my complaint in d3c220e9ede068f0981f05da34e7ce80654447f8
 Doesn't affect installed binary names.
 I changed the default install directory though.
 
-- [ ] releng: have different binary names for sdl and terminal client and add both as install target
-but just name it hawps during install scripts
-don't forget to update makefile:all
+- [x] releng: have different binary names for sdl and terminal client
+Both get their own install target.
+Also update README to mention this choice.
 
 - [ ] releng: add optimized target for server and it as install target
 

@@ -5,9 +5,6 @@
 BIN_DESTDIR:="$(HOME)/.local/bin"
 #BIN_DESTDIR:="/usr/local/bin"
 
-# comment out to use terminal backend
-#CLIENT_DESKTOP_BACKEND:=-D BACKEND_SDL
-
 
 
 # @user: no touchy beyond this point
@@ -32,11 +29,11 @@ C_FLAGS_PROFILE :=$(C_FLAGS) -g -O3 -pg
 C_FLAGS_RELEASE :=$(C_FLAGS) -O3
 C_DEFINES       :=-D _DEFAULT_SOURCE -D APP_NAME='"$(APP_NAME)"' -D APP_NAME_FORMAL='"$(APP_NAME_FORMAL)"' -D APP_LICENSE='"$(APP_LICENSE)"' -D APP_LICENSE_URL='"$(APP_LICENSE_URL)"' -D APP_REPOSITORY='"$(APP_REPOSITORY)"' -D APP_VERSION='"$(APP_VERSION)"'
 
-CLIENT_DESKTOP_CFLAGS       :=$(CLIENT_DESKTOP_BACKEND) -I lib_core -I lib_extra $(PKG_CONFIG_CFLAGS_SDL) $(PKG_CONFIG_LIBS_SDL)
+CLIENT_DESKTOP_CFLAGS       :=-I lib_core -I lib_extra $(PKG_CONFIG_CFLAGS_SDL) $(PKG_CONFIG_LIBS_SDL)
 CLIENT_DESKTOP_FILE_DEPS    :=Makefile client_desktop/* client_desktop/int_to_string.h lib_core/* lib_extra/*
 CLIENT_DESKTOP_SRC_FILES    :=client_desktop/main.c
 
-DEFAULT_CLIENT :=desktop
+DEFAULT_CLIENT :=sdl
 
 GO_DEFINES :=-ldflags "-X 'main.AppName=$(APP_NAME)' -X 'main.AppNameFormal=$(APP_NAME_FORMAL)' -X 'main.AppLicense=$(APP_LICENSE)' -X 'main.AppLicenseUrl=$(APP_LICENSE_URL)' -X 'main.AppRepository=$(APP_REPOSITORY)' -X 'main.AppVersion=$(APP_VERSION)'"
 
@@ -44,7 +41,7 @@ SERVER_FILE_DEPS :=Makefile server/* lib_core/* lib_extra/*
 
 .PHONY: all build clean generate install prerun preprofile profile remove run test vet
 
-all: bin/$(DEFAULT_CLIENT) bin/$(APP_NAME)_server
+all: bin/sdl bin/server bin/terminal
 
 build: all
 
@@ -55,6 +52,10 @@ clean:
 generate: client_desktop/int_to_string.h
 
 install: bin/$(DEFAULT_CLIENT)_release
+	mkdir -p $(BIN_DESTDIR)
+	cp $< $(BIN_DESTDIR)/$(APP_NAME)
+
+install_terminal: bin/terminal_release
 	mkdir -p $(BIN_DESTDIR)
 	cp $< $(BIN_DESTDIR)/$(APP_NAME)
 
@@ -85,13 +86,13 @@ vet:
 bin/ebiten: client_ebiten/*.go client_ebiten/ui/*.go core/*.go extra/*.go core/mat/mat_string.go extra/tool_string.go
 	go build $(GO_DEFINES) -o $@ ./client_ebiten
 
-bin/desktop: $(CLIENT_DESKTOP_FILE_DEPS)
-	$(CC) $(C_FLAGS_DEBUG) $(C_DEFINES) -o $@ \
+bin/sdl: $(CLIENT_DESKTOP_FILE_DEPS)
+	$(CC) $(C_FLAGS_DEBUG) $(C_DEFINES) -D BACKEND_SDL -o $@ \
 		$(CLIENT_DESKTOP_CFLAGS) \
 		$(CLIENT_DESKTOP_SRC_FILES)
 
-bin/desktop_release: $(CLIENT_DESKTOP_FILE_DEPS)
-	$(CC) $(C_FLAGS_RELEASE) $(C_DEFINES) -o $@ \
+bin/sdl_release: $(CLIENT_DESKTOP_FILE_DEPS)
+	$(CC) $(C_FLAGS_RELEASE) $(C_DEFINES) -D BACKEND_SDL -o $@ \
 		$(CLIENT_DESKTOP_CFLAGS) \
 		$(CLIENT_DESKTOP_SRC_FILES)
 
@@ -99,6 +100,16 @@ bin/server: $(SERVER_FILE_DEPS)
 	$(CC) $(C_FLAGS_DEBUG) $(C_DEFINES) -o $@ \
 		-I lib_core -I lib_extra \
 		server/main.c
+
+bin/terminal: $(CLIENT_DESKTOP_FILE_DEPS)
+	$(CC) $(C_FLAGS_DEBUG) $(C_DEFINES) -o $@ \
+		$(CLIENT_DESKTOP_CFLAGS) \
+		$(CLIENT_DESKTOP_SRC_FILES)
+
+bin/terminal_release: $(CLIENT_DESKTOP_FILE_DEPS)
+	$(CC) $(C_FLAGS_RELEASE) $(C_DEFINES) -o $@ \
+		$(CLIENT_DESKTOP_CFLAGS) \
+		$(CLIENT_DESKTOP_SRC_FILES)
 
 bin/tk: client_tk/* lib_core/* lib_extra/*
 	$(CC) $(C_FLAGS_DEBUG) -o $@ \
@@ -121,7 +132,12 @@ bin/lib_extra_tests: lib_extra/tests.c lib_core/* lib_extra/*
 client_desktop/int_to_string.h: bin/gen_int_to_string_table
 	./$< $@
 
-profiling/$(APP_NAME)_desktop_$(GIT_HEAD): $(CLIENT_DESKTOP_FILE_DEPS)
+profiling/sdl_$(GIT_HEAD): $(CLIENT_DESKTOP_FILE_DEPS)
+	$(CC) $(C_FLAGS_PROFILE) $(C_DEFINES) -D BACKEND_SDL -o $@ \
+		$(CLIENT_DESKTOP_CFLAGS) \
+		$(CLIENT_DESKTOP_SRC_FILES)
+
+profiling/terminal_$(GIT_HEAD): $(CLIENT_DESKTOP_FILE_DEPS)
 	$(CC) $(C_FLAGS_PROFILE) $(C_DEFINES) -o $@ \
 		$(CLIENT_DESKTOP_CFLAGS) \
 		$(CLIENT_DESKTOP_SRC_FILES)

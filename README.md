@@ -13,8 +13,10 @@ Half assed wannabe physics simulator, and the name is the game.
 ```
 git clone https://github.com/SchokiCoder/hawps.git;
 cd hawps;
-sudo make install;
+make install;
 ```
 
-You may need to replace "sudo" with "doas".  
-The install can be undone by that Makefile's `make remove`.
+This will install the default sdl client,
+but the terminal client is also available.
+Just enter `make install_terminal` instead.  
+Any install can be undone by that Makefile's `make remove`.
