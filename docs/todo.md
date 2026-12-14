@@ -363,7 +363,8 @@ I changed the default install directory though.
 Both get their own install target.
 Also update README to mention this choice.
 
-- [ ] releng: add optimized target for server and it as install target
+- [x] releng: add optimized target for server and it as install target
+Also update README.
 
 - [ ] server: fix clients not being registered after `MT_CONNECT` when -O3 ?
 

@@ -51,13 +51,15 @@ clean:
 
 generate: client_desktop/int_to_string.h
 
-install: bin/$(DEFAULT_CLIENT)_release
+install: bin/$(DEFAULT_CLIENT)_release bin/server_release
 	mkdir -p $(BIN_DESTDIR)
-	cp $< $(BIN_DESTDIR)/$(APP_NAME)
+	cp bin/$(DEFAULT_CLIENT)_release $(BIN_DESTDIR)/$(APP_NAME)
+	cp bin/server_release            $(BIN_DESTDIR)/$(APP_NAME)_ds
 
-install_terminal: bin/terminal_release
+install_terminal: bin/terminal_release bin/server_release
 	mkdir -p $(BIN_DESTDIR)
-	cp $< $(BIN_DESTDIR)/$(APP_NAME)
+	cp bin/terminal_release $(BIN_DESTDIR)/$(APP_NAME)
+	cp bin/server_release   $(BIN_DESTDIR)/$(APP_NAME)_ds
 
 preprofile:
 	rm -f profiling/*$(GIT_HEAD)*
@@ -98,6 +100,11 @@ bin/sdl_release: $(CLIENT_DESKTOP_FILE_DEPS)
 
 bin/server: $(SERVER_FILE_DEPS)
 	$(CC) $(C_FLAGS_DEBUG) $(C_DEFINES) -o $@ \
+		-I lib_core -I lib_extra \
+		server/main.c
+
+bin/server_release: $(SERVER_FILE_DEPS)
+	$(CC) $(C_FLAGS_RELEASE) $(C_DEFINES) -o $@ \
 		-I lib_core -I lib_extra \
 		server/main.c
 

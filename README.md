@@ -16,7 +16,7 @@ cd hawps;
 make install;
 ```
 
-This will install the default sdl client,
+This will install the dedicated server, and the default sdl client,
 but the terminal client is also available.
 Just enter `make install_terminal` instead.  
 Any install can be undone by that Makefile's `make remove`.
