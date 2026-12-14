@@ -1192,6 +1192,7 @@ ServerHandleMessage(
 					0,
 					&recvAddr,
 					recvAddrLen);
+				NET_logln("Denied to connect with %s", ip);
 				return;
 			}
 		}
@@ -1226,6 +1227,7 @@ ServerHandleMessage(
 				0,
 				&recvAddr,
 				recvAddrLen);
+			NET_logln("No more slots for %s", ip);
 			return;
 		}
 

@@ -368,7 +368,12 @@ Also update README.
 
 - [x] libextra net: fix some error logs strings
 
-- [ ] server: fix clients not being registered after `MT_CONNECT` when -O3 ?
+- [x] libextra net: add some log messages
+
+- [ ] libextra net: initialize all variables in an attempt to fix optimization
+- [ ] libextra net: replace size_t ids with int in an attempt to fix optimization
+- [ ] libextra net: fix `MT_CONNECTED` not being sent to clients as response when and optimization
+maybe nothing gets sent ever?
 
 - [ ] server: add list command (list connections and activity status)
 
