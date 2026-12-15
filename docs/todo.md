@@ -376,6 +376,8 @@ This fixes optimizations AND IPv4 connection attempts failing.
 `sockaddr_storage` is not.
 It's a wonder that things even worked as well as they did, I think.
 
+- [x] libextra net: remove wonky sockaddr compare function
+
 - [ ] server: add list command (list connections and activity status)
 
 - [ ] libextra net: server needs to tell clients some basic runtime data

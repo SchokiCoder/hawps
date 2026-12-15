@@ -317,17 +317,15 @@ ServerGetClientActive(
 	const size_t   cid);
 
 /* @s: Server
- * @addr: addr from a recv call
- * @addrLen: addr length
+ * @ip: IP address string
  *
  * Returns client id or -1 upon failure.
  * Check with if (ret > Server.clSlots).
  */
 size_t
 ServerGetClientId(
-	struct Server                 *s,
-	const struct sockaddr_storage  addr,
-	const socklen_t                addrLen);
+	struct Server *s,
+	const char    *ip);
 
 size_t
 ServerGetClientIdByIp(
@@ -383,13 +381,6 @@ ServerUnbanIp(
 
 void
 ServerFree(struct Server *s);
-
-bool
-sockaddrEqual(
-	const struct sockaddr_storage a,
-	const socklen_t               aLen,
-	const struct sockaddr_storage b,
-	const socklen_t               bLen);
 
 /* Function definitions
  */
@@ -1109,16 +1100,13 @@ ServerGetClientActive(
 
 size_t
 ServerGetClientId(
-	struct Server                 *s,
-	const struct sockaddr_storage  addr,
-	const socklen_t                addrLen)
+	struct Server *s,
+	const char    *ip)
 {
-	bool eq;
 	size_t i;
 
 	for (i = 0; i < s->clSlots; i++) {
-		eq = sockaddrEqual(addr, addrLen, s->clAddr[i], s->clAddrLen[i]);
-		if (eq == true) {
+		if (strcmp(s->clIp[i], ip) == 0) {
 			return i;
 		}
 	}
@@ -1172,11 +1160,12 @@ ServerHandleMessage(
 		return;
 	}
 
+	inet_ntop(recvAddr.ss_family, &recvAddr, ip, NET_IPSTR_LEN);
+
 	recvMt = recvBuf[0];
 	switch (recvMt) {
 	case MT_CONNECT:
-		i = ServerGetClientId(s, recvAddr, recvAddrLen);
-		inet_ntop(recvAddr.ss_family, &recvAddr, ip, NET_IPSTR_LEN);
+		i = ServerGetClientId(s, ip);
 
 		if (i < s->clSlots) {
 			NET_logln("Invalid signal %i from %s", recvMt, ip);
@@ -1235,11 +1224,7 @@ ServerHandleMessage(
 		s->clAddr[i] = recvAddr;
 		s->clAddrLen[i] = recvAddrLen;
 		s->clConnected[i] = true;
-		inet_ntop(
-			recvAddr.ss_family,
-			&recvAddr,
-			s->clIp[i],
-			NET_IPSTR_LEN);
+		strncpy(s->clIp[i], ip, NET_IPSTR_LEN);
 		s->clLastSeen[i] = now;
 
 		sendMt = MT_CONNECTED;
@@ -1254,13 +1239,8 @@ ServerHandleMessage(
 		break;
 
 	case MT_CONNECTED:
-		i = ServerGetClientId(s, recvAddr, recvAddrLen);
+		i = ServerGetClientId(s, ip);
 		if (i >= s->clSlots) {
-			inet_ntop(
-				recvAddr.ss_family,
-				&recvAddr,
-				ip,
-				NET_IPSTR_LEN);
 			NET_logln("Invalid signal %i from %s", recvMt, ip);
 			return;
 		}
@@ -1276,13 +1256,8 @@ ServerHandleMessage(
 		break;
 
 	case MT_DISCONNECT:
-		i = ServerGetClientId(s, recvAddr, recvAddrLen);
+		i = ServerGetClientId(s, ip);
 		if (i >= s->clSlots) {
-			inet_ntop(
-				recvAddr.ss_family,
-				&recvAddr,
-				ip,
-				NET_IPSTR_LEN);
 			NET_logln("Invalid signal %i from %s", recvMt, ip);
 			return;
 		}
@@ -1305,13 +1280,8 @@ ServerHandleMessage(
 		break;
 
 	case MT_STILL_ALIVE:
-		i = ServerGetClientId(s, recvAddr, recvAddrLen);
+		i = ServerGetClientId(s, ip);
 		if (i >= s->clSlots) {
-			inet_ntop(
-				recvAddr.ss_family,
-				&recvAddr,
-				ip,
-				NET_IPSTR_LEN);
 			NET_logln("Invalid signal %i from %s", recvMt, ip);
 			return;
 		}
@@ -1321,7 +1291,7 @@ ServerHandleMessage(
 		break;
 
 	case MT_TOOL_BRUSH:
-		i = ServerGetClientId(s, recvAddr, recvAddrLen);
+		i = ServerGetClientId(s, ip);
 		if (i >= s->clSlots) {
 			NET_logln("Invalid signal %i from %s", recvMt, ip);
 			return;
@@ -1332,7 +1302,7 @@ ServerHandleMessage(
 		break;
 
 	case MT_TOOL_SPAWNER:
-		i = ServerGetClientId(s, recvAddr, recvAddrLen);
+		i = ServerGetClientId(s, ip);
 		if (i >= s->clSlots) {
 			NET_logln("Invalid signal %i from %s", recvMt, ip);
 			return;
@@ -1348,7 +1318,7 @@ ServerHandleMessage(
 		break;
 
 	case MT_TOOL_ERASER:
-		i = ServerGetClientId(s, recvAddr, recvAddrLen);
+		i = ServerGetClientId(s, ip);
 		if (i >= s->clSlots) {
 			NET_logln("Invalid signal %i from %s", recvMt, ip);
 			return;
@@ -1359,7 +1329,7 @@ ServerHandleMessage(
 		break;
 
 	case MT_TOOL_HEATER:
-		i = ServerGetClientId(s, recvAddr, recvAddrLen);
+		i = ServerGetClientId(s, ip);
 		if (i >= s->clSlots) {
 			NET_logln("Invalid signal %i from %s", recvMt, ip);
 			return;
@@ -1370,7 +1340,7 @@ ServerHandleMessage(
 		break;
 
 	case MT_TOOL_COOLER:
-		i = ServerGetClientId(s, recvAddr, recvAddrLen);
+		i = ServerGetClientId(s, ip);
 		if (i >= s->clSlots) {
 			NET_logln("Invalid signal %i from %s", recvMt, ip);
 			return;
@@ -1650,22 +1620,6 @@ ServerFree(struct Server *s)
 	s->sockfd = -1;
 
 	memset(s, 0, sizeof(*s));
-}
-
-bool
-sockaddrEqual(
-	const struct sockaddr_storage a,
-	const socklen_t               aLen,
-	const struct sockaddr_storage b,
-	const socklen_t               bLen)
-{
-	if (aLen == bLen &&
-	    a.ss_family == b.ss_family &&
-	    memcmp(&a, &b, sizeof(a)) == 0) {
-		return true;
-	}
-
-	return false;
 }
 
 #endif /* HAWPS_IMPL */
