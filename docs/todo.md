@@ -386,7 +386,7 @@ by a factor of roughly 30 to 120.
 
 - [x] libextra net: dewonkify wonky sockaddr compare function
 
-- [ ] server: add list command (list connections and activity status)
+- [x] server: add list command
 
 - [ ] libextra net: server needs to tell clients some basic runtime data
 Bundle world simrate and world temperature in a struct and send that.

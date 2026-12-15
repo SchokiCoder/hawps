@@ -19,6 +19,8 @@
 #define CMD_BAN_SHORT               "b"
 #define CMD_KICK                    "kick"
 #define CMD_KICK_SHORT              "k"
+#define CMD_LIST                    "list"
+#define CMD_LIST_SHORT              "l"
 #define CMD_NET_SENDRATE            "netsendrate"
 #define CMD_NET_SENDRATE_SHORT      "nsr"
 #define CMD_QUIT                    "quit"
@@ -97,6 +99,9 @@ static const char APP_HELP_COMMANDS[] = "Commands:\n"
 "\n"
 "    " CMD_KICK_SHORT " " CMD_KICK " TEXT\n"
 "        removes nasty people from your space via given IP address\n"
+"\n"
+"    " CMD_LIST_SHORT " " CMD_LIST "\n"
+"        lists every currently connected client\n"
 "\n"
 "    " CMD_NET_SENDRATE_SHORT " " CMD_NET_SENDRATE " DECIMAL\n"
 "        sets the rate for updating each client's world per second\n"
@@ -410,6 +415,20 @@ handleCommandInput(
 		}
 
 		ServerDisconnectClient(sv, clId, MT_KICK);
+	} else if (strcmp(cmd, CMD_LIST) == 0 ||
+	           strcmp(cmd, CMD_LIST_SHORT) == 0) {
+		printf(
+			"%lu/%lu active clients present.\n",
+			sv->activeCls,
+			sv->clSlots);
+
+		printf("All clients:\n");
+		for (i = 0; i < sv->clSlots; i++) {
+			if (false == sv->clConnected[i]) {
+				continue;
+			}
+			printf("%s\n", sv->clIp[i]);
+		}
 	} else if (strcmp(cmd, CMD_NET_SENDRATE) == 0 ||
 	           strcmp(cmd, CMD_NET_SENDRATE_SHORT) == 0) {
 		handleNumberArg(cmd, arg, netSendrate, NR_POSITIVE);
