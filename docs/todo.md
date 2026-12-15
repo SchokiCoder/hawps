@@ -370,10 +370,11 @@ Also update README.
 
 - [x] libextra net: add some log messages
 
-- [ ] libextra net: initialize all variables in an attempt to fix optimization
-- [ ] libextra net: replace size_t ids with int in an attempt to fix optimization
-- [ ] libextra net: fix `MT_CONNECTED` not being sent to clients as response when and optimization
-maybe nothing gets sent ever?
+- [x] libextra net: fix use of incorrect sockaddr type
+This fixes optimizations AND IPv4 connection attempts failing.
+`sockaddr` was too small for different address families.
+`sockaddr_storage` is not.
+It's a wonder that things even worked as well as they did, I think.
 
 - [ ] server: add list command (list connections and activity status)
 
@@ -383,14 +384,6 @@ The struct can get more members when we need it.
 `MT_WLD_META` ?
 
 - [ ] libextra net: add server sending spawner info
-
-- [ ] libextra net: "localhost" and "::1" works but "127.0.0.1" doesn't?
-do any IPv4s work?
-When trying "127.0.0.1",
-the log gets invalid signal 1, 1, 1, 8, with empty lines in between.
-Empty `NET_logln("%s", gai_strerror());`s?
-First add prefix, so it's not empty anymore.
-Second, why fail when err empty?
 
 - [ ] server: add IP subnet banning
 By entering eg. "ban 192.168" every IP starting with "192.168" will be refused.

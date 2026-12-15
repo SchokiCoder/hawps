@@ -173,16 +173,16 @@ struct Server {
 	size_t   bannedIpsSize;
 	char   **bannedIp;
 
-	size_t           clSlots;
-	struct sockaddr *clAddr;
-	socklen_t       *clAddrLen;
-	bool            *clConnected;
-	char           **clIp;
-	NSecs           *clLastSeen;
-	NSecs           *clLastUpdate;
+	size_t                    clSlots;
+	struct sockaddr_storage  *clAddr;
+	socklen_t                *clAddrLen;
+	bool                     *clConnected;
+	char                    **clIp;
+	NSecs                    *clLastSeen;
+	NSecs                    *clLastUpdate;
 
-	size_t           activeCls;
-	size_t          *activeCl;
+	size_t  activeCls;
+	size_t *activeCl;
 };
 
 /* Constants
@@ -325,9 +325,9 @@ ServerGetClientActive(
  */
 size_t
 ServerGetClientId(
-	struct Server         *s,
-	const struct sockaddr  addr,
-	const socklen_t        addrLen);
+	struct Server                 *s,
+	const struct sockaddr_storage  addr,
+	const socklen_t                addrLen);
 
 size_t
 ServerGetClientIdByIp(
@@ -336,12 +336,12 @@ ServerGetClientIdByIp(
 
 void
 ServerHandleMessage(
-	struct Server         *s,
-	const NSecs            now,
-	const struct sockaddr  recvAddr,
-	const socklen_t        recvAddrLen,
-	const char            *recvBuf,
-	struct World          *w);
+	struct Server                 *s,
+	const NSecs                    now,
+	const struct sockaddr_storage  recvAddr,
+	const socklen_t                recvAddrLen,
+	const char                    *recvBuf,
+	struct World                  *w);
 
 void
 ServerHousekeeping(
@@ -386,10 +386,10 @@ ServerFree(struct Server *s);
 
 bool
 sockaddrEqual(
-	const struct sockaddr a,
-	const socklen_t       aLen,
-	const struct sockaddr b,
-	const socklen_t       bLen);
+	const struct sockaddr_storage a,
+	const socklen_t               aLen,
+	const struct sockaddr_storage b,
+	const socklen_t               bLen);
 
 /* Function definitions
  */
@@ -1015,7 +1015,7 @@ ServerNew(
 	s->bannedIp = calloc(s->bannedIpsSize, sizeof(char*));
 
 	s->clSlots = maxClients;
-	s->clAddr = calloc(s->clSlots, sizeof(struct sockaddr));
+	s->clAddr = calloc(s->clSlots, sizeof(struct sockaddr_storage));
 	s->clAddrLen = calloc(s->clSlots, sizeof(socklen_t));
 	s->clConnected = calloc(s->clSlots, sizeof(bool));
 	s->clIp = calloc(s->clSlots, sizeof(char*));
@@ -1085,7 +1085,7 @@ ServerDisconnectClient(
 		&reason,
 		sizeof(reason),
 		0,
-		&s->clAddr[cid],
+		(struct sockaddr*) &s->clAddr[cid],
 		s->clAddrLen[cid]);
 
 	ServerRemoveClient(s, cid);
@@ -1109,15 +1109,16 @@ ServerGetClientActive(
 
 size_t
 ServerGetClientId(
-	struct Server         *s,
-	const struct sockaddr  addr,
-	const socklen_t        addrLen)
+	struct Server                 *s,
+	const struct sockaddr_storage  addr,
+	const socklen_t                addrLen)
 {
+	bool eq;
 	size_t i;
 
 	for (i = 0; i < s->clSlots; i++) {
-		if (sockaddrEqual(addr, addrLen,
-		                  s->clAddr[i], s->clAddrLen[i]) == true) {
+		eq = sockaddrEqual(addr, addrLen, s->clAddr[i], s->clAddrLen[i]);
+		if (eq == true) {
 			return i;
 		}
 	}
@@ -1147,12 +1148,12 @@ ServerGetClientIdByIp(
 
 void
 ServerHandleMessage(
-	struct Server         *s,
-	const NSecs            now,
-	const struct sockaddr  recvAddr,
-	const socklen_t        recvAddrLen,
-	const char            *recvBuf,
-	struct World          *w)
+	struct Server                 *s,
+	const NSecs                    now,
+	const struct sockaddr_storage  recvAddr,
+	const socklen_t                recvAddrLen,
+	const char                    *recvBuf,
+	struct World                  *w)
 {
 	size_t                i;
 	char                  ip[NET_IPSTR_LEN];
@@ -1166,8 +1167,8 @@ ServerHandleMessage(
 	struct MsgToolSpawner mts;
 	struct MsgWorldInfo   mwi;
 
-	if (recvAddr.sa_family != AF_INET &&
-	    recvAddr.sa_family != AF_INET6) {
+	if (recvAddr.ss_family != AF_INET &&
+	    recvAddr.ss_family != AF_INET6) {
 		return;
 	}
 
@@ -1175,7 +1176,7 @@ ServerHandleMessage(
 	switch (recvMt) {
 	case MT_CONNECT:
 		i = ServerGetClientId(s, recvAddr, recvAddrLen);
-		inet_ntop(recvAddr.sa_family, &recvAddr, ip, NET_IPSTR_LEN);
+		inet_ntop(recvAddr.ss_family, &recvAddr, ip, NET_IPSTR_LEN);
 
 		if (i < s->clSlots) {
 			NET_logln("Invalid signal %i from %s", recvMt, ip);
@@ -1190,7 +1191,7 @@ ServerHandleMessage(
 					&sendMt,
 					sizeof(sendMt),
 					0,
-					&recvAddr,
+					(struct sockaddr*) &recvAddr,
 					recvAddrLen);
 				NET_logln("Denied to connect with %s", ip);
 				return;
@@ -1204,7 +1205,7 @@ ServerHandleMessage(
 				&sendMt,
 				sizeof(sendMt),
 				0,
-				&recvAddr,
+				(struct sockaddr*) &recvAddr,
 				recvAddrLen);
 			NET_logln("Client version doesn't match");
 			break;
@@ -1225,7 +1226,7 @@ ServerHandleMessage(
 				&sendMt,
 				sizeof(sendMt),
 				0,
-				&recvAddr,
+				(struct sockaddr*) &recvAddr,
 				recvAddrLen);
 			NET_logln("No more slots for %s", ip);
 			return;
@@ -1235,7 +1236,7 @@ ServerHandleMessage(
 		s->clAddrLen[i] = recvAddrLen;
 		s->clConnected[i] = true;
 		inet_ntop(
-			recvAddr.sa_family,
+			recvAddr.ss_family,
 			&recvAddr,
 			s->clIp[i],
 			NET_IPSTR_LEN);
@@ -1247,15 +1248,16 @@ ServerHandleMessage(
 			&sendMt,
 			sizeof(sendMt),
 			0,
-			&recvAddr,
+			(struct sockaddr*) &recvAddr,
 			recvAddrLen);
+
 		break;
 
 	case MT_CONNECTED:
 		i = ServerGetClientId(s, recvAddr, recvAddrLen);
 		if (i >= s->clSlots) {
 			inet_ntop(
-				recvAddr.sa_family,
+				recvAddr.ss_family,
 				&recvAddr,
 				ip,
 				NET_IPSTR_LEN);
@@ -1277,7 +1279,7 @@ ServerHandleMessage(
 		i = ServerGetClientId(s, recvAddr, recvAddrLen);
 		if (i >= s->clSlots) {
 			inet_ntop(
-				recvAddr.sa_family,
+				recvAddr.ss_family,
 				&recvAddr,
 				ip,
 				NET_IPSTR_LEN);
@@ -1293,14 +1295,20 @@ ServerHandleMessage(
 		mwi.mt = MT_WORLDINFO;
 		mwi.width = w->w;
 		mwi.height = w->h;
-		sendto(s->sockfd, &mwi, sizeof(mwi), 0, &recvAddr, recvAddrLen);
+		sendto(
+			s->sockfd,
+			&mwi,
+			sizeof(mwi),
+			0,
+			(struct sockaddr*) &recvAddr,
+			recvAddrLen);
 		break;
 
 	case MT_STILL_ALIVE:
 		i = ServerGetClientId(s, recvAddr, recvAddrLen);
 		if (i >= s->clSlots) {
 			inet_ntop(
-				recvAddr.sa_family,
+				recvAddr.ss_family,
 				&recvAddr,
 				ip,
 				NET_IPSTR_LEN);
@@ -1449,7 +1457,7 @@ ServerSendWorldarr(
 		s->sendbuf,
 		s->sendbufSize,
 		0,
-		&s->clAddr[clientId],
+		(struct sockaddr*) &s->clAddr[clientId],
 		s->clAddrLen[clientId]);
 }
 
@@ -1506,10 +1514,10 @@ ServerTick(
 	const NSecs     now,
 	struct World   *w)
 {
-	size_t           i;
-	struct sockaddr  recvAddr;
-	socklen_t        recvAddrLen = sizeof(recvAddr);
-	char             recvBuf[NET_MEDIUM_MSG_SIZE];
+	size_t                  i;
+	struct sockaddr_storage recvAddr;
+	socklen_t               recvAddrLen = sizeof(recvAddr);
+	char                    recvBuf[NET_MEDIUM_MSG_SIZE];
 
 	for (i = 0; i < s->activeCls; i++) {
 		if (now - s->clLastUpdate[s->activeCl[i]] <
@@ -1547,7 +1555,7 @@ ServerTick(
 
 	errno = 0;
 	while (recvfrom(s->sockfd, &recvBuf, NET_MEDIUM_MSG_SIZE, MSG_DONTWAIT,
-	                &recvAddr, &recvAddrLen) > 0 &&
+	                (struct sockaddr*) &recvAddr, &recvAddrLen) > 0 &&
 	       0 == errno) {
 		ServerHandleMessage(s, now, recvAddr, recvAddrLen, recvBuf, w);
 	}
@@ -1646,14 +1654,14 @@ ServerFree(struct Server *s)
 
 bool
 sockaddrEqual(
-	const struct sockaddr a,
-	const socklen_t       aLen,
-	const struct sockaddr b,
-	const socklen_t       bLen)
+	const struct sockaddr_storage a,
+	const socklen_t               aLen,
+	const struct sockaddr_storage b,
+	const socklen_t               bLen)
 {
 	if (aLen == bLen &&
-	    a.sa_family == b.sa_family &&
-	    strcmp(a.sa_data, b.sa_data) == 0) {
+	    a.ss_family == b.ss_family &&
+	    memcmp(&a, &b, sizeof(a)) == 0) {
 		return true;
 	}
 
