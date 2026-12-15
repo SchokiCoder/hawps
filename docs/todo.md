@@ -376,6 +376,16 @@ This fixes optimizations AND IPv4 connection attempts failing.
 `sockaddr_storage` is not.
 It's a wonder that things even worked as well as they did, I think.
 
+- [x] libextra net: remove wonky sockaddr compare function
+
+- [x] Revert "libextra net: remove wonky sockaddr compare function"
+This reverts commit dca88a05d9dc3241d02989408006f8945699700b.
+`inet_ntop` is very expensive.
+Comparing strings with always calling it is slower,
+by a factor of roughly 30 to 120.
+
+- [x] libextra net: dewonkify wonky sockaddr compare function
+
 - [ ] server: add list command (list connections and activity status)
 
 - [ ] libextra net: server needs to tell clients some basic runtime data

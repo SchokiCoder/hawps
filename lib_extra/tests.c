@@ -230,6 +230,68 @@ testNetwork(void)
 	WorldFree(&wSv);
 }
 
+void
+testSockaddrEqual(void)
+{
+	const char *ip[] = {
+		"127.0.0.1",
+		"192.168.0.42",
+		"192.168.0.49",
+	};
+	const char *ip6[] = {
+		"::1",
+		"a00:cd85::",
+		"a00:b1e3::",
+	};
+
+	struct addrinfo hints;
+	size_t i;
+	struct addrinfo *res;
+	struct sockaddr_storage ss[3];
+	struct sockaddr_storage ss6[3];
+
+	memset(&hints, 0, sizeof(hints));
+	hints.ai_flags = 0;
+	hints.ai_family = AF_UNSPEC;
+	hints.ai_socktype = SOCK_DGRAM;
+	hints.ai_protocol = 0;
+	hints.ai_addrlen = 0;
+	hints.ai_addr = NULL;
+	hints.ai_canonname = NULL;
+	hints.ai_next = NULL;
+
+	for (i = 0; i < ARRLEN(ip); i++) {
+		getaddrinfo(ip[i], NULL, &hints, &res);
+		memcpy(&ss[i], res->ai_addr, res->ai_addrlen);
+		freeaddrinfo(res);
+	}
+	for (i = 0; i < ARRLEN(ip6); i++) {
+		getaddrinfo(ip6[i], NULL, &hints, &res);
+		memcpy(&ss6[i], res->ai_addr, res->ai_addrlen);
+		freeaddrinfo(res);
+	}
+
+	assert(sockaddrEqual(ss[0], ss[0]) == true);
+	assert(sockaddrEqual(ss[0], ss[1]) == false);
+	assert(sockaddrEqual(ss[0], ss[2]) == false);
+	assert(sockaddrEqual(ss[1], ss[2]) == false);
+
+	assert(sockaddrEqual(ss6[0], ss6[0]) == true);
+	assert(sockaddrEqual(ss6[0], ss6[1]) == false);
+	assert(sockaddrEqual(ss6[0], ss6[2]) == false);
+	assert(sockaddrEqual(ss6[1], ss6[2]) == false);
+
+	assert(sockaddrEqual(ss[0], ss6[0]) == false);
+	assert(sockaddrEqual(ss[0], ss6[1]) == false);
+	assert(sockaddrEqual(ss[0], ss6[2]) == false);
+	assert(sockaddrEqual(ss[1], ss6[0]) == false);
+	assert(sockaddrEqual(ss[1], ss6[1]) == false);
+	assert(sockaddrEqual(ss[1], ss6[2]) == false);
+	assert(sockaddrEqual(ss[2], ss6[0]) == false);
+	assert(sockaddrEqual(ss[2], ss6[1]) == false);
+	assert(sockaddrEqual(ss[2], ss6[2]) == false);
+}
+
 int
 main(void)
 {
@@ -240,6 +302,7 @@ main(void)
 	testHeatGlow();
 	testStrtoaddr();
 	testNetwork();
+	testSockaddrEqual();
 
 	printf("All tests passed :)\n");
 	return 0;

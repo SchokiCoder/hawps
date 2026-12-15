@@ -326,8 +326,7 @@ ServerGetClientActive(
 size_t
 ServerGetClientId(
 	struct Server                 *s,
-	const struct sockaddr_storage  addr,
-	const socklen_t                addrLen);
+	const struct sockaddr_storage  addr);
 
 size_t
 ServerGetClientIdByIp(
@@ -387,9 +386,7 @@ ServerFree(struct Server *s);
 bool
 sockaddrEqual(
 	const struct sockaddr_storage a,
-	const socklen_t               aLen,
-	const struct sockaddr_storage b,
-	const socklen_t               bLen);
+	const struct sockaddr_storage b);
 
 /* Function definitions
  */
@@ -1110,14 +1107,13 @@ ServerGetClientActive(
 size_t
 ServerGetClientId(
 	struct Server                 *s,
-	const struct sockaddr_storage  addr,
-	const socklen_t                addrLen)
+	const struct sockaddr_storage  addr)
 {
 	bool eq;
 	size_t i;
 
 	for (i = 0; i < s->clSlots; i++) {
-		eq = sockaddrEqual(addr, addrLen, s->clAddr[i], s->clAddrLen[i]);
+		eq = sockaddrEqual(addr, s->clAddr[i]);
 		if (eq == true) {
 			return i;
 		}
@@ -1175,7 +1171,7 @@ ServerHandleMessage(
 	recvMt = recvBuf[0];
 	switch (recvMt) {
 	case MT_CONNECT:
-		i = ServerGetClientId(s, recvAddr, recvAddrLen);
+		i = ServerGetClientId(s, recvAddr);
 		inet_ntop(recvAddr.ss_family, &recvAddr, ip, NET_IPSTR_LEN);
 
 		if (i < s->clSlots) {
@@ -1254,7 +1250,7 @@ ServerHandleMessage(
 		break;
 
 	case MT_CONNECTED:
-		i = ServerGetClientId(s, recvAddr, recvAddrLen);
+		i = ServerGetClientId(s, recvAddr);
 		if (i >= s->clSlots) {
 			inet_ntop(
 				recvAddr.ss_family,
@@ -1276,7 +1272,7 @@ ServerHandleMessage(
 		break;
 
 	case MT_DISCONNECT:
-		i = ServerGetClientId(s, recvAddr, recvAddrLen);
+		i = ServerGetClientId(s, recvAddr);
 		if (i >= s->clSlots) {
 			inet_ntop(
 				recvAddr.ss_family,
@@ -1305,7 +1301,7 @@ ServerHandleMessage(
 		break;
 
 	case MT_STILL_ALIVE:
-		i = ServerGetClientId(s, recvAddr, recvAddrLen);
+		i = ServerGetClientId(s, recvAddr);
 		if (i >= s->clSlots) {
 			inet_ntop(
 				recvAddr.ss_family,
@@ -1321,7 +1317,7 @@ ServerHandleMessage(
 		break;
 
 	case MT_TOOL_BRUSH:
-		i = ServerGetClientId(s, recvAddr, recvAddrLen);
+		i = ServerGetClientId(s, recvAddr);
 		if (i >= s->clSlots) {
 			NET_logln("Invalid signal %i from %s", recvMt, ip);
 			return;
@@ -1332,7 +1328,7 @@ ServerHandleMessage(
 		break;
 
 	case MT_TOOL_SPAWNER:
-		i = ServerGetClientId(s, recvAddr, recvAddrLen);
+		i = ServerGetClientId(s, recvAddr);
 		if (i >= s->clSlots) {
 			NET_logln("Invalid signal %i from %s", recvMt, ip);
 			return;
@@ -1348,7 +1344,7 @@ ServerHandleMessage(
 		break;
 
 	case MT_TOOL_ERASER:
-		i = ServerGetClientId(s, recvAddr, recvAddrLen);
+		i = ServerGetClientId(s, recvAddr);
 		if (i >= s->clSlots) {
 			NET_logln("Invalid signal %i from %s", recvMt, ip);
 			return;
@@ -1359,7 +1355,7 @@ ServerHandleMessage(
 		break;
 
 	case MT_TOOL_HEATER:
-		i = ServerGetClientId(s, recvAddr, recvAddrLen);
+		i = ServerGetClientId(s, recvAddr);
 		if (i >= s->clSlots) {
 			NET_logln("Invalid signal %i from %s", recvMt, ip);
 			return;
@@ -1370,7 +1366,7 @@ ServerHandleMessage(
 		break;
 
 	case MT_TOOL_COOLER:
-		i = ServerGetClientId(s, recvAddr, recvAddrLen);
+		i = ServerGetClientId(s, recvAddr);
 		if (i >= s->clSlots) {
 			NET_logln("Invalid signal %i from %s", recvMt, ip);
 			return;
@@ -1655,14 +1651,33 @@ ServerFree(struct Server *s)
 bool
 sockaddrEqual(
 	const struct sockaddr_storage a,
-	const socklen_t               aLen,
-	const struct sockaddr_storage b,
-	const socklen_t               bLen)
+	const struct sockaddr_storage b)
 {
-	if (aLen == bLen &&
-	    a.ss_family == b.ss_family &&
-	    memcmp(&a, &b, sizeof(a)) == 0) {
-		return true;
+	const struct sockaddr_in *asi;
+	const struct sockaddr_in *bsi;
+	const struct sockaddr_in6 *asi6;
+	const struct sockaddr_in6 *bsi6;
+
+	if (a.ss_family != b.ss_family) {
+		return false;
+	}
+
+	switch (a.ss_family) {
+	case AF_INET:
+		asi = (struct sockaddr_in*) &a;
+		bsi = (struct sockaddr_in*) &b;
+		if (asi->sin_addr.s_addr == bsi->sin_addr.s_addr) {
+			return true;
+		}
+		break;
+
+	case AF_INET6:
+		asi6 = (struct sockaddr_in6*) &a;
+		bsi6 = (struct sockaddr_in6*) &b;
+		if (memcmp(&asi6->sin6_addr, &bsi6->sin6_addr, sizeof(asi6)) == 0) {
+			return true;
+		}
+		break;
 	}
 
 	return false;
