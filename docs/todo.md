@@ -388,6 +388,11 @@ by a factor of roughly 30 to 120.
 
 - [x] server: add list command
 
+- [x] enforce SDB c code style in desktop client
+Also other small clean ups.
+
+- [ ] libextra net: sockaddrEqual broken (when multiple clients) ?
+
 - [ ] libextra net: server needs to tell clients some basic runtime data
 Bundle world simrate and world temperature in a struct and send that.
 The struct can get more members when we need it.
@@ -407,13 +412,9 @@ could simply reconnect without restarting... anything at all.
 This file contains all banned IPs and IP subnets
 in a simple newline separated list.
 
-- [ ] enforce SDB c code style in desktop client
-spot violations with:  
-`grep -P "\t\ " server/*`
-`grep -P "[a-z,A-Z]_[a-z]" server/*`
-
 - [ ] ensure compilation for ALL binaries
 - [ ] ensure -O3 works at runtime
+- [ ] ensure real network function
 
 - [ ] desktop client: update help text
 - [ ] update README

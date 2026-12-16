@@ -80,9 +80,9 @@ enum MouseButton {
 
 /* Global variables
  */
-static bool           term_raw = false;
-static struct termios term_initial_settings;
-static int            term_stdin_initial_flags;
+static bool           termRaw = false;
+static struct termios termInitialSettings;
+static int            termStdinInitialFlags;
 
 /* Function declarations
  */
@@ -90,32 +90,34 @@ static int            term_stdin_initial_flags;
 /* @r: Red
  * @g: Green
  * @b: and Blue all in 0 to 255.
- * @is_fg: Return string for a foreground, otherwise background.
+ * @isFg: Return string for a foreground, otherwise background.
  * @str: Destination string.
- * @str_size: Destination string size, not length.
+ * @strSize: Destination string size, not length.
  *
  * Returns the amount of written bytes.
  */
 size_t
-CSI_color_to_string(const unsigned char r,
-                    const unsigned char g,
-                    const unsigned char b,
-                    const bool          is_fg,
-                    char               *str,
-                    const size_t        str_size);
+CSI_colorToString(
+	const unsigned char r,
+	const unsigned char g,
+	const unsigned char b,
+	const bool          isFg,
+	char               *str,
+	const size_t        strSize);
 
 struct winsize
-CSI_get_size(void);
+CSI_getSize(void);
 
 void
-CSI_set_cursorpos(const int x,
-                  const int y);
+CSI_setCursorpos(
+	const int x,
+	const int y);
 
 void
-CSI_set_normal(void);
+CSI_setNormal(void);
 
 void
-CSI_set_raw(void);
+CSI_setRaw(void);
 
 /* Function definitions
  */
@@ -123,41 +125,42 @@ CSI_set_raw(void);
 #ifdef HAWPS_IMPL
 
 size_t
-CSI_color_to_string(const unsigned char r,
-                    const unsigned char g,
-                    const unsigned char b,
-                    const bool          is_fg,
-                    char               *str,
-                    const size_t        str_size)
+CSI_colorToString(
+	const unsigned char r,
+	const unsigned char g,
+	const unsigned char b,
+	const bool          isFg,
+	char               *str,
+	const size_t        strSize)
 {
 	char    buf[COLOR_BUF_SIZE];
-	char   *color_type;
-	size_t  str_len = 0;
+	char   *colorType;
+	size_t  strLen = 0;
 
 	str[0] = '\0';
 
-	if (is_fg)
-		color_type = "\x1b[38";
+	if (isFg)
+		colorType = "\x1b[38";
 	else
-		color_type = "\x1b[48";
+		colorType = "\x1b[48";
 
-	str_len += string_cat(str, str_size, str_len, color_type);
-	str_len += string_cat(str, str_size, str_len, ";2;");
+	strLen += stringCat(str, strSize, strLen, colorType);
+	strLen += stringCat(str, strSize, strLen, ";2;");
 	snprintf(buf, COLOR_BUF_SIZE, "%.3i", r);
-	str_len += string_cat(str, str_size, str_len, buf);
-	str_len += string_cat(str, str_size, str_len, ";");
+	strLen += stringCat(str, strSize, strLen, buf);
+	strLen += stringCat(str, strSize, strLen, ";");
 	snprintf(buf, COLOR_BUF_SIZE, "%.3i", g);
-	str_len += string_cat(str, str_size, str_len, buf);
-	str_len += string_cat(str, str_size, str_len, ";");
+	strLen += stringCat(str, strSize, strLen, buf);
+	strLen += stringCat(str, strSize, strLen, ";");
 	snprintf(buf, COLOR_BUF_SIZE, "%.3i", b);
-	str_len += string_cat(str, str_size, str_len, buf);
-	str_len += string_cat(str, str_size, str_len, "m");
+	strLen += stringCat(str, strSize, strLen, buf);
+	strLen += stringCat(str, strSize, strLen, "m");
 
-	return str_len;
+	return strLen;
 }
 
 struct winsize
-CSI_get_size(void)
+CSI_getSize(void)
 {
 	struct winsize ret;
 
@@ -167,47 +170,48 @@ CSI_get_size(void)
 }
 
 void
-CSI_set_cursorpos(const int x,
-                  const int y)
+CSI_setCursorpos(
+	const int x,
+	const int y)
 {
 	printf("\033[%i;%iH", y, x);
 }
 
 void
-CSI_set_normal(void)
+CSI_setNormal(void)
 {
-	if (!term_raw) {
+	if (!termRaw) {
 		return;
 	}
 
-	tcsetattr(STDIN_FILENO, TCSAFLUSH, &term_initial_settings);
-	fcntl(STDIN_FILENO, F_SETFL, term_stdin_initial_flags);
+	tcsetattr(STDIN_FILENO, TCSAFLUSH, &termInitialSettings);
+	fcntl(STDIN_FILENO, F_SETFL, termStdinInitialFlags);
 	fputs(CSI_DISABLE_MOUSE, stdout);
 	fputs(CSI_CURSOR_SHOW, stdout);
 	fputs(CSI_FG_DEFAULT, stdout);
 	fputs(CSI_BG_DEFAULT, stdout);
-	term_raw = false;
+	termRaw = false;
 }
 
 void
-CSI_set_raw(void)
+CSI_setRaw(void)
 {
 	struct termios raw;
 
-	if (term_raw) {
+	if (termRaw) {
 		return;
 	}
 
 	setbuf(stdout, NULL);
-	tcgetattr(STDIN_FILENO, &term_initial_settings);
-	raw = term_initial_settings;
+	tcgetattr(STDIN_FILENO, &termInitialSettings);
+	raw = termInitialSettings;
 	raw.c_lflag &= ~(ECHO | ICANON | ISIG);
 	tcsetattr(STDIN_FILENO, TCSAFLUSH, &raw);
-	term_stdin_initial_flags = fcntl(STDIN_FILENO, F_GETFL);
-	fcntl(STDIN_FILENO, F_SETFL, term_stdin_initial_flags | O_NONBLOCK);
+	termStdinInitialFlags = fcntl(STDIN_FILENO, F_GETFL);
+	fcntl(STDIN_FILENO, F_SETFL, termStdinInitialFlags | O_NONBLOCK);
 	fputs(CSI_ENABLE_MOUSE, stdout);
 	fputs(CSI_CURSOR_HIDE, stdout);
-	term_raw = true;
+	termRaw = true;
 }
 
 #endif /* HAWPS_IMPL */

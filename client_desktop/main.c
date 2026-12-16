@@ -34,36 +34,38 @@
 #else
 
 #define DOT_EMPTY_LINES_RENDER_LOOP \
-	for (y = 0; y < world_draw_space_h; y++) { \
-		memset(&out[written], ' ', world_draw.w + world_draw_space_w); \
-		written += world_draw.w + world_draw_space_w;\
+	for (y = 0; y < worldDrawSpaceH; y++) { \
+		memset(&out[written], ' ', worldDraw.w + worldDrawSpaceW); \
+		written += worldDraw.w + worldDrawSpaceW;\
 	}
 
 #define DOT_RENDER_LOOP(COLOR_FN_CALL) \
-	for (y = world_draw.y; y < world_draw.h + world_draw.y; y++) { \
-		for (x = world_draw.x; x < world_draw.w + world_draw.x; x++) { \
-			written += render_dot(&out[written], \
-			                      out_size - written, \
-			                      COLOR_FN_CALL, \
-			                      world, \
-			                      x, \
-			                      y); \
+	for (y = worldDraw.y; y < worldDraw.h + worldDraw.y; y++) { \
+		for (x = worldDraw.x; x < worldDraw.w + worldDraw.x; x++) { \
+			written += renderDot( \
+				&out[written], \
+				outSize - written, \
+				COLOR_FN_CALL, \
+				world, \
+				x, \
+				y); \
 		} \
-		memset(&out[written], ' ', world_draw_space_w); \
-		written += world_draw_space_w;\
+		memset(&out[written], ' ', worldDrawSpaceW); \
+		written += worldDrawSpaceW;\
 	} \
 	DOT_EMPTY_LINES_RENDER_LOOP
 
 #define DOT_RENDER_LOOP_NO_COLOR \
-	for (y = world_draw.y; y < world_draw.h + world_draw.y; y++) { \
-		for (x = world_draw.x; x < world_draw.w + world_draw.x; x++) { \
-			written += render_dot_no_color(&out[written], \
-			                               world, \
-			                               x, \
-			                               y); \
+	for (y = worldDraw.y; y < worldDraw.h + worldDraw.y; y++) { \
+		for (x = worldDraw.x; x < worldDraw.w + worldDraw.x; x++) { \
+			written += renderDotNoColor( \
+				&out[written], \
+				world, \
+				x, \
+				y); \
 		} \
-		memset(&out[written], ' ', world_draw_space_w); \
-		written += world_draw_space_w;\
+		memset(&out[written], ' ', worldDrawSpaceW); \
+		written += worldDrawSpaceW;\
 	} \
 	DOT_EMPTY_LINES_RENDER_LOOP
 
@@ -71,6 +73,66 @@
 
 /* Constant defines
  */
+
+#define CMD_BRUSH                   "brush"
+#define CMD_BRUSH_SHORT             "b"
+#define CMD_BRUSHRADIUS             "brushradius"
+#define CMD_BRUSHRADIUS_SHORT       "br"
+#define CMD_CLEAR                   "clear"
+#define CMD_CLEAR_SHORT             "cl"
+#define CMD_CLEARALL                "clearall"
+#define CMD_CLEARALL_SHORT          "cla"
+#define CMD_CONNECT                 "connect"
+#define CMD_CONNECT_SHORT           "cnct"
+#define CMD_COOLER                  "cooler"
+#define CMD_COOLER_SHORT            "c"
+#define CMD_DEFAULTS                "defaults"
+#define CMD_DEFAULTS_SHORT          "def"
+#define CMD_DISCONNECT              "disconnect"
+#define CMD_DISCONNECT_SHORT        "dcnct"
+#define CMD_ERASER                  "eraser"
+#define CMD_ERASER_SHORT            "e"
+#define CMD_ERASERRADIUS            "eraserradius"
+#define CMD_ERASERRADIUS_SHORT      "er"
+#define CMD_FRAMERATE               "framerate"
+#define CMD_FRAMERATE_SHORT         "fr"
+#define CMD_GLOWCOLOR               "glowcolor"
+#define CMD_GLOWCOLOR_SHORT         "gc"
+#define CMD_HEATER                  "heater"
+#define CMD_HEATER_SHORT            "h"
+#define CMD_LOAD                    "load"
+#define CMD_LOAD_SHORT              "ld"
+#define CMD_MAT                     "mat"
+#define CMD_MAT_SHORT               "m"
+#define CMD_NEW                     "new"
+#define CMD_NOGLOWCOLOR             "noglowcolor"
+#define CMD_NOGLOWCOLOR_SHORT       "nogc"
+#define CMD_NORMALVISION            "normalvision"
+#define CMD_NORMALVISION_SHORT      "nv"
+#define CMD_PAUSE                   "pause"
+#define CMD_PAUSE_SHORT             "p"
+#define CMD_QUIT                    "quit"
+#define CMD_QUIT_SHORT              "q"
+#define CMD_SAVE                    "save"
+#define CMD_SAVE_SHORT              "sv"
+#define CMD_SPAWNER                 "spawner"
+#define CMD_SPAWNER_SHORT           "s"
+#define CMD_SPAWNTEMPERATURE        "spawntemperature"
+#define CMD_SPAWNTEMPERATURE_SHORT  "st"
+#define CMD_SPAWNTEMPERATUREK       "spawntemperaturek"
+#define CMD_SPAWNTEMPERATUREK_SHORT "stk"
+#define CMD_TEMPERATURE             "temperature"
+#define CMD_TEMPERATURE_SHORT       "t"
+#define CMD_TEMPERATUREK            "temperaturek"
+#define CMD_TEMPERATUREK_SHORT      "tk"
+#define CMD_THERMORADIUS            "thermoradius"
+#define CMD_THERMORADIUS_SHORT      "thrd"
+#define CMD_THERMORATE              "thermorate"
+#define CMD_THERMORATE_SHORT        "thrt"
+#define CMD_THERMOVISION            "thermovision"
+#define CMD_THERMOVISION_SHORT      "thv"
+#define CMD_TICKRATE                "tickrate"
+#define CMD_TICKRATE_SHORT          "tr"
 
 #ifdef BACKEND_SDL
 #define CMDL_SIZE (CMDLINE_SIZE + 2)
@@ -143,14 +205,14 @@
  */
 
 struct ToolOptions {
-	enum Mat  brush_mat;
-	int       brush_radius;
-	int       eraser_radius;
-	enum Tool sel_tool;
-	float     spawn_temperature;
-	enum Mat  spawner_mat;
-	int       thermo_radius;
-	float     thermo_rate;
+	enum Mat  brushMat;
+	int       brushRadius;
+	int       eraserRadius;
+	enum Tool selTool;
+	float     spawnTemperature;
+	enum Mat  spawnerMat;
+	int       thermoRadius;
+	float     thermoRate;
 	int       x;
 	int       y;
 };
@@ -519,680 +581,715 @@ static const char *FONTPATH[] = {
  */
 
 void
-command_connect(
+commandConnect(
 #ifdef BACKEND_SDL
-                TTF_Font               *font,
+	TTF_Font               *font,
 #else
 #endif
-                struct Client          *cl,
-                char                  **restrict feedback,
-                NSecs                  *feedback_expiration,
-                struct NetAddr         *na,
-                const NSecs             now,
-                size_t                 *statusbar_elems,
-                enum StatusbarElement  *statusbar_elem,
-                int                    *win_w,
-                struct World           *world,
-                char                   *world_name);
+	struct Client          *cl,
+	char                  **restrict feedback,
+	NSecs                  *feedbackExpiration,
+	struct NetAddr         *na,
+	const NSecs             now,
+	size_t                 *statusbarElems,
+	enum StatusbarElement  *statusbarElem,
+	int                    *winW,
+	struct World           *world,
+	char                   *worldName);
 
 void
-command_disconnect_core(struct Client  *cl,
-                        struct NetAddr *na);
+commandDisconnectCore(
+	struct Client  *cl,
+	struct NetAddr *na);
 
 void
-command_load_core(struct Client  *cl,
-                  const char     *cwd,
-                  struct NetAddr *na,
-                  struct World   *world,
-                  const char     *world_name);
+commandLoadCore(
+	struct Client  *cl,
+	const char     *cwd,
+	struct NetAddr *na,
+	struct World   *world,
+	const char     *worldName);
 
 void
-command_new(
+commandNew(
 #ifdef BACKEND_SDL
-            SDL_Renderer       *renderer,
-            const size_t        world_area_w,
-            const size_t        world_area_h,
-            SDL_FRect          *world_dst,
-            const size_t        world_scale,
-            SDL_Texture       **world_tx,
+	SDL_Renderer       *renderer,
+	const size_t        worldAreaW,
+	const size_t        worldAreaH,
+	SDL_FRect          *worldDst,
+	const size_t        worldScale,
+	SDL_Texture       **worldTx,
 #else
-            const int           win_w,
-            const int           win_h,
-            struct Rect        *world_draw,
-            int                *world_draw_space_w,
-            int                *world_draw_space_h,
+	const int           winW,
+	const int           winH,
+	struct Rect        *worldDraw,
+	int                *worldDrawSpaceW,
+	int                *worldDrawSpaceH,
 #endif
-            struct ToolOptions *tool_opts,
-            struct World       *world,
-            char               *world_name);
+	struct ToolOptions *toolOpts,
+	struct World       *world,
+	char               *worldName);
 
 void
-command_save_core(const char         *cwd,
-                  const struct World  world,
-                  const char         *world_name);
+commandSaveCore(
+	const char         *cwd,
+	const struct World  world,
+	const char         *worldName);
 
 void
-command_screenshot(
+commandScreenshot(
 #ifdef BACKEND_SDL
-                   SDL_Renderer             *r,
-                   const size_t              world_area_w,
-                   const size_t              world_area_h,
+	SDL_Renderer             *r,
+	const size_t              worldAreaW,
+	const size_t              worldAreaH,
 #else
-                   const size_t              display_size,
-                   const size_t              dot_depth,
-                   const bool                no_color,
-                   const bool                no_glowcolor,
-                   const struct ToolOptions  tool_opts,
-                   const struct World        world,
-                   const struct Rect         world_draw,
+	const size_t              displaySize,
+	const size_t              dotDepth,
+	const bool                noColor,
+	const bool                noGlowcolor,
+	const struct ToolOptions  toolOpts,
+	const struct World        world,
+	const struct Rect         worldDraw,
 #endif
-                   const char               *cwd,
-                   char                    **feedback,
-                   NSecs                    *feedback_expiration,
-                   const NSecs               now,
-                   const bool                th_vision);
+	const char               *cwd,
+	char                    **feedback,
+	NSecs                    *feedbackExpiration,
+	const NSecs               now,
+	const bool                thVision);
 
 void
-command_temperature(const float   new_temperature,
-                    struct World *world);
+commandTemperature(
+	const float   newTemperature,
+	struct World *world);
 
 #ifdef BACKEND_SDL
 void
-draw(const char                  *cmdline,
-     const char                  *feedback,
-     TTF_Font                    *font,
-     const size_t                 font_size,
-     const enum InputMode         input_mode,
-     const char                  *net_host,
-     const bool                   no_glowcolor,
-     const bool                   paused,
-     const size_t                 statusbar_elems,
-     const enum StatusbarElement *statusbar_elem,
-     const bool                   th_vision,
-     const float                  tickrate,
-     const struct ToolOptions     tool_opts,
-     SDL_Renderer                *r,
-     const struct World           world,
-     const SDL_FRect              world_dst,
-     const char                  *world_name,
-     SDL_Texture                 *world_tx);
+draw(
+	const char                  *cmdline,
+	const char                  *feedback,
+	TTF_Font                    *font,
+	const size_t                 fontSize,
+	const enum InputMode         inputMode,
+	const char                  *netHost,
+	const bool                   noGlowcolor,
+	const bool                   paused,
+	const size_t                 statusbarElems,
+	const enum StatusbarElement *statusbarElem,
+	const bool                   thVision,
+	const float                  tickrate,
+	const struct ToolOptions     toolOpts,
+	SDL_Renderer                *r,
+	const struct World           world,
+	const SDL_FRect              worldDst,
+	const char                  *worldName,
+	SDL_Texture                 *worldTx);
 
 #else
 
 void
-draw(const char                  *cmdline,
-     const size_t                 cmdline_len,
-     const size_t                 cmdline_shift,
-     char                        *display,
-     const size_t                 display_size,
-     const size_t                 dot_depth,
-     const char                  *feedback,
-     const enum InputMode         input_mode,
-     const char                  *net_host,
-     const bool                   no_color,
-     const bool                   no_glowcolor,
-     const bool                   paused,
-     const size_t                 statusbar_elems,
-     const enum StatusbarElement *statusbar_elem,
-     const float                  tickrate,
-     const bool                   th_vision,
-     const struct ToolOptions     tool_opts,
-     const int                    win_w,
-     const struct World           world,
-     const struct Rect            world_draw,
-     const int                    world_draw_space_w,
-     const int                    world_draw_space_h,
-     const char                  *world_name);
+draw(
+	const char                  *cmdline,
+	const size_t                 cmdlineLen,
+	const size_t                 cmdlineShift,
+	char                        *display,
+	const size_t                 displaySize,
+	const size_t                 dotDepth,
+	const char                  *feedback,
+	const enum InputMode         inputMode,
+	const char                  *netHost,
+	const bool                   noColor,
+	const bool                   noGlowcolor,
+	const bool                   paused,
+	const size_t                 statusbarElems,
+	const enum StatusbarElement *statusbarElem,
+	const float                  tickrate,
+	const bool                   thVision,
+	const struct ToolOptions     toolOpts,
+	const int                    winW,
+	const struct World           world,
+	const struct Rect            worldDraw,
+	const int                    worldDrawSpaceW,
+	const int                    worldDrawSpaceH,
+	const char                  *worldName);
 #endif /* BACKEND_SDL */
 
+struct Rgba
+getNormalDotColor(
+	const struct World world,
+	const int          x,
+	const int          y);
+
+struct Rgba
+getNormalDotColorSimple(
+	const struct World world,
+	const int          x,
+	const int          y);
+
+struct Rgba
+getThermalDotColor(
+	const struct World world,
+	const int          x,
+	const int          y);
+
 void
-free_netstrs(char **restrict net_host,
-             char **restrict net_port);
-
-struct Rgba
-get_normal_dot_color(const struct World world,
-                     const int          x,
-                     const int          y);
-
-struct Rgba
-get_normal_dot_color_simple(const struct World world,
-                            const int          x,
-                            const int          y);
-
-struct Rgba
-get_thermal_dot_color(const struct World world,
-                      const int          x,
-                      const int          y);
-
-void
-handle_advanced_command(const char            *cmd,
-                        const char            *arg,
+handleAdvancedCommand(
+	const char            *cmd,
+	const char            *arg,
 #ifdef BACKEND_SDL
-                        TTF_Font              *font,
-                        SDL_Renderer          *renderer,
-                        SDL_FRect             *world_dst,
-                        const size_t           world_scale,
-                        SDL_Texture          **world_tx,
+	TTF_Font              *font,
+	SDL_Renderer          *renderer,
+	SDL_FRect             *worldDst,
+	const size_t           worldScale,
+	SDL_Texture          **worldTx,
 #else
-                        const int              win_h,
-                        struct Rect           *world_draw,
-                        int                   *world_draw_space_w,
-                        int                   *world_draw_space_h,
+	const int              winH,
+	struct Rect           *worldDraw,
+	int                   *worldDrawSpaceW,
+	int                   *worldDrawSpaceH,
 #endif
-                        struct Client         *cl,
-                        const char            *cwd,
-                        char                 **feedback,
-                        NSecs                 *feedback_expiration,
-                        float                 *framerate,
-                        struct NetAddr        *na,
-                        const NSecs            now,
-                        size_t                *statusbar_elems,
-                        enum StatusbarElement *statusbar_elem,
-                        float                 *tickrate,
-                        struct ToolOptions    *tool_opts,
-                        int                   *win_w,
-                        struct World          *world,
-                        char                  *world_name);
+	struct Client         *cl,
+	const char            *cwd,
+	char                 **feedback,
+	NSecs                 *feedbackExpiration,
+	float                 *framerate,
+	struct NetAddr        *na,
+	const NSecs            now,
+	size_t                *statusbarElems,
+	enum StatusbarElement *statusbarElem,
+	float                 *tickrate,
+	struct ToolOptions    *toolOpts,
+	int                   *winW,
+	struct World          *world,
+	char                  *worldName);
 
 bool
-handle_args(int                  argc,
-            char               **argv,
+handleArgs(
+	int                  argc,
+	char               **argv,
 #ifdef BACKEND_SDL
-            char               **font_path,
-            size_t              *font_size,
-            size_t              *world_scale,
+	char               **fontPath,
+	size_t              *fontSize,
+	size_t              *worldScale,
 #else
-            bool                *no_color,
+	bool                *noColor,
 #endif
-            bool                *autosave_all,
-            bool                *autosave_none,
-            float               *framerate,
-            struct NetAddr      *na,
-            bool                *no_glowcolor,
-            float               *tickrate,
-            struct ToolOptions  *tool_opts,
-            char               **world_init_path);
+	bool                *autosaveAll,
+	bool                *autosaveNone,
+	float               *framerate,
+	struct NetAddr      *na,
+	bool                *noGlowcolor,
+	float               *tickrate,
+	struct ToolOptions  *toolOpts,
+	char               **worldInitPath);
 
 void
-handle_autosave(const bool          autosave_all,
-                const bool          autosave_none,
-                const char         *cwd,
-                NSecs              *last_autosave,
-                const NSecs         now,
-                const struct World  world,
-                const char         *world_name);
+handleAutosave(
+	const bool          autosaveAll,
+	const bool          autosaveNone,
+	const char         *cwd,
+	NSecs              *lastAutosave,
+	const NSecs         now,
+	const struct World  world,
+	const char         *worldName);
 
 void
-handle_cmdline_shift(const size_t          cmdline_len,
-                     size_t               *cmdline_shift,
-                     const int             win_w);
+handleCmdlineShift(
+	const size_t          cmdlineLen,
+	size_t               *cmdlineShift,
+	const int             winW);
 
 void
-handle_command(char                  *cmdline,
-               const size_t           cmdline_len,
+handleCommand(
+	char                  *cmdline,
+	const size_t           cmdlineLen,
 #ifdef BACKEND_SDL
-               TTF_Font              *font,
-               SDL_Renderer          *renderer,
-               const size_t           world_area_w,
-               const size_t           world_area_h,
-               SDL_FRect             *world_dst,
-               const size_t           world_scale,
-               SDL_Texture          **world_tx,
+	TTF_Font              *font,
+	SDL_Renderer          *renderer,
+	const size_t           worldAreaW,
+	const size_t           worldAreaH,
+	SDL_FRect             *worldDst,
+	const size_t           worldScale,
+	SDL_Texture          **worldTx,
 #else
-               const int              win_h,
-               struct Rect           *world_draw,
-               int                   *world_draw_space_w,
-               int                   *world_draw_space_h,
+	const int              winH,
+	struct Rect           *worldDraw,
+	int                   *worldDrawSpaceW,
+	int                   *worldDrawSpaceH,
 #endif
-               bool                  *active,
-               struct Client         *cl,
-               const char            *cwd,
-               char                 **feedback,
-               NSecs                 *feedback_expiration,
-               float                 *framerate,
-               struct NetAddr        *na,
-               bool                  *no_glowcolor,
-               const NSecs            now,
-               bool                  *paused,
-               size_t                *statusbar_elems,
-               enum StatusbarElement *statusbar_elem,
-               bool                  *th_vision,
-               float                 *tickrate,
-               struct ToolOptions    *tool_opts,
-               int                   *win_w,
-               struct World          *world,
-               char                  *world_name);
+	bool                  *active,
+	struct Client         *cl,
+	const char            *cwd,
+	char                 **feedback,
+	NSecs                 *feedbackExpiration,
+	float                 *framerate,
+	struct NetAddr        *na,
+	bool                  *noGlowcolor,
+	const NSecs            now,
+	bool                  *paused,
+	size_t                *statusbarElems,
+	enum StatusbarElement *statusbarElem,
+	bool                  *thVision,
+	float                 *tickrate,
+	struct ToolOptions    *toolOpts,
+	int                   *winW,
+	struct World          *world,
+	char                  *worldName);
 
 #ifdef BACKEND_SDL
 #else
 void
-handle_command_input(const char            *in,
-                     bool                  *active,
-                     struct Client         *cl,
-                     char                  *cmdline,
-                     size_t                *cmdline_len,
-                     size_t                *cmdline_shift,
-                     const char            *cwd,
-                     char                 **feedback,
-                     NSecs                 *feedback_expiration,
-                     float                 *framerate,
-                     enum InputMode        *input_mode,
-                     struct NetAddr        *na,
-                     bool                  *no_glowcolor,
-                     NSecs                  now,
-                     bool                  *paused,
-                     size_t                *statusbar_elems,
-                     enum StatusbarElement *statusbar_elem,
-                     bool                  *th_vision,
-                     float                 *tickrate,
-                     struct ToolOptions    *tool_opts,
-                     int                   *win_w,
-                     const int              win_h,
-                     struct World          *world,
-                     struct Rect           *world_draw,
-                     int                   *world_draw_space_w,
-                     int                   *world_draw_space_h,
-                     char                  *world_name);
+handleCommandInput(
+	const char            *in,
+	bool                  *active,
+	struct Client         *cl,
+	char                  *cmdline,
+	size_t                *cmdlineLen,
+	size_t                *cmdlineShift,
+	const char            *cwd,
+	char                 **feedback,
+	NSecs                 *feedbackExpiration,
+	float                 *framerate,
+	enum InputMode        *inputMode,
+	struct NetAddr        *na,
+	bool                  *noGlowcolor,
+	NSecs                  now,
+	bool                  *paused,
+	size_t                *statusbarElems,
+	enum StatusbarElement *statusbarElem,
+	bool                  *thVision,
+	float                 *tickrate,
+	struct ToolOptions    *toolOpts,
+	int                   *winW,
+	const int              winH,
+	struct World          *world,
+	struct Rect           *worldDraw,
+	int                   *worldDrawSpaceW,
+	int                   *worldDrawSpaceH,
+	char                  *worldName);
 #endif /* BACKEND_SDL */
 
 void
-handle_input(
+handleInput(
 #ifdef BACKEND_SDL
-             TTF_Font              *font,
-             const size_t           font_size,
-             SDL_Renderer          *renderer,
-             SDL_Window            *win,
-             int                   *win_h,
-             size_t                *world_area_w,
-             size_t                *world_area_h,
-             SDL_FRect             *world_dst,
-             const size_t           world_scale,
-             SDL_Texture          **world_tx,
+	TTF_Font              *font,
+	const size_t           fontSize,
+	SDL_Renderer          *renderer,
+	SDL_Window            *win,
+	int                   *winH,
+	size_t                *worldAreaW,
+	size_t                *worldAreaH,
+	SDL_FRect             *worldDst,
+	const size_t           worldScale,
+	SDL_Texture          **worldTx,
 #else
-             size_t                *cmdline_shift,
-             const size_t           display_size,
-             const size_t           dot_depth,
-             bool                  *lmb_pressed,
-             const bool             no_color,
-             const int              win_h,
-             struct Rect           *world_draw,
-             int                   *world_draw_space_w,
-             int                   *world_draw_space_h,
+	size_t                *cmdlineShift,
+	const size_t           displaySize,
+	const size_t           dotDepth,
+	bool                  *lmbPressed,
+	const bool             noColor,
+	const int              winH,
+	struct Rect           *worldDraw,
+	int                   *worldDrawSpaceW,
+	int                   *worldDrawSpaceH,
 #endif /* BACKEND_SDL */
-             bool                  *active,
-             struct Client         *cl,
-             char                  *cmdline,
-             size_t                *cmdline_len,
-             const char            *cwd,
-             const float            delta,
-             int                   *drag_start_x,
-             int                   *drag_start_y,
-             char                 **feedback,
-             NSecs                 *feedback_expiration,
-             float                 *framerate,
-             enum InputMode        *input_mode,
-             NSecs                 *last_key_use,
-             struct NetAddr        *na,
-             bool                  *no_glowcolor,
-             const NSecs            now,
-             bool                  *paused,
-             size_t                *statusbar_elems,
-             enum StatusbarElement *statusbar_elem,
-             float                 *tickrate,
-             bool                  *th_vision,
-             struct ToolOptions    *tool_opts,
-             int                   *win_w,
-             struct World          *world,
-             char                  *world_name);
+	bool                  *active,
+	struct Client         *cl,
+	char                  *cmdline,
+	size_t                *cmdlineLen,
+	const char            *cwd,
+	const float            delta,
+	int                   *dragStartX,
+	int                   *dragStartY,
+	char                 **feedback,
+	NSecs                 *feedbackExpiration,
+	float                 *framerate,
+	enum InputMode        *inputMode,
+	NSecs                 *lastKeyUse,
+	struct NetAddr        *na,
+	bool                  *noGlowcolor,
+	const NSecs            now,
+	bool                  *paused,
+	size_t                *statusbarElems,
+	enum StatusbarElement *statusbarElem,
+	float                 *tickrate,
+	bool                  *thVision,
+	struct ToolOptions    *toolOpts,
+	int                   *winW,
+	struct World          *world,
+	char                  *worldName);
 
 #ifdef BACKEND_SDL
 void
-handle_mouse_state(struct Client        *cl,
-                   const float           delta,
-                   int                  *drag_start_x,
-                   int                  *drag_start_y,
-                   const struct NetAddr  na,
-                   struct ToolOptions   *tool_opts,
-                   SDL_Window           *win,
-                   struct World         *world,
-                   const size_t          world_area_w,
-                   const size_t          world_area_h,
-                   SDL_FRect            *world_dst);
+handleMouseState(
+	struct Client        *cl,
+	const float           delta,
+	int                  *dragStartX,
+	int                  *dragStartY,
+	const struct NetAddr  na,
+	struct ToolOptions   *toolOpts,
+	SDL_Window           *win,
+	struct World         *world,
+	const size_t          worldAreaW,
+	const size_t          worldAreaH,
+	SDL_FRect            *worldDst);
 
 #else
 
 void
-handle_mouse_input(const char           *in,
-                   struct Client        *cl,
-                   const float           delta,
-                   int                  *drag_start_x,
-                   int                  *drag_start_y,
-                   bool                 *lmb_pressed,
-                   const struct NetAddr  na,
-                   struct ToolOptions   *tool_opts,
-                   struct World         *world,
-                   struct Rect          *world_draw);
+handleMouseInput(
+	const char           *in,
+	struct Client        *cl,
+	const float           delta,
+	int                  *dragStartX,
+	int                  *dragStartY,
+	bool                 *lmbPressed,
+	const struct NetAddr  na,
+	struct ToolOptions   *toolOpts,
+	struct World         *world,
+	struct Rect          *worldDraw);
 #endif /* BACKEND_SDL */
 
 #ifdef BACKEND_SDL
 #else
 void
-handle_normal_csi_input(const char            *in,
-                        struct Client         *cl,
-                        const char            *cwd,
-                        const float            delta,
-                        const size_t           display_size,
-                        const size_t           dot_depth,
-                        int                   *drag_start_x,
-                        int                   *drag_start_y,
-                        char                 **feedback,
-                        NSecs                 *feedback_expiration,
-                        bool                  *lmb_pressed,
-                        struct NetAddr        *na,
-                        const bool             no_color,
-                        const bool             no_glowcolor,
-                        const NSecs            now,
-                        size_t                *statusbar_elems,
-                        enum StatusbarElement *statusbar_elem,
-                        const bool             th_vision,
-                        struct ToolOptions    *tool_opts,
-                        const int              win_w,
-                        struct World          *world,
-                        struct Rect           *world_draw,
-                        const char            *world_name);
+handleNormalCsiInput(
+	const char            *in,
+	struct Client         *cl,
+	const char            *cwd,
+	const float            delta,
+	const size_t           displaySize,
+	const size_t           dotDepth,
+	int                   *dragStartX,
+	int                   *dragStartY,
+	char                 **feedback,
+	NSecs                 *feedbackExpiration,
+	bool                  *lmbPressed,
+	struct NetAddr        *na,
+	const bool             noColor,
+	const bool             noGlowcolor,
+	const NSecs            now,
+	size_t                *statusbarElems,
+	enum StatusbarElement *statusbarElem,
+	const bool             thVision,
+	struct ToolOptions    *toolOpts,
+	const int              winW,
+	struct World          *world,
+	struct Rect           *worldDraw,
+	const char            *worldName);
 #endif /* BACKEND_SDL */
 
 /* @in: Input.
- * @world_draw: Runtime data.
+ * @worldDraw: Runtime data.
  * @active: Runtime data.
  * @delta: Runtime data.
- * @input_mode: Runtime data.
- * @last_key_use: Runtime data.
+ * @inputMode: Runtime data.
+ * @lastKeyUse: Runtime data.
  * @now: Runtime data.
  * @paused: Runtime data.
  * @tickrate: Runtime data.
- * @th_vision: Runtime data.
- * @tool_opts: Runtime data.
+ * @thVision: Runtime data.
+ * @toolOpts: Runtime data.
  * @world: Runtime data.
  *
  * Returns true if the input had been fully handled.
  */
 bool
-handle_normal_input(const char           *in,
+handleNormalInput(
+	const char           *in,
 #ifdef BACKEND_SDL
-                    const size_t          world_area_w,
-                    const size_t          world_area_h,
-                    SDL_FRect            *world_dst,
-                    const size_t          world_scale,
+	const size_t          worldAreaW,
+	const size_t          worldAreaH,
+	SDL_FRect            *worldDst,
+	const size_t          worldScale,
 #else
-                    struct Rect          *world_draw,
+	struct Rect          *worldDraw,
 #endif
-                    bool                 *active,
-                    struct Client        *cl,
-                    const float           delta,
-                    char                **feedback,
-                    NSecs                *feedback_expiration,
-                    enum InputMode       *input_mode,
-                    NSecs                *last_key_use,
-                    const struct NetAddr  na,
-                    const NSecs           now,
-                    bool                 *paused,
-                    float                *tickrate,
-                    bool                 *th_vision,
-                    struct ToolOptions   *tool_opts,
-                    struct World         *world);
+	bool                 *active,
+	struct Client        *cl,
+	const float           delta,
+	char                **feedback,
+	NSecs                *feedbackExpiration,
+	enum InputMode       *inputMode,
+	NSecs                *lastKeyUse,
+	const struct NetAddr  na,
+	const NSecs           now,
+	bool                 *paused,
+	float                *tickrate,
+	bool                 *thVision,
+	struct ToolOptions   *toolOpts,
+	struct World         *world);
 
 #ifdef BACKEND_SDL
 void
-handle_resize(const size_t        font_size,
-              SDL_Window         *win,
-              int                *win_w,
-              int                *win_h,
-              size_t             *world_area_w,
-              size_t             *world_area_h,
-              SDL_FRect          *world_dst);
+handleResize(
+	const size_t        fontSize,
+	SDL_Window         *win,
+	int                *winW,
+	int                *winH,
+	size_t             *worldAreaW,
+	size_t             *worldAreaH,
+	SDL_FRect          *worldDst);
 
 #else
 
 void
-handle_resize(const size_t            cmdline_len,
-              size_t                 *cmdline_shift,
-              char                  **display,
-              size_t                 *display_size,
-              const size_t            dot_depth,
-              const enum InputMode    input_mode,
-              const char             *net_host,
-              size_t                 *statusbar_elems,
-              enum StatusbarElement  *statusbar_elem,
-              struct ToolOptions     *tool_opts,
-              int                    *win_w,
-              int                    *win_h,
-              const struct World      world,
-              struct Rect            *world_draw,
-              int                    *world_draw_space_w,
-              int                    *world_draw_space_h,
-              const char             *world_name);
+handleResize(
+	const size_t            cmdlineLen,
+	size_t                 *cmdlineShift,
+	char                  **display,
+	size_t                 *displaySize,
+	const size_t            dotDepth,
+	const enum InputMode    inputMode,
+	const char             *netHost,
+	size_t                 *statusbarElems,
+	enum StatusbarElement  *statusbarElem,
+	struct ToolOptions     *toolOpts,
+	int                    *winW,
+	int                    *winH,
+	const struct World      world,
+	struct Rect            *worldDraw,
+	int                    *worldDrawSpaceW,
+	int                    *worldDrawSpaceH,
+	const char             *worldName);
 #endif /* BACKEND_SDL */
 
 void
-handle_simple_command(const char             *cmdline,
+handleSimpleCommand(
+	const char             *cmdline,
 #ifdef BACKEND_SDL
-                      TTF_Font               *font,
-                      SDL_Renderer           *renderer,
-                      const size_t            world_area_w,
-                      const size_t            world_area_h,
-                      SDL_FRect              *world_dst,
-                      const size_t            world_scale,
-                      SDL_Texture           **world_tx,
+	TTF_Font               *font,
+	SDL_Renderer           *renderer,
+	const size_t            worldAreaW,
+	const size_t            worldAreaH,
+	SDL_FRect              *worldDst,
+	const size_t            worldScale,
+	SDL_Texture           **worldTx,
 #else
-                      const int               win_h,
-                      struct Rect            *world_draw,
-                      int                    *world_draw_space_w,
-                      int                    *world_draw_space_h,
+	const int               winH,
+	struct Rect            *worldDraw,
+	int                    *worldDrawSpaceW,
+	int                    *worldDrawSpaceH,
 #endif
-                      bool                   *active,
-                      struct Client          *cl,
-                      const char             *cwd,
-                      char                  **feedback,
-                      NSecs                  *feedback_expiration,
-                      float                  *framerate,
-                      struct NetAddr         *na,
-                      bool                   *no_glowcolor,
-                      const NSecs             now,
-                      bool                   *paused,
-                      size_t                 *statusbar_elems,
-                      enum StatusbarElement  *statusbar_elem,
-                      bool                   *th_vision,
-                      float                  *tickrate,
-                      struct ToolOptions     *tool_opts,
-                      int                    *win_w,
-                      struct World           *world,
-                      char                   *world_name);
+	bool                   *active,
+	struct Client          *cl,
+	const char             *cwd,
+	char                  **feedback,
+	NSecs                  *feedbackExpiration,
+	float                  *framerate,
+	struct NetAddr         *na,
+	bool                   *noGlowcolor,
+	const NSecs             now,
+	bool                   *paused,
+	size_t                 *statusbarElems,
+	enum StatusbarElement  *statusbarElem,
+	bool                   *thVision,
+	float                  *tickrate,
+	struct ToolOptions     *toolOpts,
+	int                    *winW,
+	struct World           *world,
+	char                   *worldName);
 
 void
-handle_statusbar_resize(
+handleStatusbarResize(
 #ifdef BACKEND_SDL
-                        TTF_Font              *font,
+	TTF_Font              *font,
 #endif
-                        const char            *net_host,
-                        size_t                *statusbar_elems,
-                        enum StatusbarElement *statusbar_elem,
-                        const size_t           win_w,
-                        const char            *world_name);
+	const char            *netHost,
+	size_t                *statusbarElems,
+	enum StatusbarElement *statusbarElem,
+	const size_t           winW,
+	const char            *worldName);
 
 #ifdef BACKEND_SDL
 void
-handle_world_dst_clamp_x(const size_t  world_area_w,
-                         SDL_FRect    *world_dst);
+handleWorldDstClampX(
+	const size_t  worldAreaW,
+	SDL_FRect    *worldDst);
 #endif /* BACKEND_SDL */
 
 #ifdef BACKEND_SDL
 void
-handle_world_dst_clamp_y(const size_t  world_area_h,
-                         SDL_FRect    *world_dst);
+handleWorldDstClampY(
+	const size_t  worldAreaH,
+	SDL_FRect    *worldDst);
 #endif /* BACKEND_SDL */
 
 void
-handle_world_resize(
+handleWorldResize(
 #ifdef BACKEND_SDL
-                    SDL_Renderer        *renderer,
-                    SDL_FRect           *world_dst,
-                    const size_t         world_scale,
-                    SDL_Texture        **world_tx,
+	SDL_Renderer        *renderer,
+	SDL_FRect           *worldDst,
+	const size_t         worldScale,
+	SDL_Texture        **worldTx,
 #else
-                    const int            win_w,
-                    const int            win_h,
-                    struct Rect         *world_draw,
-                    int                 *world_draw_space_w,
-                    int                 *world_draw_space_h,
+	const int            winW,
+	const int            winH,
+	struct Rect         *worldDraw,
+	int                 *worldDrawSpaceW,
+	int                 *worldDrawSpaceH,
 #endif
-                    struct ToolOptions  *tool_opts,
-                    const struct World   world);
+	struct ToolOptions  *toolOpts,
+	const struct World   world);
 
 void
-net_tick(struct Client          *cl,
-         char                  **feedback,
-         NSecs                  *feedback_expiration,
+netTick(
+	struct Client          *cl,
+	char                  **feedback,
+	NSecs                  *feedbackExpiration,
 #ifdef BACKEND_SDL
-         TTF_Font               *font,
+	TTF_Font               *font,
 #endif
-         struct NetAddr         *na,
-         const NSecs             now,
-         size_t                 *statusbar_elems,
-         enum StatusbarElement  *statusbar_elem,
-         const int               win_w,
-         struct World           *world,
-         const char             *world_name);
+	struct NetAddr         *na,
+	const NSecs             now,
+	size_t                 *statusbarElems,
+	enum StatusbarElement  *statusbarElem,
+	const int               winW,
+	struct World           *world,
+	const char             *worldName);
 
 void
-quickload(struct Client   *cl,
-          const char      *cwd,
-          char           **feedback,
-          NSecs           *feedback_expiration,
-          struct NetAddr  *na,
-          const NSecs      now,
-          struct World    *world,
-          const char      *world_name);
+quickload(
+	struct Client   *cl,
+	const char      *cwd,
+	char           **feedback,
+	NSecs           *feedbackExpiration,
+	struct NetAddr  *na,
+	const NSecs      now,
+	struct World    *world,
+	const char      *worldName);
 
 #ifdef BACKEND_SDL
 #else
 size_t
-render_dot(char               *out,
-           const size_t        out_size,
-           const struct Rgba   color,
-           const struct World  world,
-           const int           x,
-           const int           y);
+renderDot(
+	char               *out,
+	const size_t        outSize,
+	const struct Rgba   color,
+	const struct World  world,
+	const int           x,
+	const int           y);
 #endif /* BACKEND_SDL */
 
 #ifdef BACKEND_SDL
 #else
 size_t
-render_dot_no_color(char               *out,
-                    const struct World  world,
-                    const int           x,
-                    const int           y);
+renderDotNoColor(
+	char               *out,
+	const struct World  world,
+	const int           x,
+	const int           y);
 #endif /* BACKEND_SDL */
 
 #ifdef BACKEND_SDL
 void
-render_world(const bool          no_glowcolor,
-             SDL_Renderer       *r,
-             const bool          th_vision,
-             struct ToolOptions  tool_opts,
-             const struct World  world);
+renderWorld(
+	const bool          noGlowcolor,
+	SDL_Renderer       *r,
+	const bool          thVision,
+	struct ToolOptions  toolOpts,
+	const struct World  world);
 
 #else
 
 size_t
-render_world(char               *out,
-             const size_t        out_size,
-             const size_t        dot_depth,
-             const bool          no_color,
-             const bool          no_glowcolor,
-             const bool          th_vision,
-             struct ToolOptions  tool_opts,
-             const struct World  world,
-             const struct Rect   world_draw,
-             const int           world_draw_space_w,
-             const int           world_draw_space_h);
+renderWorld(
+	char               *out,
+	const size_t        outSize,
+	const size_t        dotDepth,
+	const bool          noColor,
+	const bool          noGlowcolor,
+	const bool          thVision,
+	struct ToolOptions  toolOpts,
+	const struct World  world,
+	const struct Rect   worldDraw,
+	const int           worldDrawSpaceW,
+	const int           worldDrawSpaceH);
 #endif /* BACKEND_SDL */
 
 void
-set_feedback(char          **feedback,
-             NSecs          *feedback_expiration,
-             const NSecs     now,
-             char           *str);
+setFeedback(
+	char          **feedback,
+	NSecs          *feedbackExpiration,
+	const NSecs     now,
+	char           *str);
 
 void
-tool_radius_add(const int           radius_change,
-                struct ToolOptions *tool_opts);
+toolRadiusAdd(
+	const int           radiusChange,
+	struct ToolOptions *toolOpts);
 
 struct ToolOptions
-ToolOptions_new(void);
+ToolOptionsNew(void);
 
 void
-use_tool(struct Client        *cl,
-         const float           delta,
-         const struct NetAddr  na,
-         struct ToolOptions    tool_opts,
-         struct World         *world);
+useTool(
+	struct Client        *cl,
+	const float           delta,
+	const struct NetAddr  na,
+	struct ToolOptions    toolOpts,
+	struct World         *world);
 
 void
-world_name_from_path(char         *path,
-                     char         *world_name,
-                     const size_t  world_name_size);
+worldNameFromPath(
+	char         *path,
+	char         *worldName,
+	const size_t  worldNameSize);
 
 size_t
-write_statusbar_elem(char                        *out,
-                     const size_t                 out_size,
-                     const char                  *net_host,
-                     const bool                   paused,
-                     const enum StatusbarElement  sbe,
-                     const bool                   th_vision,
-                     const float                  tickrate,
-                     struct ToolOptions           tool_opts,
-                     const char                  *world_name);
+writeStatusbarElem(
+	char                        *out,
+	const size_t                 outSize,
+	const char                  *netHost,
+	const bool                   paused,
+	const enum StatusbarElement  sbe,
+	const bool                   thVision,
+	const float                  tickrate,
+	struct ToolOptions           toolOpts,
+	const char                  *worldName);
 
 size_t
-write_tool_hint(char                     *out,
-                const size_t              out_size,
-                const struct ToolOptions  tool_opts);
+writeToolHint(
+	char                     *out,
+	const size_t              outSize,
+	const struct ToolOptions  toolOpts);
 
 /* Function definitions
  */
 
 void
-command_connect(
+commandConnect(
 #ifdef BACKEND_SDL
-                TTF_Font               *font,
+	TTF_Font               *font,
 #else
 #endif
-                struct Client          *cl,
-                char                  **restrict feedback,
-                NSecs                  *feedback_expiration,
-                struct NetAddr         *na,
-                const NSecs             now,
-                size_t                 *statusbar_elems,
-                enum StatusbarElement  *statusbar_elem,
-                int                    *win_w,
-                struct World           *world,
-                char                   *world_name)
+	struct Client          *cl,
+	char                  **restrict feedback,
+	NSecs                  *feedbackExpiration,
+	struct NetAddr         *na,
+	const NSecs             now,
+	size_t                 *statusbarElems,
+	enum StatusbarElement  *statusbarElem,
+	int                    *winW,
+	struct World           *world,
+	char                   *worldName)
 {
 	struct World tempwld;
 
 	if (NULL == na->host) {
-		set_feedback(feedback, feedback_expiration, now,
-		             "Network target is invalid.");
-		handle_statusbar_resize(
+		setFeedback(
+			feedback,
+			feedbackExpiration,
+			now,
+			"Network target is invalid.");
+		handleStatusbarResize(
 #ifdef BACKEND_SDL
-		                        font,
+			font,
 #endif
-			                na->host,
-			                statusbar_elems,
-			                statusbar_elem,
-			                *win_w,
-			                world_name);
+			na->host,
+			statusbarElems,
+			statusbarElem,
+			*winW,
+			worldName);
 		return;
 	}
 
@@ -1204,38 +1301,42 @@ command_connect(
 	memset(world, 0, sizeof(*world));
 
 	if (ClientConnect(cl, na->host, na->port, world) != NE_OKAY) {
-		set_feedback(feedback, feedback_expiration, getNow(),
-		             "Could not connect.");
+		setFeedback(
+			feedback,
+			feedbackExpiration,
+			getNow(),
+			"Could not connect.");
 		NetAddrFree(na);
 		*world = tempwld;
-		handle_statusbar_resize(
+		handleStatusbarResize(
 #ifdef BACKEND_SDL
-		                        font,
+			font,
 #endif
-			                na->host,
-			                statusbar_elems,
-			                statusbar_elem,
-			                *win_w,
-			                world_name);
+			na->host,
+			statusbarElems,
+			statusbarElem,
+			*winW,
+			worldName);
 		return;
 	}
 
-	string_copy(world_name, WORLDNAME_SIZE, NET_DISCONNECT_WORLDNAME);
+	stringCopy(worldName, WORLDNAME_SIZE, NET_DISCONNECT_WORLDNAME);
 	WorldFree(&tempwld);
-	handle_statusbar_resize(
+	handleStatusbarResize(
 #ifdef BACKEND_SDL
-	                        font,
+		font,
 #endif
-	                        na->host,
-	                        statusbar_elems,
-	                        statusbar_elem,
-	                        *win_w,
-	                        world_name);
+		na->host,
+		statusbarElems,
+		statusbarElem,
+		*winW,
+		worldName);
 }
 
 void
-command_disconnect_core(struct Client  *cl,
-                        struct NetAddr *na)
+commandDisconnectCore(
+	struct Client  *cl,
+	struct NetAddr *na)
 {
 	if (NULL == na->host) {
 		return;
@@ -1246,20 +1347,21 @@ command_disconnect_core(struct Client  *cl,
 }
 
 void
-command_load_core(struct Client  *cl,
-                  const char     *cwd,
-                  struct NetAddr *na,
-                  struct World   *world,
-                  const char     *world_name)
+commandLoadCore(
+	struct Client  *cl,
+	const char     *cwd,
+	struct NetAddr *na,
+	struct World   *world,
+	const char     *worldName)
 {
 	FILE  *file;
 	char   path[PATH_SIZE];
-	size_t path_len = 0;
+	size_t pathLen = 0;
 
-	path_len += string_copy(path, PATH_SIZE, cwd);
-	path_len += string_cat(path, PATH_SIZE, path_len, PATH_DELIM);
-	path_len += string_cat(path, PATH_SIZE, path_len, world_name);
-	path_len += string_cat(path, PATH_SIZE, path_len, WORLDNAME_TYPE);
+	pathLen += stringCopy(path, PATH_SIZE, cwd);
+	pathLen += stringCat(path, PATH_SIZE, pathLen, PATH_DELIM);
+	pathLen += stringCat(path, PATH_SIZE, pathLen, worldName);
+	pathLen += stringCat(path, PATH_SIZE, pathLen, WORLDNAME_TYPE);
 
 	file = fopen(path, "r");
 	if (NULL == file) {
@@ -1268,79 +1370,80 @@ command_load_core(struct Client  *cl,
 		return;
 	}
 
-	command_disconnect_core(cl, na);
+	commandDisconnectCore(cl, na);
 	*world = WorldLoad(file);
 	fclose(file);
 }
 
 void
-command_new(
+commandNew(
 #ifdef BACKEND_SDL
-            SDL_Renderer       *renderer,
-            const size_t        world_area_w,
-            const size_t        world_area_h,
-            SDL_FRect          *world_dst,
-            const size_t        world_scale,
-            SDL_Texture       **world_tx,
+	SDL_Renderer       *renderer,
+	const size_t        worldAreaW,
+	const size_t        worldAreaH,
+	SDL_FRect          *worldDst,
+	const size_t        worldScale,
+	SDL_Texture       **worldTx,
 #else
-            const int           win_w,
-            const int           win_h,
-            struct Rect        *world_draw,
-            int                *world_draw_space_w,
-            int                *world_draw_space_h,
+	const int           winW,
+	const int           winH,
+	struct Rect        *worldDraw,
+	int                *worldDrawSpaceW,
+	int                *worldDrawSpaceH,
 #endif
-            struct ToolOptions *tool_opts,
-            struct World       *world,
-            char               *world_name)
+	struct ToolOptions *toolOpts,
+	struct World       *world,
+	char               *worldName)
 {
-	int new_world_w;
-	int new_world_h;
+	int newWorldW;
+	int newWorldH;
 
 	WorldFree(world);
 	world->w = 0;
 	world->h = 0;
 
 #ifdef BACKEND_SDL
-	new_world_w = world_area_w / world_scale;
-	new_world_h = world_area_h / world_scale;
+	newWorldW = worldAreaW / worldScale;
+	newWorldH = worldAreaH / worldScale;
 #else
-	new_world_w = win_w;
-	new_world_h = win_h - 2;
+	newWorldW = winW;
+	newWorldH = winH - 2;
 #endif
 
-	string_copy(world_name, WORLDNAME_SIZE, WORLDNAME_NEW);
-	*world = WorldNew(new_world_w, new_world_h);
+	stringCopy(worldName, WORLDNAME_SIZE, WORLDNAME_NEW);
+	*world = WorldNew(newWorldW, newWorldH);
 
-	handle_world_resize(
+	handleWorldResize(
 #ifdef BACKEND_SDL
-	                    renderer,
-	                    world_dst,
-	                    world_scale,
-	                    world_tx,
+		renderer,
+		worldDst,
+		worldScale,
+		worldTx,
 #else
-	                    win_w,
-	                    win_h,
-	                    world_draw,
-	                    world_draw_space_w,
-	                    world_draw_space_h,
+		winW,
+		winH,
+		worldDraw,
+		worldDrawSpaceW,
+		worldDrawSpaceH,
 #endif
-	                    tool_opts,
-	                    *world);
+		toolOpts,
+		*world);
 }
 
 void
-command_save_core(const char         *cwd,
-                  const struct World  world,
-                  const char         *world_name)
+commandSaveCore(
+	const char         *cwd,
+	const struct World  world,
+	const char         *worldName)
 {
 	FILE   *file;
 	char    path[PATH_SIZE];
-	size_t  path_len = 0;
+	size_t  pathLen = 0;
 
-	path_len += string_copy(path, PATH_SIZE, cwd);
-	path_len += string_cat(path, PATH_SIZE, path_len, PATH_DELIM);
-	path_len += string_cat(path, PATH_SIZE, path_len, world_name);
-	path_len += string_cat(path, PATH_SIZE, path_len, WORLDNAME_TYPE);
+	pathLen += stringCopy(path, PATH_SIZE, cwd);
+	pathLen += stringCat(path, PATH_SIZE, pathLen, PATH_DELIM);
+	pathLen += stringCat(path, PATH_SIZE, pathLen, worldName);
+	pathLen += stringCat(path, PATH_SIZE, pathLen, WORLDNAME_TYPE);
 
 	file = fopen(path, "w");
 	WorldSave(world, file);
@@ -1348,128 +1451,135 @@ command_save_core(const char         *cwd,
 }
 
 void
-command_screenshot(
+commandScreenshot(
 #ifdef BACKEND_SDL
-                   SDL_Renderer             *r,
-                   const size_t              world_area_w,
-                   const size_t              world_area_h,
+	SDL_Renderer             *r,
+	const size_t              worldAreaW,
+	const size_t              worldAreaH,
 #else
-                   const size_t              display_size,
-                   const size_t              dot_depth,
-                   const bool                no_color,
-                   const bool                no_glowcolor,
-                   const struct ToolOptions  tool_opts,
-                   const struct World        world,
-                   const struct Rect         world_draw,
+	const size_t              displaySize,
+	const size_t              dotDepth,
+	const bool                noColor,
+	const bool                noGlowcolor,
+	const struct ToolOptions  toolOpts,
+	const struct World        world,
+	const struct Rect         worldDraw,
 #endif
-                   const char               *cwd,
-                   char                    **feedback,
-                   NSecs                    *feedback_expiration,
-                   const NSecs               now,
-                   const bool                th_vision)
+	const char               *cwd,
+	char                    **feedback,
+	NSecs                    *feedbackExpiration,
+	const NSecs               now,
+	const bool                thVision)
 {
 	char    datetime[BUF_SIZE];
-	time_t  epoch_now;
+	time_t  epochNow;
 	char    path[BUF_SIZE];
-	size_t  path_len = 0;
+	size_t  pathLen = 0;
 
 #ifdef BACKEND_SDL
 	SDL_Rect     rect;
-	SDL_Surface *world_sf = NULL;
+	SDL_Surface *worldSf = NULL;
 #else
 	FILE   *f = NULL;
 	int     i;
-	char   *world_print = NULL;
+	char   *worldPrint = NULL;
 
 	datetime[0] = '\0';
 	path[0] = '\0';
 #endif
 
-	path_len = string_copy(path, BUF_SIZE, cwd);
-	path_len += string_cat(path, BUF_SIZE, path_len, PATH_DELIM);
-	path_len += string_cat(path, BUF_SIZE, path_len, APP_NAME);
-	path_len += string_cat(path,
-	                       BUF_SIZE,
-	                       path_len,
-	                       (th_vision ? "_thermal_" : "_normal_"));
-	epoch_now = time(NULL);
-	strftime(datetime, BUF_SIZE, "%F_%H-%M-%S", localtime(&epoch_now));
-	path_len += string_cat(path,
-	                       BUF_SIZE,
-	                       path_len,
-	                       datetime);
+	pathLen = stringCopy(path, BUF_SIZE, cwd);
+	pathLen += stringCat(path, BUF_SIZE, pathLen, PATH_DELIM);
+	pathLen += stringCat(path, BUF_SIZE, pathLen, APP_NAME);
+	pathLen += stringCat(
+		path,
+		BUF_SIZE,
+		pathLen,
+		(thVision ? "_thermal_" : "_normal_"));
+	epochNow = time(NULL);
+	strftime(datetime, BUF_SIZE, "%F_%H-%M-%S", localtime(&epochNow));
+	pathLen += stringCat(path, BUF_SIZE, pathLen, datetime);
 
 #ifdef BACKEND_SDL
-	path_len += string_cat(path, BUF_SIZE, path_len, ".png");
+	pathLen += stringCat(path, BUF_SIZE, pathLen, ".png");
 #else
-	path_len += string_cat(path, BUF_SIZE, path_len, ".txt");
+	pathLen += stringCat(path, BUF_SIZE, pathLen, ".txt");
 #endif
 
 #ifdef BACKEND_SDL
 	rect.x = 0;
 	rect.y = 0;
-	rect.w = world_area_w;
-	rect.h = world_area_h;
+	rect.w = worldAreaW;
+	rect.h = worldAreaH;
 
-	world_sf = SDL_RenderReadPixels(r, &rect);
+	worldSf = SDL_RenderReadPixels(r, &rect);
 
-	if (!SDL_SavePNG(world_sf, path)) {
-		set_feedback(feedback, feedback_expiration, now,
-		             "Couldn't save the screenshot");
+	if (!SDL_SavePNG(worldSf, path)) {
+		setFeedback(
+			feedback,
+			feedbackExpiration,
+			now,
+			"Couldn't save the screenshot");
 		return;
 	}
 
-	SDL_DestroySurface(world_sf);
+	SDL_DestroySurface(worldSf);
 #else
-	world_print = malloc(display_size);
-	render_world(world_print,
-	             display_size,
-	             dot_depth,
-	             no_color,
-	             no_glowcolor,
-	             th_vision,
-	             tool_opts,
-	             world,
-	             world_draw,
-	             0,
-	             0);
+	worldPrint = malloc(displaySize);
+	renderWorld(
+		worldPrint,
+		displaySize,
+		dotDepth,
+		noColor,
+		noGlowcolor,
+		thVision,
+		toolOpts,
+		world,
+		worldDraw,
+		0,
+		0);
 
 	f = fopen(path, "w");
 	if (NULL == f) {
-		set_feedback(feedback, feedback_expiration, now,
-		             "Couldn't save the screenshot");
+		setFeedback(
+			feedback,
+			feedbackExpiration,
+			now,
+			"Couldn't save the screenshot");
 		return;
 	}
 
-	for (i = 0; i < world_draw.h; i++) {
-		fwrite(&world_print[i * ((dot_depth * world_draw.w))],
-		       1,
-		       dot_depth * world_draw.w,
-		       f);
+	for (i = 0; i < worldDraw.h; i++) {
+		fwrite(
+			&worldPrint[i * ((dotDepth * worldDraw.w))],
+			1,
+			dotDepth * worldDraw.w,
+			f);
 		fwrite("\n", 1, 1, f);
 	}
 
 	fclose(f);
-	free(world_print);
+	free(worldPrint);
 #endif /* BACKEND_SDL */
 
-	set_feedback(feedback, feedback_expiration, now,
-	             "Screenshot saved");
+	setFeedback(feedback, feedbackExpiration, now, "Screenshot saved");
 }
 
 void
-command_temperature(const float   new_temperature,
-                    struct World *world)
+commandTemperature(
+	const float   newTemperature,
+	struct World *world)
 {
 	int x, y;
 
 	for (x = 0; x < world->w; x++) {
 		for (y = 0; y < world->h; y++) {
-			world->thermo[x][y] = new_temperature;
+			world->thermo[x][y] = newTemperature;
 
 			if (world->thermo[x][y] >= MAT_BOIL_P[world->dot[x][y]]) {
 				if (MAT_MELT_DECOMP[world->dot[x][y]]) {
-					world->dot[x][y] = MatMeltPrdct(world->dot[x][y]);
+					world->dot[x][y] =
+						MatMeltPrdct(world->dot[x][y]);
 				}
 			}
 		}
@@ -1478,63 +1588,64 @@ command_temperature(const float   new_temperature,
 
 #ifdef BACKEND_SDL
 void
-draw(const char                  *cmdline,
-     const char                  *feedback,
-     TTF_Font                    *font,
-     const size_t                 font_size,
-     const enum InputMode         input_mode,
-     const char                  *net_host,
-     const bool                   no_glowcolor,
-     const bool                   paused,
-     const size_t                 statusbar_elems,
-     const enum StatusbarElement *statusbar_elem,
-     const bool                   th_vision,
-     const float                  tickrate,
-     const struct ToolOptions     tool_opts,
-     SDL_Renderer                *r,
-     const struct World           world,
-     const SDL_FRect              world_dst,
-     const char                  *world_name,
-     SDL_Texture                 *world_tx)
+draw(
+	const char                  *cmdline,
+	const char                  *feedback,
+	TTF_Font                    *font,
+	const size_t                 fontSize,
+	const enum InputMode         inputMode,
+	const char                  *netHost,
+	const bool                   noGlowcolor,
+	const bool                   paused,
+	const size_t                 statusbarElems,
+	const enum StatusbarElement *statusbarElem,
+	const bool                   thVision,
+	const float                  tickrate,
+	const struct ToolOptions     toolOpts,
+	SDL_Renderer                *r,
+	const struct World           world,
+	const SDL_FRect              worldDst,
+	const char                  *worldName,
+	SDL_Texture                 *worldTx)
 {
 	SDL_Color    bg;
 	char         cmdl[CMDL_SIZE];
-	size_t       cmdl_len = 0;
+	size_t       cmdlLen = 0;
 	SDL_FRect    cmdlr;
 	SDL_Surface *cmdls;
 	SDL_Texture *cmdlt;
 	SDL_Color    fg;
 	size_t       i;
 	char         sb[CMDLINE_SIZE];
-	size_t       sb_len = 0;
+	size_t       sbLen = 0;
 	SDL_FRect    sbr;
 	SDL_Surface *sbs;
 	SDL_Texture *sbt;
 	SDL_Window  *win;
-	int          win_w;
-	int          win_h;
+	int          winW;
+	int          winH;
 
 	cmdl[0] = '\0';
 	sb[0] = '\0';
 	win = SDL_GetRenderWindow(r);
-	SDL_GetWindowSize(win, &win_w, &win_h);
+	SDL_GetWindowSize(win, &winW, &winH);
 	sbr = (SDL_FRect) {
 		.x = 0,
-		.y = win_h - (font_size * 2),
+		.y = winH - (fontSize * 2),
 		.w = 0,
-		.h = font_size,
+		.h = fontSize,
 	};
 	cmdlr = (SDL_FRect) {
 		.x = 0,
 		.y = sbr.y + sbr.h,
 		.w = 0,
-		.h = font_size,
+		.h = fontSize,
 	};
 
 	SDL_SetRenderDrawColor(r, 0, 0, 0, SDL_ALPHA_OPAQUE);
 	SDL_RenderClear(r);
 
-	if (th_vision) {
+	if (thVision) {
 		bg.r = THERMAL_VISION_R;
 		bg.g = THERMAL_VISION_G;
 		bg.b = THERMAL_VISION_B;
@@ -1553,75 +1664,68 @@ draw(const char                  *cmdline,
 	SDL_SetRenderDrawColor(r, bg.r, bg.g, bg.b, bg.a);
 	SDL_RenderClear(r);
 
-	SDL_SetRenderTarget(r, world_tx);
+	SDL_SetRenderTarget(r, worldTx);
 	SDL_RenderClear(r);
-	render_world(no_glowcolor, r, th_vision, tool_opts, world);
+	renderWorld(noGlowcolor, r, thVision, toolOpts, world);
 	SDL_SetRenderTarget(r, NULL);
 
-	SDL_RenderTexture(r, world_tx, NULL, &world_dst);
+	SDL_RenderTexture(r, worldTx, NULL, &worldDst);
 
 	i = 0;
 	while (1) {
-		sb_len += write_statusbar_elem(&sb[sb_len],
-		                               CMDLINE_SIZE - sb_len,
-		                               net_host,
-		                               paused,
-		                               statusbar_elem[i],
-		                               th_vision,
-		                               tickrate,
-		                               tool_opts,
-		                               world_name);
+		sbLen += writeStatusbarElem(
+			&sb[sbLen],
+			CMDLINE_SIZE - sbLen,
+			netHost,
+			paused,
+			statusbarElem[i],
+			thVision,
+			tickrate,
+			toolOpts,
+			worldName);
 
 		i++;
-		if (i >= statusbar_elems) {
+		if (i >= statusbarElems) {
 			break;
 		}
 
-		sb_len += string_cat(sb,
-		                     CMDLINE_SIZE,
-		                     sb_len,
-		                     STATUSBAR_SEPARATOR);
+		sbLen += stringCat(sb, CMDLINE_SIZE, sbLen, STATUSBAR_SEPARATOR);
 	}
-	sbs = TTF_RenderText_LCD(font, sb, sb_len, fg, bg);
+	sbs = TTF_RenderText_LCD(font, sb, sbLen, fg, bg);
 	sbt = SDL_CreateTextureFromSurface(r, sbs);
 	sbr.w = sbt->w;
 	SDL_RenderTexture(r, sbt, NULL, &sbr);
 
-	switch (input_mode) {
+	switch (inputMode) {
 	case IM_NORMAL:
 		if (feedback != NULL) {
-			cmdl_len += string_cat(cmdl,
-			                       CMDL_SIZE,
-			                       cmdl_len,
-			                       feedback);
+			cmdlLen += stringCat(cmdl, CMDL_SIZE, cmdlLen, feedback);
 			break;
 		}
 
-		cmdl_len += write_tool_hint(&cmdl[cmdl_len],
-		                            CMDL_SIZE - cmdl_len,
-		                            tool_opts);
+		cmdlLen += writeToolHint(
+			&cmdl[cmdlLen],
+			CMDL_SIZE - cmdlLen,
+			toolOpts);
 		break;
 
 	case IM_COMMAND:
 		cmdl[0] = CMDLINE_INDICATOR;
-		cmdl_len += 1;
+		cmdlLen += 1;
 		cmdl[1] = '\0';
 
-		cmdl_len += string_cat(cmdl,
-		                       CMDL_SIZE,
-		                       cmdl_len,
-		                       cmdline);
+		cmdlLen += stringCat(cmdl, CMDL_SIZE, cmdlLen, cmdline);
 
-		cmdl[cmdl_len] = CMDLINE_CURSOR;
-		cmdl_len += 1;
-		cmdl[cmdl_len] = '\0';
+		cmdl[cmdlLen] = CMDLINE_CURSOR;
+		cmdlLen += 1;
+		cmdl[cmdlLen] = '\0';
 		break;
 	}
-	cmdls = TTF_RenderText_LCD(font, cmdl, cmdl_len, fg, bg);
+	cmdls = TTF_RenderText_LCD(font, cmdl, cmdlLen, fg, bg);
 	cmdlt = SDL_CreateTextureFromSurface(r, cmdls);
 	cmdlr.w = cmdlt->w;
-	if (cmdlr.w > win_w) {
-		cmdlr.x = win_w - cmdlr.w;
+	if (cmdlr.w > winW) {
+		cmdlr.x = winW - cmdlr.w;
 	}
 	SDL_RenderTexture(r, cmdlt, NULL, &cmdlr);
 
@@ -1636,170 +1740,181 @@ draw(const char                  *cmdline,
 #else
 
 void
-draw(const char                  *cmdline,
-     const size_t                 cmdline_len,
-     const size_t                 cmdline_shift,
-     char                        *display,
-     const size_t                 display_size,
-     const size_t                 dot_depth,
-     const char                  *feedback,
-     const enum InputMode         input_mode,
-     const char                  *net_host,
-     const bool                   no_color,
-     const bool                   no_glowcolor,
-     const bool                   paused,
-     const size_t                 statusbar_elems,
-     const enum StatusbarElement *statusbar_elem,
-     const float                  tickrate,
-     const bool                   th_vision,
-     const struct ToolOptions     tool_opts,
-     const int                    win_w,
-     const struct World           world,
-     const struct Rect            world_draw,
-     const int                    world_draw_space_w,
-     const int                    world_draw_space_h,
-     const char                  *world_name)
+draw(
+	const char                  *cmdline,
+	const size_t                 cmdlineLen,
+	const size_t                 cmdlineShift,
+	char                        *display,
+	const size_t                 displaySize,
+	const size_t                 dotDepth,
+	const char                  *feedback,
+	const enum InputMode         inputMode,
+	const char                  *netHost,
+	const bool                   noColor,
+	const bool                   noGlowcolor,
+	const bool                   paused,
+	const size_t                 statusbarElems,
+	const enum StatusbarElement *statusbarElem,
+	const float                  tickrate,
+	const bool                   thVision,
+	const struct ToolOptions     toolOpts,
+	const int                    winW,
+	const struct World           world,
+	const struct Rect            worldDraw,
+	const int                    worldDrawSpaceW,
+	const int                    worldDrawSpaceH,
+	const char                  *worldName)
 {
 	char   buf[BUF_SIZE];
-	size_t buf_len = 0;
-	size_t display_len = 0;
-	size_t feedback_len;
+	size_t bufLen = 0;
+	size_t displayLen = 0;
+	size_t feedbackLen;
 	size_t i;
-	size_t space_len = 0;
-	size_t st_bar_len = 0;
+	size_t spaceLen = 0;
+	size_t stBarLen = 0;
 
 	display[0] = '\0';
 
-	if (th_vision) {
+	if (thVision) {
 		buf[0] = '\0';
-		buf_len = 0;
-		buf_len += CSI_color_to_string(THERMAL_VISION_R,
-		                               THERMAL_VISION_G,
-		                               THERMAL_VISION_B,
-		                               false,
-		                               buf,
-		                               BUF_SIZE);
-		fwrite(buf, 1, buf_len, stdout);
+		bufLen = 0;
+		bufLen += CSI_colorToString(
+			THERMAL_VISION_R,
+			THERMAL_VISION_G,
+			THERMAL_VISION_B,
+			false,
+			buf,
+			BUF_SIZE);
+		fwrite(buf, 1, bufLen, stdout);
 	}
 
-	display_len += render_world(&display[display_len],
-	                            display_size - display_len,
-	                            dot_depth,
-	                            no_color,
-	                            no_glowcolor,
-	                            th_vision,
-	                            tool_opts,
-	                            world,
-	                            world_draw,
-	                            world_draw_space_w,
-	                            world_draw_space_h);
+	displayLen += renderWorld(
+		&display[displayLen],
+		displaySize - displayLen,
+		dotDepth,
+		noColor,
+		noGlowcolor,
+		thVision,
+		toolOpts,
+		world,
+		worldDraw,
+		worldDrawSpaceW,
+		worldDrawSpaceH);
 
-	display_len += string_cat(display,
-	                          display_size,
-	                          display_len,
-	                          CSI_FG_DEFAULT);
-	display_len += string_cat(display,
-	                          display_size,
-	                          display_len,
-	                          CSI_BG_DEFAULT);
+	displayLen += stringCat(
+		display,
+		displaySize,
+		displayLen,
+		CSI_FG_DEFAULT);
+	displayLen += stringCat(
+		display,
+		displaySize,
+		displayLen,
+		CSI_BG_DEFAULT);
 
-	st_bar_len = display_len;
+	stBarLen = displayLen;
 
 	i = 0;
 	while (1) {
-		display_len += write_statusbar_elem(&display[display_len],
-		                                    display_size - display_len,
-		                                    net_host,
-		                                    paused,
-		                                    statusbar_elem[i],
-		                                    th_vision,
-		                                    tickrate,
-		                                    tool_opts,
-		                                    world_name);
+		displayLen += writeStatusbarElem(
+			&display[displayLen],
+			displaySize - displayLen,
+			netHost,
+			paused,
+			statusbarElem[i],
+			thVision,
+			tickrate,
+			toolOpts,
+			worldName);
 
 		i++;
-		if (i >= statusbar_elems) {
+		if (i >= statusbarElems) {
 			break;
 		}
 
-		display_len += string_cat(display,
-		                          display_size,
-		                          display_len,
-		                          STATUSBAR_SEPARATOR);
+		displayLen += stringCat(
+			display,
+			displaySize,
+			displayLen,
+			STATUSBAR_SEPARATOR);
 	}
 
-	st_bar_len = display_len - st_bar_len;
+	stBarLen = displayLen - stBarLen;
 
-	space_len = win_w - st_bar_len;
-	memset(&display[display_len], ' ', space_len);
-	display_len += space_len;
+	spaceLen = winW - stBarLen;
+	memset(&display[displayLen], ' ', spaceLen);
+	displayLen += spaceLen;
 
-	switch (input_mode) {
+	switch (inputMode) {
 	case IM_NORMAL:
 		if (feedback != NULL) {
-			feedback_len = strlen(feedback);
-			if (feedback_len > (size_t) win_w) {
-				feedback_len -= feedback_len - win_w;
+			feedbackLen = strlen(feedback);
+			if (feedbackLen > (size_t) winW) {
+				feedbackLen -= feedbackLen - winW;
 			}
-			display_len += string_cat(display,
-			                          /* hack: */
-			                          display_len + feedback_len + 1,
-			                          display_len,
-			                          feedback);
-			space_len = win_w - feedback_len;
+			displayLen += stringCat(
+				display,
+				/* hack: */
+				displayLen + feedbackLen + 1,
+				displayLen,
+				feedback);
+			spaceLen = winW - feedbackLen;
 			break;
 		}
 
 		buf[0] = '\0';
-		buf_len = 0;
-		buf_len = write_tool_hint(buf, BUF_SIZE, tool_opts);
+		bufLen = 0;
+		bufLen = writeToolHint(buf, BUF_SIZE, toolOpts);
 
-		if (buf_len > (size_t) win_w) {
-			buf_len -= buf_len - win_w;
-			buf[buf_len] = '\0';
+		if (bufLen > (size_t) winW) {
+			bufLen -= bufLen - winW;
+			buf[bufLen] = '\0';
 		}
 
-		display_len += string_cat(display, display_size, display_len, buf);
+		displayLen += stringCat(display, displaySize, displayLen, buf);
 
-		space_len = win_w - buf_len;
+		spaceLen = winW - bufLen;
 		break;
 
 	case IM_COMMAND:
-		display[display_len] = CMDLINE_INDICATOR;
-		display_len += 1;
+		display[displayLen] = CMDLINE_INDICATOR;
+		displayLen += 1;
 
-		display_len += string_cat(display,
-		                          display_size,
-		                          display_len,
-		                          &cmdline[cmdline_shift]);
+		displayLen += stringCat(
+			display,
+			displaySize,
+			displayLen,
+			&cmdline[cmdlineShift]);
 
-		display[display_len] = CMDLINE_CURSOR;
-		display_len += 1;
+		display[displayLen] = CMDLINE_CURSOR;
+		displayLen += 1;
 
-		space_len = win_w - 1 - cmdline_len + cmdline_shift - 1;
+		spaceLen = winW - 1 - cmdlineLen + cmdlineShift - 1;
 		break;
 	}
 
-	memset(&display[display_len], ' ', space_len);
-	display_len += space_len;
+	memset(&display[displayLen], ' ', spaceLen);
+	displayLen += spaceLen;
 
-	display[display_len] = '\0';
+	display[displayLen] = '\0';
 
-	CSI_set_cursorpos(0, 0);
-	buf_len = 0;
-	while (buf_len < display_len) {
-		buf_len += fwrite(&display[buf_len],
-		                  1,
-		                  display_len - buf_len,
-		                  stdout);
+	CSI_setCursorpos(0, 0);
+	bufLen = 0;
+	while (bufLen < displayLen) {
+		bufLen += fwrite(
+			&display[bufLen],
+			1,
+			displayLen - bufLen,
+			stdout);
 	}
 }
 #endif /* BACKEND_SDL */
 
 struct Rgba
-get_normal_dot_color(const struct World world,
-                     const int          x,
-                     const int          y)
+getNormalDotColor(
+	const struct World world,
+	const int          x,
+	const int          y)
 {
 	struct Rgba a, b;
 
@@ -1831,9 +1946,10 @@ get_normal_dot_color(const struct World world,
 }
 
 struct Rgba
-get_normal_dot_color_simple(const struct World world,
-                            const int          x,
-                            const int          y)
+getNormalDotColorSimple(
+	const struct World world,
+	const int          x,
+	const int          y)
 {
 	struct Rgba ret;
 
@@ -1846,58 +1962,60 @@ get_normal_dot_color_simple(const struct World world,
 }
 
 struct Rgba
-get_thermal_dot_color(const struct World world,
-                      const int          x,
-                      const int          y)
+getThermalDotColor(
+	const struct World world,
+	const int          x,
+	const int          y)
 {
 	struct Rgba ret;
-	unsigned char vis_t;
+	unsigned char visT;
 
 	if (world.thermo[x][y] > (THERMAL_VISION_MIN_T + 255)) {
-		vis_t = 255;
+		visT = 255;
 	} else if (world.thermo[x][y] < THERMAL_VISION_MIN_T) {
-		vis_t = 0;
+		visT = 0;
 	} else {
-		vis_t = world.thermo[x][y] - THERMAL_VISION_MIN_T;
+		visT = world.thermo[x][y] - THERMAL_VISION_MIN_T;
 	}
 
-	ret.r = vis_t;
-	ret.g = vis_t;
-	ret.b = vis_t;
+	ret.r = visT;
+	ret.g = visT;
+	ret.b = visT;
 	ret.a = 255;
 
 	return ret;
 }
 
 void
-handle_advanced_command(const char            *cmd,
-                        const char            *arg,
+handleAdvancedCommand(
+	const char            *cmd,
+	const char            *arg,
 #ifdef BACKEND_SDL
-                        TTF_Font              *font,
-                        SDL_Renderer          *renderer,
-                        SDL_FRect             *world_dst,
-                        const size_t           world_scale,
-                        SDL_Texture          **world_tx,
+	TTF_Font              *font,
+	SDL_Renderer          *renderer,
+	SDL_FRect             *worldDst,
+	const size_t           worldScale,
+	SDL_Texture          **worldTx,
 #else
-                        const int              win_h,
-                        struct Rect           *world_draw,
-                        int                   *world_draw_space_w,
-                        int                   *world_draw_space_h,
+	const int              winH,
+	struct Rect           *worldDraw,
+	int                   *worldDrawSpaceW,
+	int                   *worldDrawSpaceH,
 #endif
-                        struct Client         *cl,
-                        const char            *cwd,
-                        char                 **feedback,
-                        NSecs                 *feedback_expiration,
-                        float                 *framerate,
-                        struct NetAddr        *na,
-                        const NSecs            now,
-                        size_t                *statusbar_elems,
-                        enum StatusbarElement *statusbar_elem,
-                        float                 *tickrate,
-                        struct ToolOptions    *tool_opts,
-                        int                   *win_w,
-                        struct World          *world,
-                        char                  *world_name)
+	struct Client         *cl,
+	const char            *cwd,
+	char                 **feedback,
+	NSecs                 *feedbackExpiration,
+	float                 *framerate,
+	struct NetAddr        *na,
+	const NSecs            now,
+	size_t                *statusbarElems,
+	enum StatusbarElement *statusbarElem,
+	float                 *tickrate,
+	struct ToolOptions    *toolOpts,
+	int                   *winW,
+	struct World          *world,
+	char                  *worldName)
 {
 	float         f = 0.0;
 	FILE         *file;
@@ -1907,13 +2025,16 @@ handle_advanced_command(const char            *cmd,
 
 	if (strcmp(cmd, CMD_BRUSH) == 0 ||
 	    strcmp(cmd, CMD_BRUSH_SHORT) == 0) {
-		tool_opts->sel_tool = TOOL_BRUSH;
-		if (MatFromString(arg, &tool_opts->brush_mat)) {
+		toolOpts->selTool = TOOL_BRUSH;
+		if (MatFromString(arg, &toolOpts->brushMat)) {
 			return;
 		}
 
-		set_feedback(feedback, feedback_expiration, now,
-		             "Material not recognized.");
+		setFeedback(
+			feedback,
+			feedbackExpiration,
+			now,
+			"Material not recognized.");
 	} else if (strcmp(cmd, CMD_BRUSHRADIUS) == 0 ||
 	           strcmp(cmd, CMD_BRUSHRADIUS_SHORT) == 0) {
 		errno = 0;
@@ -1921,31 +2042,34 @@ handle_advanced_command(const char            *cmd,
 
 		if (errno != 0 ||
 		    l < 0) {
-			set_feedback(feedback, feedback_expiration, now,
-			             "Number is invalid.");
+			setFeedback(
+				feedback,
+				feedbackExpiration,
+				now,
+				"Number is invalid.");
 		} else {
-			tool_opts->brush_radius = l;
+			toolOpts->brushRadius = l;
 		}
 	} else if (strcmp(cmd, CMD_CONNECT) == 0 ||
 	           strcmp(cmd, CMD_CONNECT_SHORT) == 0) {
-		command_disconnect_core(cl, na);
+		commandDisconnectCore(cl, na);
 
 		*na = NetAddrFromStr(arg);
-		command_connect(
+		commandConnect(
 #ifdef BACKEND_SDL
-		                font,
+			font,
 #else
 #endif
-		                cl,
-		                feedback,
-		                feedback_expiration,
-		                na,
-		                now,
-		                statusbar_elems,
-		                statusbar_elem,
-		                win_w,
-		                world,
-		                world_name);
+			cl,
+			feedback,
+			feedbackExpiration,
+			na,
+			now,
+			statusbarElems,
+			statusbarElem,
+			winW,
+			world,
+			worldName);
 	} else if (strcmp(cmd, CMD_ERASERRADIUS) == 0 ||
 	           strcmp(cmd, CMD_ERASERRADIUS_SHORT) == 0) {
 		errno = 0;
@@ -1953,10 +2077,13 @@ handle_advanced_command(const char            *cmd,
 
 		if (errno != 0 ||
 		    l < 0) {
-			set_feedback(feedback, feedback_expiration, now,
-			             "Number is invalid.");
+			setFeedback(
+				feedback,
+				feedbackExpiration,
+				now,
+				"Number is invalid.");
 		} else {
-			tool_opts->eraser_radius = l;
+			toolOpts->eraserRadius = l;
 		}
 	} else if (strcmp(cmd, CMD_FRAMERATE) == 0 ||
 	           strcmp(cmd, CMD_FRAMERATE_SHORT) == 0) {
@@ -1964,14 +2091,16 @@ handle_advanced_command(const char            *cmd,
 		f = strtof(arg, NULL);
 
 		if (errno != 0) {
-			set_feedback(feedback, feedback_expiration, now,
-			             "Number is invalid.");
+			setFeedback(
+				feedback,
+				feedbackExpiration,
+				now,
+				"Number is invalid.");
 			return;
 		}
 
 		if (f <= 0.0) {
-			set_feedback(feedback, feedback_expiration, now,
-			             "No.");
+			setFeedback(feedback, feedbackExpiration, now, "No.");
 			return;
 		}
 
@@ -1979,114 +2108,138 @@ handle_advanced_command(const char            *cmd,
 	} else if (strcmp(cmd, CMD_LOAD) == 0 ||
 	           strcmp(cmd, CMD_LOAD_SHORT) == 0) {
 		if (strlen(arg) > WORLDNAME_MAXLEN) {
-			set_feedback(feedback, feedback_expiration, now,
-			             "World name too long.");
+			setFeedback(
+				feedback,
+				feedbackExpiration,
+				now,
+				"World name too long.");
 			return;
 		}
 
-		command_disconnect_core(cl, na);
+		commandDisconnectCore(cl, na);
 
-		command_load_core(cl, cwd, na, &tempworld, world_name);
+		commandLoadCore(cl, cwd, na, &tempworld, worldName);
 		if (0 == tempworld.w ||
 		    0 == tempworld.h) {
-			set_feedback(feedback, feedback_expiration, now,
-			             "World could not be loaded.");
+			setFeedback(
+				feedback,
+				feedbackExpiration,
+				now,
+				"World could not be loaded.");
 			return;
 		}
 		WorldFree(world);
 		*world = tempworld;
 
-		string_copy(world_name, WORLDNAME_SIZE, arg);
+		stringCopy(worldName, WORLDNAME_SIZE, arg);
 
-		handle_statusbar_resize(
+		handleStatusbarResize(
 #ifdef BACKEND_SDL
-		                        font,
+			font,
 #endif
-		                        na->host,
-		                        statusbar_elems,
-		                        statusbar_elem,
-		                        *win_w,
-		                        world_name);
+			na->host,
+			statusbarElems,
+			statusbarElem,
+			*winW,
+			worldName);
 
-		handle_world_resize(
+		handleWorldResize(
 #ifdef BACKEND_SDL
-		                    renderer,
-		                    world_dst,
-		                    world_scale,
-		                    world_tx,
+			renderer,
+			worldDst,
+			worldScale,
+			worldTx,
 #else
-		                    *win_w,
-		                    win_h,
-		                    world_draw,
-		                    world_draw_space_w,
-		                    world_draw_space_h,
+			*winW,
+			winH,
+			worldDraw,
+			worldDrawSpaceW,
+			worldDrawSpaceH,
 #endif
-		                    tool_opts,
-		                    *world);
+			toolOpts,
+			*world);
 	} else if (strcmp(cmd, CMD_MAT) == 0 ||
 	           strcmp(cmd, CMD_MAT_SHORT) == 0) {
-		switch (tool_opts->sel_tool) {
+		switch (toolOpts->selTool) {
 		case TOOL_BRUSH:
-			if (MatFromString(arg, &tool_opts->brush_mat)) {
+			if (MatFromString(arg, &toolOpts->brushMat)) {
 				return;
 			}
 
-			set_feedback(feedback, feedback_expiration, now,
-			             "Material not recognized.");
+			setFeedback(
+				feedback,
+				feedbackExpiration,
+				now,
+				"Material not recognized.");
 			break;
 
 		case TOOL_SPAWNER:
-			if (MatFromString(arg, &tool_opts->spawner_mat)) {
+			if (MatFromString(arg, &toolOpts->spawnerMat)) {
 				return;
 			}
 
-			set_feedback(feedback, feedback_expiration, now,
-			             "Material not recognized.");
+			setFeedback(
+				feedback,
+				feedbackExpiration,
+				now,
+				"Material not recognized.");
 			break;
 
 		case TOOL_ERASER:
 		case TOOL_HEATER:
 		case TOOL_COOLER:
 		case TOOL_COUNT:
-			set_feedback(feedback, feedback_expiration, now,
-			             "Unsupported tool selected.");
+			setFeedback(
+				feedback,
+				feedbackExpiration,
+				now,
+				"Unsupported tool selected.");
 			break;
 		}
 	} else if (strcmp(cmd, CMD_SAVE) == 0 ||
 	           strcmp(cmd, CMD_SAVE_SHORT) == 0) {
 		if (strlen(arg) > WORLDNAME_MAXLEN) {
-			set_feedback(feedback, feedback_expiration, now,
-			             "World name too long.");
+			setFeedback(
+				feedback,
+				feedbackExpiration,
+				now,
+				"World name too long.");
 			return;
 		}
 
-		command_save_core(cwd, *world, arg);
-		set_feedback(feedback, feedback_expiration, now, "World saved");
+		commandSaveCore(cwd, *world, arg);
+		setFeedback(feedback, feedbackExpiration, now, "World saved");
 
-		string_copy(world_name, WORLDNAME_SIZE, arg);
-		handle_statusbar_resize(
+		stringCopy(worldName, WORLDNAME_SIZE, arg);
+		handleStatusbarResize(
 #ifdef BACKEND_SDL
-		                        font,
+			font,
 #endif
-		                        na->host,
-		                        statusbar_elems,
-		                        statusbar_elem,
-		                        *win_w,
-		                        world_name);
+			na->host,
+			statusbarElems,
+			statusbarElem,
+			*winW,
+			worldName);
 	} else if (strcmp(cmd, CMD_SPAWNER) == 0 ||
 	           strcmp(cmd, CMD_SPAWNER_SHORT) == 0) {
-		tool_opts->sel_tool = TOOL_SPAWNER;
-		if (MatFromString(arg, &tool_opts->spawner_mat)) {
+		toolOpts->selTool = TOOL_SPAWNER;
+		if (MatFromString(arg, &toolOpts->spawnerMat)) {
 			return;
 		}
 
-		set_feedback(feedback, feedback_expiration, now,
-		             "Material not recognized.");
+		setFeedback(
+			feedback,
+			feedbackExpiration,
+			now,
+			"Material not recognized.");
 	} else if (strcmp(cmd, CMD_SPAWNTEMPERATURE) == 0 ||
 	           strcmp(cmd, CMD_SPAWNTEMPERATURE_SHORT) == 0) {
 		if (NULL != na->host) {
-			set_feedback(feedback, feedback_expiration, now,
-				     FEEDBACK_FEATURE_DISABLED_NET);
+			setFeedback(
+				feedback,
+				feedbackExpiration,
+				now,
+				FEEDBACK_FEATURE_DISABLED_NET);
 			return;
 		}
 
@@ -2094,16 +2247,22 @@ handle_advanced_command(const char            *cmd,
 		f = strtof(arg, NULL);
 
 		if (errno != 0) {
-			set_feedback(feedback, feedback_expiration, now,
-			             "Number is invalid.");
+			setFeedback(
+				feedback,
+				feedbackExpiration,
+				now,
+				"Number is invalid.");
 		} else {
-			tool_opts->spawn_temperature = f + CELSIUS_TO_KELVIN;
+			toolOpts->spawnTemperature = f + CELSIUS_TO_KELVIN;
 		}
 	} else if (strcmp(cmd, CMD_SPAWNTEMPERATUREK) == 0 ||
 	           strcmp(cmd, CMD_SPAWNTEMPERATUREK_SHORT) == 0) {
 		if (NULL != na->host) {
-			set_feedback(feedback, feedback_expiration, now,
-				     FEEDBACK_FEATURE_DISABLED_NET);
+			setFeedback(
+				feedback,
+				feedbackExpiration,
+				now,
+				FEEDBACK_FEATURE_DISABLED_NET);
 			return;
 		}
 
@@ -2111,16 +2270,22 @@ handle_advanced_command(const char            *cmd,
 		f = strtof(arg, NULL);
 
 		if (errno != 0) {
-			set_feedback(feedback, feedback_expiration, now,
-			             "Number is invalid.");
+			setFeedback(
+				feedback,
+				feedbackExpiration,
+				now,
+				"Number is invalid.");
 		} else {
-			tool_opts->spawn_temperature = f;
+			toolOpts->spawnTemperature = f;
 		}
 	} else if (strcmp(cmd, CMD_TEMPERATURE) == 0 ||
 	           strcmp(cmd, CMD_TEMPERATURE_SHORT) == 0) {
 		if (NULL != na->host) {
-			set_feedback(feedback, feedback_expiration, now,
-				     FEEDBACK_FEATURE_DISABLED_NET);
+			setFeedback(
+				feedback,
+				feedbackExpiration,
+				now,
+				FEEDBACK_FEATURE_DISABLED_NET);
 			return;
 		}
 
@@ -2128,16 +2293,22 @@ handle_advanced_command(const char            *cmd,
 		f = strtof(arg, NULL);
 
 		if (errno != 0) {
-			set_feedback(feedback, feedback_expiration, now,
-			             "Number is invalid.");
+			setFeedback(
+				feedback,
+				feedbackExpiration,
+				now,
+				"Number is invalid.");
 		} else {
-			command_temperature(f + CELSIUS_TO_KELVIN, world);
+			commandTemperature(f + CELSIUS_TO_KELVIN, world);
 		}
 	} else if (strcmp(cmd, CMD_TEMPERATUREK) == 0 ||
 	           strcmp(cmd, CMD_TEMPERATUREK_SHORT) == 0) {
 		if (NULL != na->host) {
-			set_feedback(feedback, feedback_expiration, now,
-				     FEEDBACK_FEATURE_DISABLED_NET);
+			setFeedback(
+				feedback,
+				feedbackExpiration,
+				now,
+				FEEDBACK_FEATURE_DISABLED_NET);
 			return;
 		}
 
@@ -2145,10 +2316,13 @@ handle_advanced_command(const char            *cmd,
 		f = strtof(arg, NULL);
 
 		if (errno != 0) {
-			set_feedback(feedback, feedback_expiration, now,
-			             "Number is invalid.");
+			setFeedback(
+				feedback,
+				feedbackExpiration,
+				now,
+				"Number is invalid.");
 		} else {
-			command_temperature(f, world);
+			commandTemperature(f, world);
 		}
 	} else if (strcmp(cmd, CMD_THERMORADIUS) == 0 ||
 	           strcmp(cmd, CMD_THERMORADIUS_SHORT) == 0) {
@@ -2157,10 +2331,13 @@ handle_advanced_command(const char            *cmd,
 
 		if (errno != 0 ||
 		    l < 0) {
-			set_feedback(feedback, feedback_expiration, now,
-			             "Number is invalid.");
+			setFeedback(
+				feedback,
+				feedbackExpiration,
+				now,
+				"Number is invalid.");
 		} else {
-			tool_opts->thermo_radius = l;
+			toolOpts->thermoRadius = l;
 		}
 	} else if (strcmp(cmd, CMD_THERMORATE) == 0 ||
 	           strcmp(cmd, CMD_THERMORATE_SHORT) == 0) {
@@ -2168,22 +2345,31 @@ handle_advanced_command(const char            *cmd,
 		f = strtof(arg, NULL);
 
 		if (errno != 0) {
-			set_feedback(feedback, feedback_expiration, now,
-			             "Number is invalid.");
+			setFeedback(
+				feedback,
+				feedbackExpiration,
+				now,
+				"Number is invalid.");
 			return;
 		}
 
 		if (f == 0.0) {
-			set_feedback(feedback, feedback_expiration, now,
-			             "That's dumb, but okay.");
+			setFeedback(
+				feedback,
+				feedbackExpiration,
+				now,
+				"That's dumb, but okay.");
 		}
 
-		tool_opts->thermo_rate = f;
+		toolOpts->thermoRate = f;
 	} else if (strcmp(cmd, CMD_TICKRATE) == 0 ||
 	           strcmp(cmd, CMD_TICKRATE_SHORT) == 0) {
 		if (NULL != na->host) {
-			set_feedback(feedback, feedback_expiration, now,
-				     FEEDBACK_FEATURE_DISABLED_NET);
+			setFeedback(
+				feedback,
+				feedbackExpiration,
+				now,
+				FEEDBACK_FEATURE_DISABLED_NET);
 			return;
 		}
 
@@ -2191,46 +2377,53 @@ handle_advanced_command(const char            *cmd,
 		f = strtof(arg, NULL);
 
 		if (errno != 0) {
-			set_feedback(feedback, feedback_expiration, now,
-			             "Number is invalid.");
+			setFeedback(
+				feedback,
+				feedbackExpiration,
+				now,
+				"Number is invalid.");
 			return;
 		}
 
 		if (f <= 0.0) {
-			set_feedback(feedback, feedback_expiration, now,
-			             "No.");
+			setFeedback(feedback, feedbackExpiration, now, "No.");
 			return;
 		}
 
 		*tickrate = f;
 	} else {
-		set_feedback(feedback, feedback_expiration, now,
-		             "Command not recognized.");
+		setFeedback(
+			feedback,
+			feedbackExpiration,
+			now,
+			"Command not recognized.");
 	}
 }
 
 bool
-handle_args(int                  argc,
-            char               **argv,
+handleArgs(
+	int                  argc,
+	char               **argv,
 #ifdef BACKEND_SDL
-            char               **font_path,
-            size_t              *font_size,
-            size_t              *world_scale,
+	char               **fontPath,
+	size_t              *fontSize,
+	size_t              *worldScale,
 #else
-            bool                *no_color,
+	bool                *noColor,
 #endif
-            bool                *autosave_all,
-            bool                *autosave_none,
-            float               *framerate,
-            struct NetAddr      *na,
-            bool                *no_glowcolor,
-            float               *tickrate,
-            struct ToolOptions  *tool_opts,
-            char               **world_init_path)
+	bool                *autosaveAll,
+	bool                *autosaveNone,
+	float               *framerate,
+	struct NetAddr      *na,
+	bool                *noGlowcolor,
+	float               *tickrate,
+	struct ToolOptions  *toolOpts,
+	char               **worldInitPath)
 {
 	float f;
 	int   i;
-	char  key_pause[8] = "Space";
+	char  keyPause[8] = "Space";
+	bool  ok = false;
 
 	for (i = 1; i < argc; i++) {
 		if (strcmp(argv[i], FLAG_ABOUT_SHORT) == 0 ||
@@ -2239,19 +2432,22 @@ handle_args(int                  argc,
 			return false;
 		} else if (strcmp(argv[i], FLAG_AUTOSAVE_ALL) == 0 ||
 		           strcmp(argv[i], FLAG_AUTOSAVE_ALL_SHORT) == 0) {
-			*autosave_all = true;
+			*autosaveAll = true;
 		} else if (strcmp(argv[i], FLAG_AUTOSAVE_NONE) == 0 ||
 		           strcmp(argv[i], FLAG_AUTOSAVE_NONE_SHORT) == 0) {
-			*autosave_none = true;
+			*autosaveNone = true;
 		} else if (strcmp(argv[i], FLAG_BRUSHRADIUS) == 0 ||
 		           strcmp(argv[i], FLAG_BRUSHRADIUS_SHORT) == 0) {
-			if (!handleFlagNumberArg(argc, argv,
-			                            &i,
-			                            &f,
-			                            NR_NOT_NEGATIVE)) {
+			ok = handleFlagNumberArg(
+				argc,
+				argv,
+				&i,
+				&f,
+				NR_NOT_NEGATIVE);
+			if (!ok) {
 				return false;
 			}
-			tool_opts->brush_radius = f;
+			toolOpts->brushRadius = f;
 		} else if (strcmp(argv[i], FLAG_CONNECT) == 0 ||
 		           strcmp(argv[i], FLAG_CONNECT_SHORT) == 0) {
 			if (!checkFlagArg(argc, argv, i)) {
@@ -2261,19 +2457,25 @@ handle_args(int                  argc,
 			*na = NetAddrFromStr(argv[i]);
 		} else if (strcmp(argv[i], FLAG_ERASERRADIUS) == 0 ||
 		           strcmp(argv[i], FLAG_ERASERRADIUS_SHORT) == 0) {
-			if (!handleFlagNumberArg(argc, argv,
-			                            &i,
-			                            &f,
-			                            NR_NOT_NEGATIVE)) {
+			ok = handleFlagNumberArg(
+				argc,
+				argv,
+				&i,
+				&f,
+				NR_NOT_NEGATIVE);
+			if (!ok) {
 				return false;
 			}
-			tool_opts->eraser_radius = f;
+			toolOpts->eraserRadius = f;
 		} else if (strcmp(argv[i], FLAG_FRAMERATE) == 0 ||
 		           strcmp(argv[i], FLAG_FRAMERATE_SHORT) == 0) {
-			if (!handleFlagNumberArg(argc, argv,
-			                            &i,
-			                            &f,
-			                            NR_POSITIVE)) {
+			ok = handleFlagNumberArg(
+				argc,
+				argv,
+				&i,
+				&f,
+				NR_POSITIVE);
+			if (!ok) {
 				return false;
 			}
 			*framerate = f;
@@ -2281,70 +2483,74 @@ handle_args(int                  argc,
 		           strcmp(argv[i], FLAG_HELP_SHORT) == 0) {
 			printf(APP_HELP, argv[0]);
 
-			printf(APP_HELP_FLAGS,
-			       STD_BRUSH_RADIUS,
-			       0, UINT16_MAX,
-			       STD_NET_PORT,
-			       STD_ERASER_RADIUS,
-			       STD_FRAMERATE,
-			       CELSIUS_TO_KELVIN,
-			       STD_SPAWN_TEMPERATURE,
-			       STD_THERMO_RADIUS,
-			       STD_THERMO_RATE,
-			       STD_TICKRATE);
+			printf(
+				APP_HELP_FLAGS,
+				STD_BRUSH_RADIUS,
+				0, UINT16_MAX,
+				STD_NET_PORT,
+				STD_ERASER_RADIUS,
+				STD_FRAMERATE,
+				CELSIUS_TO_KELVIN,
+				STD_SPAWN_TEMPERATURE,
+				STD_THERMO_RADIUS,
+				STD_THERMO_RATE,
+				STD_TICKRATE);
 
 #ifdef BACKEND_SDL
-			printf(APP_HELP_FLAGS_SDL,
-			       STD_FONT_SIZE,
-			       MAX_FONT_SIZE,
-			       STD_WORLD_SCALE);
+			printf(
+				APP_HELP_FLAGS_SDL,
+				STD_FONT_SIZE,
+				MAX_FONT_SIZE,
+				STD_WORLD_SCALE);
 #else
 			printf(APP_HELP_FLAGS_TERMINAL);
 #endif
 
 			if (KEY_PAUSE != ' ') {
-				key_pause[0] = KEY_PAUSE;
-				key_pause[1] = '\0';
+				keyPause[0] = KEY_PAUSE;
+				keyPause[1] = '\0';
 			}
-			printf(APP_HELP_KEYBINDS,
-			       KEY_QUIT,
-			       KEY_USE,
-			       KEY_SWITCH_VISION,
-			       THERMAL_VISION_MIN_T - CELSIUS_TO_KELVIN,
-			       THERMAL_VISION_MIN_T - CELSIUS_TO_KELVIN + 255,
-			       KEY_PREVIOUS_MAT,
-			       KEY_FIRST_MAT,
-			       KEY_NEXT_MAT,
-			       KEY_LAST_MAT,
-			       KEY_BRUSH,
-			       KEY_SPAWNER,
-			       KEY_ERASER,
-			       KEY_HEATER,
-			       KEY_COOLER,
-			       KEY_LEFT,
-			       KEY_LEFT_MAX,
-			       KEY_DOWN,
-			       KEY_DOWN_MAX,
-			       KEY_UP,
-			       KEY_UP_MAX,
-			       KEY_RIGHT,
-			       KEY_RIGHT_MAX,
-			       KEY_RADIUS_DOWN,
-			       KEY_RADIUS_MIN,
-			       KEY_RADIUS_UP,
-			       KEY_RADIUS_MAX,
-			       KEY_SIMSPEED_DOWN,
-			       KEY_SIMSPEED_MIN,
-			       KEY_SIMSPEED_UP,
-			       KEY_SIMSPEED_MAX,
-			       KEY_CMD,
-			       key_pause);
+			printf(
+				APP_HELP_KEYBINDS,
+				KEY_QUIT,
+				KEY_USE,
+				KEY_SWITCH_VISION,
+				THERMAL_VISION_MIN_T - CELSIUS_TO_KELVIN,
+				THERMAL_VISION_MIN_T - CELSIUS_TO_KELVIN + 255,
+				KEY_PREVIOUS_MAT,
+				KEY_FIRST_MAT,
+				KEY_NEXT_MAT,
+				KEY_LAST_MAT,
+				KEY_BRUSH,
+				KEY_SPAWNER,
+				KEY_ERASER,
+				KEY_HEATER,
+				KEY_COOLER,
+				KEY_LEFT,
+				KEY_LEFT_MAX,
+				KEY_DOWN,
+				KEY_DOWN_MAX,
+				KEY_UP,
+				KEY_UP_MAX,
+				KEY_RIGHT,
+				KEY_RIGHT_MAX,
+				KEY_RADIUS_DOWN,
+				KEY_RADIUS_MIN,
+				KEY_RADIUS_UP,
+				KEY_RADIUS_MAX,
+				KEY_SIMSPEED_DOWN,
+				KEY_SIMSPEED_MIN,
+				KEY_SIMSPEED_UP,
+				KEY_SIMSPEED_MAX,
+				KEY_CMD,
+				keyPause);
 
-			printf(APP_HELP_COMMANDS,
-			       STD_NET_HOST,
-			       STD_NET_PORT,
-			       WORLDNAME_MAXLEN,
-			       WORLDNAME_MAXLEN);
+			printf(
+				APP_HELP_COMMANDS,
+				STD_NET_HOST,
+				STD_NET_PORT,
+				WORLDNAME_MAXLEN,
+				WORLDNAME_MAXLEN);
 
 			printf(APP_HELP_MATERIALS);
 			for (i = 0; i < MAT_COUNT; i++) {
@@ -2359,41 +2565,53 @@ handle_args(int                  argc,
 				return false;
 			}
 			i++;
-			*world_init_path = argv[i];
+			*worldInitPath = argv[i];
 		} else if (strcmp(argv[i], FLAG_NOGLOWCOLOR) == 0 ||
 		           strcmp(argv[i], FLAG_NOGLOWCOLOR_SHORT) == 0) {
-			*no_glowcolor = true;
+			*noGlowcolor = true;
 		} else if (strcmp(argv[i], FLAG_SPAWNTEMPERATURE) == 0 ||
 		           strcmp(argv[i], FLAG_SPAWNTEMPERATURE_SHORT) == 0) {
-			if (!handleFlagNumberArg(argc, argv,
-			                            &i,
-			                            &tool_opts->spawn_temperature,
-			                            NR_NOT_NEGATIVE)) {
+			ok = handleFlagNumberArg(
+				argc,
+				argv,
+				&i,
+				&toolOpts->spawnTemperature,
+				NR_NOT_NEGATIVE);
+			if (!ok) {
 				return false;
 			}
 		} else if (strcmp(argv[i], FLAG_THERMORADIUS) == 0 ||
 		           strcmp(argv[i], FLAG_THERMORADIUS_SHORT) == 0) {
-			if (!handleFlagNumberArg(argc, argv,
-			                            &i,
-			                            &f,
-			                            NR_NOT_NEGATIVE)) {
+			ok = handleFlagNumberArg(
+				argc,
+				argv,
+				&i,
+				&f,
+				NR_NOT_NEGATIVE);
+			if (!ok) {
 				return false;
 			}
-			tool_opts->thermo_radius = f;
+			toolOpts->thermoRadius = f;
 		} else if (strcmp(argv[i], FLAG_THERMORATE) == 0 ||
 		           strcmp(argv[i], FLAG_THERMORATE_SHORT) == 0) {
-			if (!handleFlagNumberArg(argc, argv,
-			                            &i,
-			                            &tool_opts->thermo_rate,
-			                            NR_NOT_NEGATIVE)) {
+			ok = handleFlagNumberArg(
+				argc,
+				argv,
+				&i,
+				&toolOpts->thermoRate,
+				NR_NOT_NEGATIVE);
+			if (!ok) {
 				return false;
 			}
 		} else if (strcmp(argv[i], FLAG_TICKRATE) == 0 ||
 		           strcmp(argv[i], FLAG_TICKRATE_SHORT) == 0) {
-			if (!handleFlagNumberArg(argc, argv,
-			                            &i,
-			                            tickrate,
-			                            NR_POSITIVE)) {
+			ok = handleFlagNumberArg(
+				argc,
+				argv,
+				&i,
+				tickrate,
+				NR_POSITIVE);
+			if (!ok) {
 				return false;
 			}
 		} else if (strcmp(argv[i], FLAG_VERSION_SHORT) == 0 ||
@@ -2407,38 +2625,47 @@ handle_args(int                  argc,
 				return false;
 			}
 			i++;
-			*font_path = argv[i];
+			*fontPath = argv[i];
 		} else if (strcmp(argv[i], FLAG_FONT_SIZE_SHORT) == 0 ||
 		           strcmp(argv[i], FLAG_FONT_SIZE) == 0) {
-			if (!handleFlagNumberArg(argc, argv,
-			                            &i,
-			                            &f,
-			                            NR_POSITIVE)) {
+			ok = handleFlagNumberArg(
+				argc,
+				argv,
+				&i,
+				&f,
+				NR_POSITIVE);
+			if (!ok) {
 				return false;
 			}
 			if (f > MAX_FONT_SIZE) {
-				printf("The given font size is too high and was capped\n");
+				printf(
+					"The given font size is too high "
+					"and was capped\n");
 				f = MAX_FONT_SIZE;
 			}
-			*font_size = f;
+			*fontSize = f;
 		} else if (strcmp(argv[i], FLAG_WORLD_SCALE_SHORT) == 0 ||
 		           strcmp(argv[i], FLAG_WORLD_SCALE) == 0) {
-			if (!handleFlagNumberArg(argc, argv,
-			                            &i,
-			                            &f,
-			                            NR_POSITIVE)) {
+			ok = handleFlagNumberArg(
+				argc,
+				argv,
+				&i,
+				&f,
+				NR_POSITIVE);
+			if (!ok) {
 				return false;
 			}
-			*world_scale = f;
+			*worldScale = f;
 #else
 		} else if (strcmp(argv[i], FLAG_NOCOLOR) == 0 ||
 		           strcmp(argv[i], FLAG_NOCOLOR_SHORT) == 0) {
-			*no_color = true;
+			*noColor = true;
 #endif
 		} else {
-			fprintf(stderr,
-			        "Argument \"%s\" is not recognized\n",
-			        argv[i]);
+			fprintf(
+				stderr,
+				"Argument \"%s\" is not recognized\n",
+				argv[i]);
 			return false;
 		}
 	}
@@ -2447,69 +2674,72 @@ handle_args(int                  argc,
 }
 
 void
-handle_autosave(const bool          autosave_all,
-                const bool          autosave_none,
-                const char         *cwd,
-                NSecs              *last_autosave,
-                const NSecs         now,
-                const struct World  world,
-                const char         *world_name)
+handleAutosave(
+	const bool          autosaveAll,
+	const bool          autosaveNone,
+	const char         *cwd,
+	NSecs              *lastAutosave,
+	const NSecs         now,
+	const struct World  world,
+	const char         *worldName)
 {
-	if (!autosave_none &&
-	    (autosave_all ||
-	     strcmp(world_name, WORLDNAME_NEW) == 0)) {
-		*last_autosave = now;
-		command_save_core(cwd, world, world_name);
+	if (!autosaveNone &&
+	    (autosaveAll ||
+	     strcmp(worldName, WORLDNAME_NEW) == 0)) {
+		*lastAutosave = now;
+		commandSaveCore(cwd, world, worldName);
 	}
 }
 
 void
-handle_cmdline_shift(const size_t          cmdline_len,
-                     size_t               *cmdline_shift,
-                     const int             win_w)
+handleCmdlineShift(
+	const size_t          cmdlineLen,
+	size_t               *cmdlineShift,
+	const int             winW)
 {
-	if (1 + cmdline_len + 1 > (size_t) win_w) {
-		*cmdline_shift = 1 + cmdline_len + 1 - win_w;
+	if (1 + cmdlineLen + 1 > (size_t) winW) {
+		*cmdlineShift = 1 + cmdlineLen + 1 - winW;
 	} else {
-		*cmdline_shift = 0;
+		*cmdlineShift = 0;
 	}
 }
 
 void
-handle_command(char                  *cmdline,
-               const size_t           cmdline_len,
+handleCommand(
+	char                  *cmdline,
+	const size_t           cmdlineLen,
 #ifdef BACKEND_SDL
-               TTF_Font              *font,
-               SDL_Renderer          *renderer,
-               const size_t           world_area_w,
-               const size_t           world_area_h,
-               SDL_FRect             *world_dst,
-               const size_t           world_scale,
-               SDL_Texture          **world_tx,
+	TTF_Font              *font,
+	SDL_Renderer          *renderer,
+	const size_t           worldAreaW,
+	const size_t           worldAreaH,
+	SDL_FRect             *worldDst,
+	const size_t           worldScale,
+	SDL_Texture          **worldTx,
 #else
-               const int              win_h,
-               struct Rect           *world_draw,
-               int                   *world_draw_space_w,
-               int                   *world_draw_space_h,
+	const int              winH,
+	struct Rect           *worldDraw,
+	int                   *worldDrawSpaceW,
+	int                   *worldDrawSpaceH,
 #endif
-               bool                  *active,
-               struct Client         *cl,
-               const char            *cwd,
-               char                 **feedback,
-               NSecs                 *feedback_expiration,
-               float                 *framerate,
-               struct NetAddr        *na,
-               bool                  *no_glowcolor,
-               const NSecs            now,
-               bool                  *paused,
-               size_t                *statusbar_elems,
-               enum StatusbarElement *statusbar_elem,
-               bool                  *th_vision,
-               float                 *tickrate,
-               struct ToolOptions    *tool_opts,
-               int                   *win_w,
-               struct World          *world,
-               char                  *world_name)
+	bool                  *active,
+	struct Client         *cl,
+	const char            *cwd,
+	char                 **feedback,
+	NSecs                 *feedbackExpiration,
+	float                 *framerate,
+	struct NetAddr        *na,
+	bool                  *noGlowcolor,
+	const NSecs            now,
+	bool                  *paused,
+	size_t                *statusbarElems,
+	enum StatusbarElement *statusbarElem,
+	bool                  *thVision,
+	float                 *tickrate,
+	struct ToolOptions    *toolOpts,
+	int                   *winW,
+	struct World          *world,
+	char                  *worldName)
 {
 	char buf1[BUF_SIZE];
 	char buf2[BUF_SIZE];
@@ -2518,228 +2748,227 @@ handle_command(char                  *cmdline,
 	buf1[0] = '\0';
 	buf2[0] = '\0';
 
-	for (i = 0; i < cmdline_len; i++) {
+	for (i = 0; i < cmdlineLen; i++) {
 		switch (cmdline[i]) {
 		case ' ':
 			cmdline[i] = '\0';
-			string_cat(buf1, BUF_SIZE, 0, cmdline);
+			stringCat(buf1, BUF_SIZE, 0, cmdline);
 			cmdline[i] = ' ';
-			string_cat(buf2, BUF_SIZE, 0, &cmdline[i + 1]);
+			stringCat(buf2, BUF_SIZE, 0, &cmdline[i + 1]);
 
-			handle_advanced_command(buf1, buf2,
+			handleAdvancedCommand(
+				buf1,
+				buf2,
 #ifdef BACKEND_SDL
-			                        font,
-			                        renderer,
-			                        world_dst,
-			                        world_scale,
-			                        world_tx,
+				font,
+				renderer,
+				worldDst,
+				worldScale,
+				worldTx,
 #else
-			                        win_h,
-			                        world_draw,
-			                        world_draw_space_w,
-			                        world_draw_space_h,
+				winH,
+				worldDraw,
+				worldDrawSpaceW,
+				worldDrawSpaceH,
 #endif
-			                        cl,
-			                        cwd,
-			                        feedback,
-			                        feedback_expiration,
-			                        framerate,
-			                        na,
-			                        now,
-			                        statusbar_elems,
-			                        statusbar_elem,
-			                        tickrate,
-			                        tool_opts,
-			                        win_w,
-			                        world,
-			                        world_name);
+				cl,
+				cwd,
+				feedback,
+				feedbackExpiration,
+				framerate,
+				na,
+				now,
+				statusbarElems,
+				statusbarElem,
+				tickrate,
+				toolOpts,
+				winW,
+				world,
+				worldName);
 			return;
 			break;
 
 		case '\n':
 		case '\r':
 		case '\0':
-			i = cmdline_len;
+			i = cmdlineLen;
 			break;
 		}
 	}
 
-	handle_simple_command(cmdline,
+	handleSimpleCommand(
+		cmdline,
 #ifdef BACKEND_SDL
-	                      font,
-	                      renderer,
-	                      world_area_w,
-	                      world_area_h,
-	                      world_dst,
-	                      world_scale,
-	                      world_tx,
+		font,
+		renderer,
+		worldAreaW,
+		worldAreaH,
+		worldDst,
+		worldScale,
+		worldTx,
 #else
-	                      win_h,
-	                      world_draw,
-	                      world_draw_space_w,
-	                      world_draw_space_h,
+		winH,
+		worldDraw,
+		worldDrawSpaceW,
+		worldDrawSpaceH,
 #endif
-	                      active,
-	                      cl,
-	                      cwd,
-	                      feedback,
-	                      feedback_expiration,
-	                      framerate,
-	                      na,
-	                      no_glowcolor,
-	                      now,
-	                      paused,
-	                      statusbar_elems,
-	                      statusbar_elem,
-	                      th_vision,
-	                      tickrate,
-	                      tool_opts,
-	                      win_w,
-	                      world,
-	                      world_name);
+		active,
+		cl,
+		cwd,
+		feedback,
+		feedbackExpiration,
+		framerate,
+		na,
+		noGlowcolor,
+		now,
+		paused,
+		statusbarElems,
+		statusbarElem,
+		thVision,
+		tickrate,
+		toolOpts,
+		winW,
+		world,
+		worldName);
 }
 
 #ifdef BACKEND_SDL
 #else
 void
-handle_command_input(const char            *in,
-                     bool                  *active,
-                     struct Client         *cl,
-                     char                  *cmdline,
-                     size_t                *cmdline_len,
-                     size_t                *cmdline_shift,
-                     const char            *cwd,
-                     char                 **feedback,
-                     NSecs                 *feedback_expiration,
-                     float                 *framerate,
-                     enum InputMode        *input_mode,
-                     struct NetAddr        *na,
-                     bool                  *no_glowcolor,
-                     NSecs                  now,
-                     bool                  *paused,
-                     size_t                *statusbar_elems,
-                     enum StatusbarElement *statusbar_elem,
-                     bool                  *th_vision,
-                     float                 *tickrate,
-                     struct ToolOptions    *tool_opts,
-                     int                   *win_w,
-                     const int              win_h,
-                     struct World          *world,
-                     struct Rect           *world_draw,
-                     int                   *world_draw_space_w,
-                     int                   *world_draw_space_h,
-                     char                  *world_name)
+handleCommandInput(
+	const char            *in,
+	bool                  *active,
+	struct Client         *cl,
+	char                  *cmdline,
+	size_t                *cmdlineLen,
+	size_t                *cmdlineShift,
+	const char            *cwd,
+	char                 **feedback,
+	NSecs                 *feedbackExpiration,
+	float                 *framerate,
+	enum InputMode        *inputMode,
+	struct NetAddr        *na,
+	bool                  *noGlowcolor,
+	NSecs                  now,
+	bool                  *paused,
+	size_t                *statusbarElems,
+	enum StatusbarElement *statusbarElem,
+	bool                  *thVision,
+	float                 *tickrate,
+	struct ToolOptions    *toolOpts,
+	int                   *winW,
+	const int              winH,
+	struct World          *world,
+	struct Rect           *worldDraw,
+	int                   *worldDrawSpaceW,
+	int                   *worldDrawSpaceH,
+	char                  *worldName)
 {
 	switch (in[0]) {
 	case '\b':
 	case CHAR_DELETE:
-		if (*cmdline_len > 0) {
-			cmdline[*cmdline_len - 1] = '\0';
-			*cmdline_len -= 1;
-			handle_cmdline_shift(*cmdline_len,
-			                     cmdline_shift,
-			                     *win_w);
+		if (*cmdlineLen > 0) {
+			cmdline[*cmdlineLen - 1] = '\0';
+			*cmdlineLen -= 1;
+			handleCmdlineShift(*cmdlineLen, cmdlineShift, *winW);
 		}
 		break;
 
 	case '\n':
-		handle_command(cmdline,
-		               *cmdline_len,
-		               win_h,
-		               world_draw,
-		               world_draw_space_w,
-		               world_draw_space_h,
-		               active,
-		               cl,
-		               cwd,
-		               feedback,
-		               feedback_expiration,
-		               framerate,
-		               na,
-		               no_glowcolor,
-		               now,
-		               paused,
-		               statusbar_elems,
-		               statusbar_elem,
-		               th_vision,
-		               tickrate,
-		               tool_opts,
-		               win_w,
-		               world,
-		               world_name);
+		handleCommand(
+			cmdline,
+			*cmdlineLen,
+			winH,
+			worldDraw,
+			worldDrawSpaceW,
+			worldDrawSpaceH,
+			active,
+			cl,
+			cwd,
+			feedback,
+			feedbackExpiration,
+			framerate,
+			na,
+			noGlowcolor,
+			now,
+			paused,
+			statusbarElems,
+			statusbarElem,
+			thVision,
+			tickrate,
+			toolOpts,
+			winW,
+			world,
+			worldName);
 		/* fallthrough */
 	case SIG_INT:
 	case SIG_TSTP:
 		cmdline[0] = '\0';
-		*cmdline_len = 0;
-		*input_mode = IM_NORMAL;
-		handle_cmdline_shift(*cmdline_len,
-		                     cmdline_shift,
-		                     *win_w);
+		*cmdlineLen = 0;
+		*inputMode = IM_NORMAL;
+		handleCmdlineShift(*cmdlineLen, cmdlineShift, *winW);
 		break;
 
 	default:
-		if (*cmdline_len < CMDLINE_SIZE - 1) {
-			cmdline[*cmdline_len] = in[0];
-			cmdline[*cmdline_len + 1] = '\0';
-			*cmdline_len += 1;
-			handle_cmdline_shift(*cmdline_len,
-			                     cmdline_shift,
-			                     *win_w);
+		if (*cmdlineLen < CMDLINE_SIZE - 1) {
+			cmdline[*cmdlineLen] = in[0];
+			cmdline[*cmdlineLen + 1] = '\0';
+			*cmdlineLen += 1;
+			handleCmdlineShift(*cmdlineLen, cmdlineShift, *winW);
 		}
 	}
 }
 #endif /* BACKEND_SDL */
 
 void
-handle_input(
+handleInput(
 #ifdef BACKEND_SDL
-             TTF_Font              *font,
-             const size_t           font_size,
-             SDL_Renderer          *renderer,
-             SDL_Window            *win,
-             int                   *win_h,
-             size_t                *world_area_w,
-             size_t                *world_area_h,
-             SDL_FRect             *world_dst,
-             const size_t           world_scale,
-             SDL_Texture          **world_tx,
+	TTF_Font              *font,
+	const size_t           fontSize,
+	SDL_Renderer          *renderer,
+	SDL_Window            *win,
+	int                   *winH,
+	size_t                *worldAreaW,
+	size_t                *worldAreaH,
+	SDL_FRect             *worldDst,
+	const size_t           worldScale,
+	SDL_Texture          **worldTx,
 #else
-             size_t                *cmdline_shift,
-             const size_t           display_size,
-             const size_t           dot_depth,
-             bool                  *lmb_pressed,
-             const bool             no_color,
-             const int              win_h,
-             struct Rect           *world_draw,
-             int                   *world_draw_space_w,
-             int                   *world_draw_space_h,
+	size_t                *cmdlineShift,
+	const size_t           displaySize,
+	const size_t           dotDepth,
+	bool                  *lmbPressed,
+	const bool             noColor,
+	const int              winH,
+	struct Rect           *worldDraw,
+	int                   *worldDrawSpaceW,
+	int                   *worldDrawSpaceH,
 #endif /* BACKEND_SDL */
-             bool                  *active,
-             struct Client         *cl,
-             char                  *cmdline,
-             size_t                *cmdline_len,
-             const char            *cwd,
-             const float            delta,
-             int                   *drag_start_x,
-             int                   *drag_start_y,
-             char                 **feedback,
-             NSecs                 *feedback_expiration,
-             float                 *framerate,
-             enum InputMode        *input_mode,
-             NSecs                 *last_key_use,
-             struct NetAddr        *na,
-             bool                  *no_glowcolor,
-             const NSecs            now,
-             bool                  *paused,
-             size_t                *statusbar_elems,
-             enum StatusbarElement *statusbar_elem,
-             float                 *tickrate,
-             bool                  *th_vision,
-             struct ToolOptions    *tool_opts,
-             int                   *win_w,
-             struct World          *world,
-             char                  *world_name)
+	bool                  *active,
+	struct Client         *cl,
+	char                  *cmdline,
+	size_t                *cmdlineLen,
+	const char            *cwd,
+	const float            delta,
+	int                   *dragStartX,
+	int                   *dragStartY,
+	char                 **feedback,
+	NSecs                 *feedbackExpiration,
+	float                 *framerate,
+	enum InputMode        *inputMode,
+	NSecs                 *lastKeyUse,
+	struct NetAddr        *na,
+	bool                  *noGlowcolor,
+	const NSecs            now,
+	bool                  *paused,
+	size_t                *statusbarElems,
+	enum StatusbarElement *statusbarElem,
+	float                 *tickrate,
+	bool                  *thVision,
+	struct ToolOptions    *toolOpts,
+	int                   *winW,
+	struct World          *world,
+	char                  *worldName)
 {
 #ifdef BACKEND_SDL
 	SDL_Event e;
@@ -2749,8 +2978,8 @@ handle_input(
 		switch (e.type) {
 		case SDL_EVENT_MOUSE_BUTTON_DOWN:
 			if (SDL_BUTTON_RIGHT == e.button.button) {
-				*drag_start_x = e.button.x - world_dst->x;
-				*drag_start_y = e.button.y - world_dst->y;
+				*dragStartX = e.button.x - worldDst->x;
+				*dragStartY = e.button.y - worldDst->y;
 			}
 			break;
 
@@ -2761,133 +2990,141 @@ handle_input(
 			if (mx < 0.0) {
 				mx  = 0.0;
 			}
-			else if (mx > *win_w) {
-				mx  = *win_w;
+			else if (mx > *winW) {
+				mx  = *winW;
 			}
 			if (my < 0.0) {
 				my  = 0.0;
 			}
-			else if (my > *win_h) {
-				my  = *win_h;
+			else if (my > *winH) {
+				my  = *winH;
 			}
 
-			tool_opts->x = (mx - world_dst->x) / world_scale;
-			tool_opts->y = (my - world_dst->y) / world_scale;
+			toolOpts->x = (mx - worldDst->x) / worldScale;
+			toolOpts->y = (my - worldDst->y) / worldScale;
 			break;
 
 		case SDL_EVENT_MOUSE_WHEEL:
-			tool_radius_add(e.wheel.y, tool_opts);
+			toolRadiusAdd(e.wheel.y, toolOpts);
 			break;
 
 		case SDL_EVENT_KEY_DOWN:
 			switch (e.key.key) {
 			case SDLK_F5:
-				command_screenshot(renderer,
-				                   *world_area_w,
-				                   *world_area_h,
-				                   cwd,
-				                   feedback,
-				                   feedback_expiration,
-				                   now,
-				                   *th_vision);
+				commandScreenshot(
+					renderer,
+					*worldAreaW,
+					*worldAreaH,
+					cwd,
+					feedback,
+					feedbackExpiration,
+					now,
+					*thVision);
 				break;
 
 			case SDLK_F6:
-				command_save_core(cwd, *world, world_name);
-				set_feedback(feedback, feedback_expiration, now,
-				             "World saved");
+				commandSaveCore(cwd, *world, worldName);
+				setFeedback(
+					feedback,
+					feedbackExpiration,
+					now,
+					"World saved");
 				break;
 
 			case SDLK_F7:
-				quickload(cl,
-				          cwd,
-				          feedback,
-				          feedback_expiration,
-				          na,
-				          now,
-				          world,
-				          world_name);
+				quickload(
+					cl,
+					cwd,
+					feedback,
+					feedbackExpiration,
+					na,
+					now,
+					world,
+					worldName);
 
-				handle_statusbar_resize(font,
-				                        na->host,
-				                        statusbar_elems,
-				                        statusbar_elem,
-				                        *win_w,
-				                        world_name);
+				handleStatusbarResize(
+					font,
+					na->host,
+					statusbarElems,
+					statusbarElem,
+					*winW,
+					worldName);
 				break;
 
 			case SDLK_BACKSPACE:
-				if (*cmdline_len > 0) {
-					cmdline[*cmdline_len - 1] = '\0';
-					*cmdline_len -= 1;
+				if (*cmdlineLen > 0) {
+					cmdline[*cmdlineLen - 1] = '\0';
+					*cmdlineLen -= 1;
 				}
 				break;
 
 			case SDLK_RETURN:
-				handle_command(cmdline,
-				               *cmdline_len,
-				               font,
-				               renderer,
-				               *world_area_w,
-				               *world_area_h,
-				               world_dst,
-				               world_scale,
-				               world_tx,
-				               active,
-				               cl,
-				               cwd,
-				               feedback,
-				               feedback_expiration,
-				               framerate,
-				               na,
-				               no_glowcolor,
-				               now,
-				               paused,
-				               statusbar_elems,
-				               statusbar_elem,
-				               th_vision,
-				               tickrate,
-				               tool_opts,
-				               win_w,
-				               world,
-				               world_name);
+				handleCommand(
+					cmdline,
+					*cmdlineLen,
+					font,
+					renderer,
+					*worldAreaW,
+					*worldAreaH,
+					worldDst,
+					worldScale,
+					worldTx,
+					active,
+					cl,
+					cwd,
+					feedback,
+					feedbackExpiration,
+					framerate,
+					na,
+					noGlowcolor,
+					now,
+					paused,
+					statusbarElems,
+					statusbarElem,
+					thVision,
+					tickrate,
+					toolOpts,
+					winW,
+					world,
+					worldName);
 				cmdline[0] = '\0';
-				*cmdline_len = 0;
-				*input_mode = IM_NORMAL;
+				*cmdlineLen = 0;
+				*inputMode = IM_NORMAL;
 				break;
 			}
 			break;
 
 		case SDL_EVENT_TEXT_INPUT:
-			switch (*input_mode) {
+			switch (*inputMode) {
 			case IM_COMMAND:
-				if (*cmdline_len < CMDLINE_SIZE - 1) {
-					cmdline[*cmdline_len] = e.text.text[0];
-					cmdline[*cmdline_len + 1] = '\0';
-					*cmdline_len += 1;
+				if (*cmdlineLen < CMDLINE_SIZE - 1) {
+					cmdline[*cmdlineLen] = e.text.text[0];
+					cmdline[*cmdlineLen + 1] = '\0';
+					*cmdlineLen += 1;
 				}
 				break;
 
 			case IM_NORMAL:
-				handle_normal_input(e.text.text,
-				                    *world_area_w,
-				                    *world_area_h,
-				                    world_dst,
-				                    world_scale,
-				                    active,
-				                    cl,
-				                    delta,
-				                    feedback,
-				                    feedback_expiration,
-				                    input_mode,
-				                    last_key_use,
-				                    *na,
-				                    now,
-				                    paused,
-				                    tickrate,
-				                    th_vision,
-				                    tool_opts,
-				                    world);
+				handleNormalInput(
+					e.text.text,
+					*worldAreaW,
+					*worldAreaH,
+					worldDst,
+					worldScale,
+					active,
+					cl,
+					delta,
+					feedback,
+					feedbackExpiration,
+					inputMode,
+					lastKeyUse,
+					*na,
+					now,
+					paused,
+					tickrate,
+					thVision,
+					toolOpts,
+					world);
 				break;
 			}
 			break;
@@ -2897,119 +3134,127 @@ handle_input(
 			break;
 
 		case SDL_EVENT_WINDOW_RESIZED:
-			handle_resize(font_size,
-			              win,
-			              win_w,
-			              win_h,
-			              world_area_w,
-			              world_area_h,
-			              world_dst);
-			handle_statusbar_resize(font,
-			                        na->host,
-			                        statusbar_elems,
-			                        statusbar_elem,
-			                        *win_w,
-			                        world_name);
+			handleResize(
+				fontSize,
+				win,
+				winW,
+				winH,
+				worldAreaW,
+				worldAreaH,
+				worldDst);
+			handleStatusbarResize(
+				font,
+				na->host,
+				statusbarElems,
+				statusbarElem,
+				*winW,
+				worldName);
 			break;
 		}
 	}
 
-	handle_mouse_state(cl,
-	                   delta,
-	                   drag_start_x,
-	                   drag_start_y,
-	                   *na,
-	                   tool_opts,
-	                   win,
-	                   world,
-	                   *world_area_w,
-	                   *world_area_h,
-	                   world_dst);
+	handleMouseState(
+		cl,
+		delta,
+		dragStartX,
+		dragStartY,
+		*na,
+		toolOpts,
+		win,
+		world,
+		*worldAreaW,
+		*worldAreaH,
+		worldDst);
 
 #else /* BACKEND_SDL */
 
-	ssize_t input_len = 0;
+	bool    done;
+	ssize_t inputLen = 0;
 	char    input[INPUT_SIZE];
 
-	input_len = read(STDIN_FILENO, &input, INPUT_SIZE);
+	inputLen = read(STDIN_FILENO, &input, INPUT_SIZE);
 
-	switch (*input_mode) {
+	switch (*inputMode) {
 	case IM_NORMAL:
-		if (input_len > 0 &&
-		    input_len < INPUT_SIZE) {
-			input[input_len] = '\0';
-			if (!handle_normal_input(input,
-			                         world_draw,
-			                         active,
-			                         cl,
-			                         delta,
-			                         feedback,
-				                 feedback_expiration,
-			                         input_mode,
-			                         last_key_use,
-			                         *na,
-			                         now,
-			                         paused,
-			                         tickrate,
-			                         th_vision,
-			                         tool_opts,
-			                         world)) {
-				handle_normal_csi_input(input,
-				                        cl,
-				                        cwd,
-				                        delta,
-				                        display_size,
-				                        dot_depth,
-				                        drag_start_x,
-				                        drag_start_y,
-				                        feedback,
-				                        feedback_expiration,
-				                        lmb_pressed,
-				                        na,
-				                        no_color,
-				                        no_glowcolor,
-				                        now,
-				                        statusbar_elems,
-				                        statusbar_elem,
-				                        *th_vision,
-				                        tool_opts,
-				                        *win_w,
-				                        world,
-				                        world_draw,
-				                        world_name);
+		if (inputLen > 0 &&
+		    inputLen < INPUT_SIZE) {
+			input[inputLen] = '\0';
+			done = handleNormalInput(
+				input,
+				worldDraw,
+				active,
+				cl,
+				delta,
+				feedback,
+				feedbackExpiration,
+				inputMode,
+				lastKeyUse,
+				*na,
+				now,
+				paused,
+				tickrate,
+				thVision,
+				toolOpts,
+				world);
+			if (!done) {
+				handleNormalCsiInput(
+					input,
+					cl,
+					cwd,
+					delta,
+					displaySize,
+					dotDepth,
+					dragStartX,
+					dragStartY,
+					feedback,
+					feedbackExpiration,
+					lmbPressed,
+					na,
+					noColor,
+					noGlowcolor,
+					now,
+					statusbarElems,
+					statusbarElem,
+					*thVision,
+					toolOpts,
+					*winW,
+					world,
+					worldDraw,
+					worldName);
 			}
 		}
 		break;
 
 	case IM_COMMAND:
-		if (input_len == 1) {
-			handle_command_input(input,
-			                     active,
-			                     cl,
-			                     cmdline,
-			                     cmdline_len,
-			                     cmdline_shift,
-			                     cwd,
-			                     feedback,
-			                     feedback_expiration,
-			                     framerate,
-			                     input_mode,
-			                     na,
-			                     no_glowcolor,
-			                     now,
-			                     paused,
-			                     statusbar_elems,
-			                     statusbar_elem,
-			                     th_vision,
-			                     tickrate,
-			                     tool_opts,
-			                     win_w,
-			                     win_h,
-			                     world,
-			                     world_draw,
-			                     world_draw_space_w,
-			                     world_draw_space_h,
-			                     world_name);
+		if (inputLen == 1) {
+			handleCommandInput(
+				input,
+				active,
+				cl,
+				cmdline,
+				cmdlineLen,
+				cmdlineShift,
+				cwd,
+				feedback,
+				feedbackExpiration,
+				framerate,
+				inputMode,
+				na,
+				noGlowcolor,
+				now,
+				paused,
+				statusbarElems,
+				statusbarElem,
+				thVision,
+				tickrate,
+				toolOpts,
+				winW,
+				winH,
+				world,
+				worldDraw,
+				worldDrawSpaceW,
+				worldDrawSpaceH,
+				worldName);
 		}
 		break;
 	}
@@ -3018,31 +3263,32 @@ handle_input(
 
 #ifdef BACKEND_SDL
 void
-handle_mouse_state(struct Client        *cl,
-                   const float           delta,
-                   int                  *drag_start_x,
-                   int                  *drag_start_y,
-                   const struct NetAddr  na,
-                   struct ToolOptions   *tool_opts,
-                   SDL_Window           *win,
-                   struct World         *world,
-                   const size_t          world_area_w,
-                   const size_t          world_area_h,
-                   SDL_FRect            *world_dst)
+handleMouseState(
+	struct Client        *cl,
+	const float           delta,
+	int                  *dragStartX,
+	int                  *dragStartY,
+	const struct NetAddr  na,
+	struct ToolOptions   *toolOpts,
+	SDL_Window           *win,
+	struct World         *world,
+	const size_t          worldAreaW,
+	const size_t          worldAreaH,
+	SDL_FRect            *worldDst)
 {
 	SDL_MouseButtonFlags mbf;
-	int win_w, win_h;
-	int dx = tool_opts->x;
-	int dy = tool_opts->y;
+	int winW, winH;
+	int dx = toolOpts->x;
+	int dy = toolOpts->y;
 	float x;
 	float y;
 
 	mbf = SDL_GetMouseState(&x, &y);
-	SDL_GetWindowSize(win, &win_w, &win_h);
+	SDL_GetWindowSize(win, &winW, &winH);
 
 	switch (mbf) {
 	case SDL_BUTTON_LMASK:
-		use_tool(cl, delta, na, *tool_opts, world);
+		useTool(cl, delta, na, *toolOpts, world);
 		break;
 
 	case SDL_BUTTON_MMASK:
@@ -3051,13 +3297,13 @@ handle_mouse_state(struct Client        *cl,
 			break;
 		}
 
-		switch (tool_opts->sel_tool) {
+		switch (toolOpts->selTool) {
 		case TOOL_BRUSH:
-			tool_opts->brush_mat = world->dot[dx][dy];
+			toolOpts->brushMat = world->dot[dx][dy];
 			break;
 
 		case TOOL_SPAWNER:
-			tool_opts->spawner_mat = world->dot[dx][dy];
+			toolOpts->spawnerMat = world->dot[dx][dy];
 			break;
 
 		case TOOL_ERASER:
@@ -3069,11 +3315,11 @@ handle_mouse_state(struct Client        *cl,
 		break;
 
 	case SDL_BUTTON_RMASK:
-		world_dst->x = x - *drag_start_x;
-		world_dst->y = y - *drag_start_y;
+		worldDst->x = x - *dragStartX;
+		worldDst->y = y - *dragStartY;
 
-		handle_world_dst_clamp_x(world_area_w, world_dst);
-		handle_world_dst_clamp_y(world_area_h, world_dst);
+		handleWorldDstClampX(worldAreaW, worldDst);
+		handleWorldDstClampY(worldAreaH, worldDst);
 		break;
 
 	case SDL_BUTTON_X1MASK:
@@ -3088,55 +3334,56 @@ handle_mouse_state(struct Client        *cl,
 #else
 
 void
-handle_mouse_input(const char           *in,
-                   struct Client        *cl,
-                   const float           delta,
-                   int                  *drag_start_x,
-                   int                  *drag_start_y,
-                   bool                 *lmb_pressed,
-                   const struct NetAddr  na,
-                   struct ToolOptions   *tool_opts,
-                   struct World         *world,
-                   struct Rect          *world_draw)
+handleMouseInput(
+	const char           *in,
+	struct Client        *cl,
+	const float           delta,
+	int                  *dragStartX,
+	int                  *dragStartY,
+	bool                 *lmbPressed,
+	const struct NetAddr  na,
+	struct ToolOptions   *toolOpts,
+	struct World         *world,
+	struct Rect          *worldDraw)
 {
 	unsigned int  b;
 	size_t        i;
-	size_t        l_start = 3;
+	size_t        lStart = 3;
 	char          pressed;
-	unsigned int  report_vals[3];
+	unsigned int  reportVals[3];
 	unsigned int  x;
 	unsigned int  y;
 
 	for (i = 0; i < 3; i++) {
-		l_start += string_to_uint(&in[l_start], &report_vals[i]) + 1;
+		lStart += stringToUint(&in[lStart], &reportVals[i]) + 1;
 	}
-	b = report_vals[0];
-	x = report_vals[1];
-	y = report_vals[2];
+	b = reportVals[0];
+	x = reportVals[1];
+	y = reportVals[2];
 	x -= 1;
 	y -= 1;
 
-	l_start -= 1;
-	pressed = in[l_start];
+	lStart -= 1;
+	pressed = in[lStart];
 
 	switch (b) {
 	case CSI_MB_LEFT:
 	case CSI_MB_LEFT_DRAG:
-		tool_opts->x = x + world_draw->x;
-		tool_opts->y = y + world_draw->y;
-		use_tool(cl, delta, na, *tool_opts, world);
+		toolOpts->x = x + worldDraw->x;
+		toolOpts->y = y + worldDraw->y;
+		useTool(cl, delta, na, *toolOpts, world);
 
 		if ('M' == pressed) {
-			*lmb_pressed = true;
+			*lmbPressed = true;
 		} else {
-			*lmb_pressed = false;
+			*lmbPressed = false;
 		}
 		break;
 
 	case CSI_MB_HOVER:
-		tool_opts->x = x + world_draw->x;
-		tool_opts->y = y + world_draw->y;
-		*lmb_pressed = false;
+		toolOpts->x = x + worldDraw->x;
+		toolOpts->y = y + worldDraw->y;
+		*lmbPressed = false;
 		break;
 
 	case CSI_MB_MIDDLE:
@@ -3146,13 +3393,13 @@ handle_mouse_input(const char           *in,
 			break;
 		}
 
-		switch (tool_opts->sel_tool) {
+		switch (toolOpts->selTool) {
 		case TOOL_BRUSH:
-			tool_opts->brush_mat = world->dot[x][y];
+			toolOpts->brushMat = world->dot[x][y];
 			break;
 
 		case TOOL_SPAWNER:
-			tool_opts->spawner_mat = world->dot[x][y];
+			toolOpts->spawnerMat = world->dot[x][y];
 			break;
 
 		case TOOL_ERASER:
@@ -3164,34 +3411,34 @@ handle_mouse_input(const char           *in,
 		break;
 
 	case CSI_MB_RIGHT:
-		*drag_start_x = x + world_draw->x;
-		*drag_start_y = y + world_draw->y;
+		*dragStartX = x + worldDraw->x;
+		*dragStartY = y + worldDraw->y;
 		break;
 
 	case CSI_MB_RIGHT_DRAG:
-		world_draw->x = *drag_start_x - x;
-		world_draw->y = *drag_start_y - y;
+		worldDraw->x = *dragStartX - x;
+		worldDraw->y = *dragStartY - y;
 
-		if (world_draw->x < 0) {
-			world_draw->x = 0;
+		if (worldDraw->x < 0) {
+			worldDraw->x = 0;
 		}
-		if (world_draw->y < 0) {
-			world_draw->y = 0;
+		if (worldDraw->y < 0) {
+			worldDraw->y = 0;
 		}
-		if (world_draw->x > world->w - world_draw->w) {
-			world_draw->x = world->w - world_draw->w;
+		if (worldDraw->x > world->w - worldDraw->w) {
+			worldDraw->x = world->w - worldDraw->w;
 		}
-		if (world_draw->y > world->h - world_draw->h) {
-			world_draw->y = world->h - world_draw->h;
+		if (worldDraw->y > world->h - worldDraw->h) {
+			worldDraw->y = world->h - worldDraw->h;
 		}
 		break;
 
 	case CSI_MB_WHEELUP:
-		tool_radius_add(1, tool_opts);
+		toolRadiusAdd(1, toolOpts);
 		break;
 
 	case CSI_MB_WHEELDOWN:
-		tool_radius_add(-1, tool_opts);
+		toolRadiusAdd(-1, toolOpts);
 		break;
 	}
 }
@@ -3200,153 +3447,159 @@ handle_mouse_input(const char           *in,
 #ifdef BACKEND_SDL
 #else
 void
-handle_normal_csi_input(const char            *in,
-                        struct Client         *cl,
-                        const char            *cwd,
-                        const float            delta,
-                        const size_t           display_size,
-                        const size_t           dot_depth,
-                        int                   *drag_start_x,
-                        int                   *drag_start_y,
-                        char                 **feedback,
-                        NSecs                 *feedback_expiration,
-                        bool                  *lmb_pressed,
-                        struct NetAddr        *na,
-                        const bool             no_color,
-                        const bool             no_glowcolor,
-                        const NSecs            now,
-                        size_t                *statusbar_elems,
-                        enum StatusbarElement *statusbar_elem,
-                        const bool             th_vision,
-                        struct ToolOptions    *tool_opts,
-                        const int              win_w,
-                        struct World          *world,
-                        struct Rect           *world_draw,
-                        const char            *world_name)
+handleNormalCsiInput(
+	const char            *in,
+	struct Client         *cl,
+	const char            *cwd,
+	const float            delta,
+	const size_t           displaySize,
+	const size_t           dotDepth,
+	int                   *dragStartX,
+	int                   *dragStartY,
+	char                 **feedback,
+	NSecs                 *feedbackExpiration,
+	bool                  *lmbPressed,
+	struct NetAddr        *na,
+	const bool             noColor,
+	const bool             noGlowcolor,
+	const NSecs            now,
+	size_t                *statusbarElems,
+	enum StatusbarElement *statusbarElem,
+	const bool             thVision,
+	struct ToolOptions    *toolOpts,
+	const int              winW,
+	struct World          *world,
+	struct Rect           *worldDraw,
+	const char            *worldName)
 {
 	if (strcmp(in, CSI_KEY_LEFT) == 0) {
-		if (tool_opts->x > 0) {
-			tool_opts->x -= 1;
-			if (tool_opts->x < world_draw->x) {
-				world_draw->x -= 1;
+		if (toolOpts->x > 0) {
+			toolOpts->x -= 1;
+			if (toolOpts->x < worldDraw->x) {
+				worldDraw->x -= 1;
 			}
 		}
 	} else if (strcmp(in, CSI_KEY_DOWN) == 0) {
-		if (tool_opts->y < world->h - 1) {
-			tool_opts->y += 1;
-			if (tool_opts->y >= world_draw->y + world_draw->h) {
-				world_draw->y += 1;
+		if (toolOpts->y < world->h - 1) {
+			toolOpts->y += 1;
+			if (toolOpts->y >= worldDraw->y + worldDraw->h) {
+				worldDraw->y += 1;
 			}
 		}
 	} else if (strcmp(in, CSI_KEY_UP) == 0) {
-		if (tool_opts->y > 0) {
-			tool_opts->y -= 1;
-			if (tool_opts->y < world_draw->y) {
-				world_draw->y -= 1;
+		if (toolOpts->y > 0) {
+			toolOpts->y -= 1;
+			if (toolOpts->y < worldDraw->y) {
+				worldDraw->y -= 1;
 			}
 		}
 	} else if (strcmp(in, CSI_KEY_RIGHT) == 0) {
-		if (tool_opts->x < world->w - 1) {
-			tool_opts->x += 1;
-			if (tool_opts->x >= world_draw->x + world_draw->w) {
-				world_draw->x += 1;
+		if (toolOpts->x < world->w - 1) {
+			toolOpts->x += 1;
+			if (toolOpts->x >= worldDraw->x + worldDraw->w) {
+				worldDraw->x += 1;
 			}
 		}
 	} else if (strcmp(in, CSI_KEY_F5) == 0) {
-		command_screenshot(display_size,
-		                   dot_depth,
-		                   no_color,
-		                   no_glowcolor,
-		                   *tool_opts,
-		                   *world,
-		                   *world_draw,
-		                   cwd,
-		                   feedback,
-		                   feedback_expiration,
-		                   now,
-		                   th_vision);
+		commandScreenshot(
+			displaySize,
+			dotDepth,
+			noColor,
+			noGlowcolor,
+			*toolOpts,
+			*world,
+			*worldDraw,
+			cwd,
+			feedback,
+			feedbackExpiration,
+			now,
+			thVision);
 	} else if (strcmp(in, CSI_KEY_F6) == 0) {
-		command_save_core(cwd, *world, world_name);
-		set_feedback(feedback, feedback_expiration, now, "World saved");
+		commandSaveCore(cwd, *world, worldName);
+		setFeedback(feedback, feedbackExpiration, now, "World saved");
 	} else if (strcmp(in, CSI_KEY_F7) == 0) {
-		quickload(cl,
-		          cwd,
-		          feedback,
-		          feedback_expiration,
-		          na,
-		          now,
-		          world,
-		          world_name);
+		quickload(
+			cl,
+			cwd,
+			feedback,
+			feedbackExpiration,
+			na,
+			now,
+			world,
+			worldName);
 
-		handle_statusbar_resize(na->host,
-		                        statusbar_elems,
-		                        statusbar_elem,
-		                        win_w,
-		                        world_name);
+		handleStatusbarResize(
+			na->host,
+			statusbarElems,
+			statusbarElem,
+			winW,
+			worldName);
 	} else if (strcmp(in, CSI_KEY_HOME) == 0) {
-		tool_opts->x = 0;
-		world_draw->x = 0;
+		toolOpts->x = 0;
+		worldDraw->x = 0;
 	} else if (strcmp(in, CSI_KEY_END) == 0) {
-		tool_opts->x = world->w - 1;
-		world_draw->x = world->w - world_draw->w;
+		toolOpts->x = world->w - 1;
+		worldDraw->x = world->w - worldDraw->w;
 	} else if (strcmp(in, CSI_KEY_PGUP) == 0) {
-		tool_opts->y = 0;
-		world_draw->y = 0;
+		toolOpts->y = 0;
+		worldDraw->y = 0;
 	} else if (strcmp(in, CSI_KEY_PGDOWN) == 0) {
-		tool_opts->y = world->h - 1;
-		world_draw->y = world->h - world_draw->h;
+		toolOpts->y = world->h - 1;
+		worldDraw->y = world->h - worldDraw->h;
 	} else if (strcmp(in, CSI_KEY_CTRLHOME) == 0) {
-		tool_opts->x = 0;
-		tool_opts->y = 0;
-		world_draw->x = 0;
-		world_draw->y = 0;
+		toolOpts->x = 0;
+		toolOpts->y = 0;
+		worldDraw->x = 0;
+		worldDraw->y = 0;
 	} else if (strcmp(in, CSI_KEY_CTRLEND) == 0) {
-		tool_opts->x = world->w - 1;
-		tool_opts->y = world->h - 1;
-		world_draw->x = world->w - world_draw->w;
-		world_draw->y = world->h - world_draw->h;
+		toolOpts->x = world->w - 1;
+		toolOpts->y = world->h - 1;
+		worldDraw->x = world->w - worldDraw->w;
+		worldDraw->y = world->h - worldDraw->h;
 	} else if (in[1] == '[' &&
 	           in[2] == '<') {
-		handle_mouse_input(in,
-		                   cl,
-		                   delta,
-		                   drag_start_x,
-		                   drag_start_y,
-		                   lmb_pressed,
-		                   *na,
-		                   tool_opts,
-		                   world,
-		                   world_draw);
+		handleMouseInput(
+			in,
+			cl,
+			delta,
+			dragStartX,
+			dragStartY,
+			lmbPressed,
+			*na,
+			toolOpts,
+			world,
+			worldDraw);
 	}
 }
 #endif /* BACKEND_SDL */
 
 bool
-handle_normal_input(const char           *in,
+handleNormalInput(
+	const char           *in,
 #ifdef BACKEND_SDL
-                    const size_t          world_area_w,
-                    const size_t          world_area_h,
-                    SDL_FRect            *world_dst,
-                    const size_t          world_scale,
+	const size_t          worldAreaW,
+	const size_t          worldAreaH,
+	SDL_FRect            *worldDst,
+	const size_t          worldScale,
 #else
-                    struct Rect          *world_draw,
+	struct Rect          *worldDraw,
 #endif
-                    bool                 *active,
-                    struct Client        *cl,
-                    const float           delta,
-                    char                **feedback,
-                    NSecs                *feedback_expiration,
-                    enum InputMode       *input_mode,
-                    NSecs                *last_key_use,
-                    const struct NetAddr  na,
-                    const NSecs           now,
-                    bool                 *paused,
-                    float                *tickrate,
-                    bool                 *th_vision,
-                    struct ToolOptions   *tool_opts,
-                    struct World         *world)
+	bool                 *active,
+	struct Client        *cl,
+	const float           delta,
+	char                **feedback,
+	NSecs                *feedbackExpiration,
+	enum InputMode       *inputMode,
+	NSecs                *lastKeyUse,
+	const struct NetAddr  na,
+	const NSecs           now,
+	bool                 *paused,
+	float                *tickrate,
+	bool                 *thVision,
+	struct ToolOptions   *toolOpts,
+	struct World         *world)
 {
-	float use_tool_delta;
+	float useToolDelta;
 
 	switch (in[0]) {
 	case KEY_QUIT:
@@ -3354,33 +3607,34 @@ handle_normal_input(const char           *in,
 		break;
 
 	case KEY_USE:
-		use_tool_delta = (float) (now - *last_key_use) /
-		                 (float) NANOS_PER_SEC;
-		if (use_tool_delta > KEY_USE_THERMO_CONTINUE_LIMIT) {
-			use_tool_delta = delta;
+		useToolDelta =
+			(float) (now - *lastKeyUse) /
+			(float) NANOS_PER_SEC;
+		if (useToolDelta > KEY_USE_THERMO_CONTINUE_LIMIT) {
+			useToolDelta = delta;
 		}
-		use_tool(cl, use_tool_delta, na, *tool_opts, world);
-		*last_key_use = now;
+		useTool(cl, useToolDelta, na, *toolOpts, world);
+		*lastKeyUse = now;
 		break;
 
 	case KEY_SWITCH_VISION:
-		if (*th_vision)
-			*th_vision = false;
+		if (*thVision)
+			*thVision = false;
 		else
-			*th_vision = true;
+			*thVision = true;
 		break;
 
 	case KEY_PREVIOUS_MAT:
-		switch (tool_opts->sel_tool) {
+		switch (toolOpts->selTool) {
 		case TOOL_BRUSH:
-			if (tool_opts->brush_mat > FIRST_REAL_MAT) {
-				tool_opts->brush_mat -= 1;
+			if (toolOpts->brushMat > FIRST_REAL_MAT) {
+				toolOpts->brushMat -= 1;
 			}
 			break;
 
 		case TOOL_SPAWNER:
-			if (tool_opts->spawner_mat > MAT_NONE) {
-				tool_opts->spawner_mat -= 1;
+			if (toolOpts->spawnerMat > MAT_NONE) {
+				toolOpts->spawnerMat -= 1;
 			}
 			break;
 
@@ -3393,13 +3647,13 @@ handle_normal_input(const char           *in,
 		break;
 
 	case KEY_FIRST_MAT:
-		switch (tool_opts->sel_tool) {
+		switch (toolOpts->selTool) {
 		case TOOL_BRUSH:
-			tool_opts->brush_mat = FIRST_REAL_MAT;
+			toolOpts->brushMat = FIRST_REAL_MAT;
 			break;
 
 		case TOOL_SPAWNER:
-			tool_opts->spawner_mat = MAT_NONE;
+			toolOpts->spawnerMat = MAT_NONE;
 			break;
 
 		case TOOL_ERASER:
@@ -3411,16 +3665,16 @@ handle_normal_input(const char           *in,
 		break;
 
 	case KEY_NEXT_MAT:
-		switch (tool_opts->sel_tool) {
+		switch (toolOpts->selTool) {
 		case TOOL_BRUSH:
-			if (tool_opts->brush_mat < MAT_COUNT - 1) {
-				tool_opts->brush_mat += 1;
+			if (toolOpts->brushMat < MAT_COUNT - 1) {
+				toolOpts->brushMat += 1;
 			}
 			break;
 
 		case TOOL_SPAWNER:
-			if (tool_opts->spawner_mat < MAT_COUNT - 1) {
-				tool_opts->spawner_mat += 1;
+			if (toolOpts->spawnerMat < MAT_COUNT - 1) {
+				toolOpts->spawnerMat += 1;
 			}
 			break;
 
@@ -3433,13 +3687,13 @@ handle_normal_input(const char           *in,
 		break;
 
 	case KEY_LAST_MAT:
-		switch (tool_opts->sel_tool) {
+		switch (toolOpts->selTool) {
 		case TOOL_BRUSH:
-			tool_opts->brush_mat = MAT_COUNT - 1;
+			toolOpts->brushMat = MAT_COUNT - 1;
 			break;
 
 		case TOOL_SPAWNER:
-			tool_opts->spawner_mat = MAT_COUNT - 1;
+			toolOpts->spawnerMat = MAT_COUNT - 1;
 			break;
 
 		case TOOL_ERASER:
@@ -3451,151 +3705,153 @@ handle_normal_input(const char           *in,
 		break;
 
 	case KEY_BRUSH:
-		tool_opts->sel_tool = TOOL_BRUSH;
+		toolOpts->selTool = TOOL_BRUSH;
 		break;
 
 	case KEY_SPAWNER:
-		tool_opts->sel_tool = TOOL_SPAWNER;
+		toolOpts->selTool = TOOL_SPAWNER;
 		break;
 
 	case KEY_ERASER:
-		tool_opts->sel_tool = TOOL_ERASER;
+		toolOpts->selTool = TOOL_ERASER;
 		break;
 
 	case KEY_HEATER:
-		tool_opts->sel_tool = TOOL_HEATER;
+		toolOpts->selTool = TOOL_HEATER;
 		break;
 
 	case KEY_COOLER:
-		tool_opts->sel_tool = TOOL_COOLER;
+		toolOpts->selTool = TOOL_COOLER;
 		break;
 
 	case KEY_LEFT:
-		if (tool_opts->x > 0) {
-			tool_opts->x -= 1;
+		if (toolOpts->x > 0) {
+			toolOpts->x -= 1;
 #ifdef BACKEND_SDL
-			if (tool_opts->x * -1 > world_dst->x / world_scale) {
-				world_dst->x += world_scale;
+			if (toolOpts->x * -1 > worldDst->x / worldScale) {
+				worldDst->x += worldScale;
 			}
-			handle_world_dst_clamp_x(world_area_w, world_dst);
+			handleWorldDstClampX(worldAreaW, worldDst);
 #else
-			if (tool_opts->x < world_draw->x) {
-				world_draw->x -= 1;
+			if (toolOpts->x < worldDraw->x) {
+				worldDraw->x -= 1;
 			}
 #endif
 		}
 		break;
 
 	case KEY_LEFT_MAX:
-		tool_opts->x = 0;
+		toolOpts->x = 0;
 
 #ifdef BACKEND_SDL
-		world_dst->x = 0;
+		worldDst->x = 0;
 #else
-		world_draw->x = 0;
+		worldDraw->x = 0;
 #endif
 		break;
 
 	case KEY_DOWN:
-		if (tool_opts->y < world->h - 1) {
-			tool_opts->y += 1;
+		if (toolOpts->y < world->h - 1) {
+			toolOpts->y += 1;
 #ifdef BACKEND_SDL
-			if (tool_opts->y >= (int) ((world_area_h - world_dst->y) / world_scale)) {
-				world_dst->y -= world_scale;
+			if (toolOpts->y >=
+			    (int) ((worldAreaH - worldDst->y) / worldScale)) {
+				worldDst->y -= worldScale;
 			}
-			handle_world_dst_clamp_y(world_area_h, world_dst);
+			handleWorldDstClampY(worldAreaH, worldDst);
 #else
-			if (tool_opts->y >= world_draw->y + world_draw->h) {
-				world_draw->y += 1;
+			if (toolOpts->y >= worldDraw->y + worldDraw->h) {
+				worldDraw->y += 1;
 			}
 #endif
 		}
 		break;
 
 	case KEY_DOWN_MAX:
-		tool_opts->y = world->h - 1;
+		toolOpts->y = world->h - 1;
 
 #ifdef BACKEND_SDL
-		world_dst->y = world_area_h - world_dst->h;
-		handle_world_dst_clamp_y(world_area_h, world_dst);
+		worldDst->y = worldAreaH - worldDst->h;
+		handleWorldDstClampY(worldAreaH, worldDst);
 #else
-		world_draw->y = world->h - world_draw->h;
+		worldDraw->y = world->h - worldDraw->h;
 #endif
 		break;
 
 	case KEY_UP:
-		if (tool_opts->y > 0) {
-			tool_opts->y -= 1;
+		if (toolOpts->y > 0) {
+			toolOpts->y -= 1;
 #ifdef BACKEND_SDL
-			if (tool_opts->y * -1 > world_dst->y / world_scale) {
-				world_dst->y += world_scale;
+			if (toolOpts->y * -1 > worldDst->y / worldScale) {
+				worldDst->y += worldScale;
 			}
-			handle_world_dst_clamp_y(world_area_h, world_dst);
+			handleWorldDstClampY(worldAreaH, worldDst);
 #else
-			if (tool_opts->y < world_draw->y) {
-				world_draw->y -= 1;
+			if (toolOpts->y < worldDraw->y) {
+				worldDraw->y -= 1;
 			}
 #endif
 		}
 		break;
 
 	case KEY_UP_MAX:
-		tool_opts->y = 0;
+		toolOpts->y = 0;
 
 #ifdef BACKEND_SDL
-		world_dst->y = 0;
+		worldDst->y = 0;
 #else
-		world_draw->y = 0;
+		worldDraw->y = 0;
 #endif
 		break;
 
 	case KEY_RIGHT:
-		if (tool_opts->x < world->w - 1) {
-			tool_opts->x += 1;
+		if (toolOpts->x < world->w - 1) {
+			toolOpts->x += 1;
 #ifdef BACKEND_SDL
-			if (tool_opts->x >= (int) ((world_area_w - world_dst->x) / world_scale)) {
-				world_dst->x -= world_scale;
+			if (toolOpts->x >=
+			    (int) ((worldAreaW - worldDst->x) / worldScale)) {
+				worldDst->x -= worldScale;
 			}
-			handle_world_dst_clamp_x(world_area_w, world_dst);
+			handleWorldDstClampX(worldAreaW, worldDst);
 #else
-			if (tool_opts->x >= world_draw->x + world_draw->w) {
-				world_draw->x += 1;
+			if (toolOpts->x >= worldDraw->x + worldDraw->w) {
+				worldDraw->x += 1;
 			}
 #endif
 		}
 		break;
 
 	case KEY_RIGHT_MAX:
-		tool_opts->x = world->w - 1;
+		toolOpts->x = world->w - 1;
 
 #ifdef BACKEND_SDL
-		world_dst->x = world_area_w - world_dst->w;
-		handle_world_dst_clamp_x(world_area_w, world_dst);
+		worldDst->x = worldAreaW - worldDst->w;
+		handleWorldDstClampX(worldAreaW, worldDst);
 #else
-		world_draw->x = world->w - world_draw->w;
+		worldDraw->x = world->w - worldDraw->w;
 #endif
 		break;
 
 	case KEY_RADIUS_DOWN:
-		tool_radius_add(-1, tool_opts);
+		toolRadiusAdd(-1, toolOpts);
 		break;
 
 	case KEY_RADIUS_MIN:
-		switch (tool_opts->sel_tool) {
+		switch (toolOpts->selTool) {
 		case TOOL_BRUSH:
-			tool_opts->brush_radius = 0;
+			toolOpts->brushRadius = 0;
 			break;
 
 		case TOOL_SPAWNER:
 			break;
 
 		case TOOL_ERASER:
-			tool_opts->eraser_radius = 0;
+			toolOpts->eraserRadius = 0;
 			break;
 
 		case TOOL_HEATER:
 		case TOOL_COOLER:
-			tool_opts->thermo_radius = 0;
+			toolOpts->thermoRadius = 0;
 			break;
 
 		case TOOL_COUNT:
@@ -3604,25 +3860,25 @@ handle_normal_input(const char           *in,
 		break;
 
 	case KEY_RADIUS_UP:
-		tool_radius_add(1, tool_opts);
+		toolRadiusAdd(1, toolOpts);
 		break;
 
 	case KEY_RADIUS_MAX:
-		switch (tool_opts->sel_tool) {
+		switch (toolOpts->selTool) {
 		case TOOL_BRUSH:
-			tool_opts->brush_radius = MAX_RADIUS;
+			toolOpts->brushRadius = MAX_RADIUS;
 			break;
 
 		case TOOL_SPAWNER:
 			break;
 
 		case TOOL_ERASER:
-			tool_opts->eraser_radius = MAX_RADIUS;
+			toolOpts->eraserRadius = MAX_RADIUS;
 			break;
 
 		case TOOL_HEATER:
 		case TOOL_COOLER:
-			tool_opts->thermo_radius = MAX_RADIUS;
+			toolOpts->thermoRadius = MAX_RADIUS;
 			break;
 
 		case TOOL_COUNT:
@@ -3633,8 +3889,11 @@ handle_normal_input(const char           *in,
 	case '-':
 	case KEY_SIMSPEED_DOWN:
 		if (NULL != na.host) {
-			set_feedback(feedback, feedback_expiration, now,
-				     FEEDBACK_FEATURE_DISABLED_NET);
+			setFeedback(
+				feedback,
+				feedbackExpiration,
+				now,
+				FEEDBACK_FEATURE_DISABLED_NET);
 			break;
 		}
 
@@ -3645,8 +3904,11 @@ handle_normal_input(const char           *in,
 
 	case KEY_SIMSPEED_MIN:
 		if (NULL != na.host) {
-			set_feedback(feedback, feedback_expiration, now,
-				     FEEDBACK_FEATURE_DISABLED_NET);
+			setFeedback(
+				feedback,
+				feedbackExpiration,
+				now,
+				FEEDBACK_FEATURE_DISABLED_NET);
 			break;
 		}
 
@@ -3656,8 +3918,11 @@ handle_normal_input(const char           *in,
 	case '+':
 	case KEY_SIMSPEED_UP:
 		if (NULL != na.host) {
-			set_feedback(feedback, feedback_expiration, now,
-				     FEEDBACK_FEATURE_DISABLED_NET);
+			setFeedback(
+				feedback,
+				feedbackExpiration,
+				now,
+				FEEDBACK_FEATURE_DISABLED_NET);
 			break;
 		}
 
@@ -3668,8 +3933,11 @@ handle_normal_input(const char           *in,
 
 	case KEY_SIMSPEED_MAX:
 		if (NULL != na.host) {
-			set_feedback(feedback, feedback_expiration, now,
-				     FEEDBACK_FEATURE_DISABLED_NET);
+			setFeedback(
+				feedback,
+				feedbackExpiration,
+				now,
+				FEEDBACK_FEATURE_DISABLED_NET);
 			break;
 		}
 
@@ -3677,13 +3945,16 @@ handle_normal_input(const char           *in,
 		break;
 
 	case KEY_CMD:
-		*input_mode = IM_COMMAND;
+		*inputMode = IM_COMMAND;
 		break;
 
 	case KEY_PAUSE:
 		if (NULL != na.host) {
-			set_feedback(feedback, feedback_expiration, now,
-				     FEEDBACK_FEATURE_DISABLED_NET);
+			setFeedback(
+				feedback,
+				feedbackExpiration,
+				now,
+				FEEDBACK_FEATURE_DISABLED_NET);
 			break;
 		}
 
@@ -3708,122 +3979,124 @@ handle_normal_input(const char           *in,
 
 #ifdef BACKEND_SDL
 void
-handle_resize(const size_t        font_size,
-              SDL_Window         *win,
-              int                *win_w,
-              int                *win_h,
-              size_t             *world_area_w,
-              size_t             *world_area_h,
-              SDL_FRect          *world_dst)
+handleResize(
+	const size_t        fontSize,
+	SDL_Window         *win,
+	int                *winW,
+	int                *winH,
+	size_t             *worldAreaW,
+	size_t             *worldAreaH,
+	SDL_FRect          *worldDst)
 {
-	SDL_GetWindowSize(win, win_w, win_h);
-	*world_area_w = *win_w;
-	*world_area_h = (*win_h - (font_size * 2));
-	world_dst->x = 0;
-	world_dst->y = 0;
+	SDL_GetWindowSize(win, winW, winH);
+	*worldAreaW = *winW;
+	*worldAreaH = (*winH - (fontSize * 2));
+	worldDst->x = 0;
+	worldDst->y = 0;
 }
 
 #else
 
 void
-handle_resize(const size_t            cmdline_len,
-              size_t                 *cmdline_shift,
-              char                  **display,
-              size_t                 *display_size,
-              const size_t            dot_depth,
-              const enum InputMode    input_mode,
-              const char             *net_host,
-              size_t                 *statusbar_elems,
-              enum StatusbarElement  *statusbar_elem,
-              struct ToolOptions     *tool_opts,
-              int                    *win_w,
-              int                    *win_h,
-              const struct World      world,
-              struct Rect            *world_draw,
-              int                    *world_draw_space_w,
-              int                    *world_draw_space_h,
-              const char             *world_name)
+handleResize(
+	const size_t            cmdlineLen,
+	size_t                 *cmdlineShift,
+	char                  **display,
+	size_t                 *displaySize,
+	const size_t            dotDepth,
+	const enum InputMode    inputMode,
+	const char             *netHost,
+	size_t                 *statusbarElems,
+	enum StatusbarElement  *statusbarElem,
+	struct ToolOptions     *toolOpts,
+	int                    *winW,
+	int                    *winH,
+	const struct World      world,
+	struct Rect            *worldDraw,
+	int                    *worldDrawSpaceW,
+	int                    *worldDrawSpaceH,
+	const char             *worldName)
 {
 	size_t             a, b;
 	char               buf[BUF_SIZE];
-	size_t             buf_len;
-	size_t             new_display_size;
-	size_t             statusbar_len = 0;
-	size_t             statusbar_max_elems = 0;
+	size_t             bufLen;
+	size_t             newDisplaySize;
 	struct winsize     ws;
 
-	ws = CSI_get_size();
-	if (*win_w != ws.ws_col ||
-	    *win_h != ws.ws_row) {
-		*win_w = ws.ws_col;
-		*win_h = ws.ws_row;
+	ws = CSI_getSize();
+	if (*winW != ws.ws_col ||
+	    *winH != ws.ws_row) {
+		*winW = ws.ws_col;
+		*winH = ws.ws_row;
 
-		handle_world_resize(*win_w,
-		                    *win_h,
-		                    world_draw,
-		                    world_draw_space_w,
-		                    world_draw_space_h,
-		                    tool_opts,
-		                    world);
+		handleWorldResize(
+			*winW,
+			*winH,
+			worldDraw,
+			worldDrawSpaceW,
+			worldDrawSpaceH,
+			toolOpts,
+			world);
 
-		new_display_size = (size_t) ((float) *win_w *
-		                             (float) *win_h *
-		                             (float) DISPLAY_SIZE_MODIFIER) *
-		                   dot_depth;
-		if (new_display_size > *display_size) {
-			*display_size = new_display_size;
-			*display = realloc(*display, *display_size);
+		newDisplaySize =
+			(size_t) (
+				(float) *winW *
+				(float) *winH * (float) DISPLAY_SIZE_MODIFIER) *
+			dotDepth;
+		if (newDisplaySize > *displaySize) {
+			*displaySize = newDisplaySize;
+			*display = realloc(*display, *displaySize);
 		}
 
-		handle_statusbar_resize(net_host,
-		                        statusbar_elems,
-		                        statusbar_elem,
-		                        *win_w,
-		                        world_name);
+		handleStatusbarResize(
+			netHost,
+			statusbarElems,
+			statusbarElem,
+			*winW,
+			worldName);
 
-		if (input_mode == IM_COMMAND) {
-			handle_cmdline_shift(cmdline_len,
-			                     cmdline_shift,
-			                     *win_w);
+		if (inputMode == IM_COMMAND) {
+			handleCmdlineShift(cmdlineLen, cmdlineShift, *winW);
 		}
 	}
 }
 #endif /* BACKEND_SDL */
 
 void
-handle_simple_command(const char             *cmdline,
+handleSimpleCommand(
+	const char             *cmdline,
 #ifdef BACKEND_SDL
-                      TTF_Font               *font,
-                      SDL_Renderer           *renderer,
-                      const size_t            world_area_w,
-                      const size_t            world_area_h,
-                      SDL_FRect              *world_dst,
-                      const size_t            world_scale,
-                      SDL_Texture           **world_tx,
+	TTF_Font               *font,
+	SDL_Renderer           *renderer,
+	const size_t            worldAreaW,
+	const size_t            worldAreaH,
+	SDL_FRect              *worldDst,
+	const size_t            worldScale,
+	SDL_Texture           **worldTx,
 #else
-                      const int               win_h,
-                      struct Rect            *world_draw,
-                      int                    *world_draw_space_w,
-                      int                    *world_draw_space_h,
+	const int               winH,
+	struct Rect            *worldDraw,
+	int                    *worldDrawSpaceW,
+	int                    *worldDrawSpaceH,
 #endif
-                      bool                   *active,
-                      struct Client          *cl,
-                      const char             *cwd,
-                      char                  **feedback,
-                      NSecs                  *feedback_expiration,
-                      float                  *framerate,
-                      struct NetAddr         *na,
-                      bool                   *no_glowcolor,
-                      const NSecs             now,
-                      bool                   *paused,
-                      size_t                 *statusbar_elems,
-                      enum StatusbarElement  *statusbar_elem,
-                      bool                   *th_vision,
-                      float                  *tickrate,
-                      struct ToolOptions     *tool_opts,
-                      int                    *win_w,
-                      struct World           *world,
-                      char                   *world_name)
+	bool                   *active,
+	struct Client          *cl,
+	const char             *cwd,
+	char                  **feedback,
+	NSecs                  *feedbackExpiration,
+	float                  *framerate,
+	struct NetAddr         *na,
+	bool                   *noGlowcolor,
+	const NSecs             now,
+	bool                   *paused,
+	size_t                 *statusbarElems,
+	enum StatusbarElement  *statusbarElem,
+	bool                   *thVision,
+	float                  *tickrate,
+	struct ToolOptions     *toolOpts,
+	int                    *winW,
+	struct World           *world,
+	char                   *worldName)
 {
 	int           x, y;
 
@@ -3831,12 +4104,15 @@ handle_simple_command(const char             *cmdline,
 
 	if (strcmp(cmdline, CMD_BRUSH) == 0 ||
 	    strcmp(cmdline, CMD_BRUSH_SHORT) == 0) {
-		tool_opts->sel_tool = TOOL_BRUSH;
+		toolOpts->selTool = TOOL_BRUSH;
 	} else if (strcmp(cmdline, CMD_CLEAR) == 0 ||
 	           strcmp(cmdline, CMD_CLEAR_SHORT) == 0) {
 		if (NULL != na->host) {
-			set_feedback(feedback, feedback_expiration, now,
-				     FEEDBACK_FEATURE_DISABLED_NET);
+			setFeedback(
+				feedback,
+				feedbackExpiration,
+				now,
+				FEEDBACK_FEATURE_DISABLED_NET);
 			return;
 		}
 
@@ -3848,132 +4124,145 @@ handle_simple_command(const char             *cmdline,
 	} else if (strcmp(cmdline, CMD_CLEARALL) == 0 ||
 	           strcmp(cmdline, CMD_CLEARALL_SHORT) == 0) {
 		if (NULL != na->host) {
-			set_feedback(feedback, feedback_expiration, now,
-				     FEEDBACK_FEATURE_DISABLED_NET);
+			setFeedback(
+				feedback,
+				feedbackExpiration,
+				now,
+				FEEDBACK_FEATURE_DISABLED_NET);
 			return;
 		}
 
 		WorldClear(world);
 	} else if (strcmp(cmdline, CMD_CONNECT) == 0 ||
 	           strcmp(cmdline, CMD_CONNECT_SHORT) == 0) {
-		command_disconnect_core(cl, na);
+		commandDisconnectCore(cl, na);
 
 		na->host = STD_NET_HOST;
 		na->port = STD_NET_PORT;
-		command_connect(
+		commandConnect(
 #ifdef BACKEND_SDL
-		                font,
+			font,
 #else
 #endif
-		                cl,
-		                feedback,
-		                feedback_expiration,
-		                na,
-		                now,
-		                statusbar_elems,
-		                statusbar_elem,
-		                win_w,
-		                world,
-		                world_name);
+			cl,
+			feedback,
+			feedbackExpiration,
+			na,
+			now,
+			statusbarElems,
+			statusbarElem,
+			winW,
+			world,
+			worldName);
 
 	} else if (strcmp(cmdline, CMD_COOLER) == 0 ||
 	           strcmp(cmdline, CMD_COOLER_SHORT) == 0) {
-		tool_opts->sel_tool = TOOL_COOLER;
+		toolOpts->selTool = TOOL_COOLER;
 	} else if (strcmp(cmdline, CMD_DEFAULTS) == 0 ||
 	           strcmp(cmdline, CMD_DEFAULTS_SHORT) == 0) {
 		if (NULL == na->host) {
 			*tickrate = STD_TICKRATE;
 		}
 		*framerate = STD_FRAMERATE;
-		tool_opts->brush_radius = STD_BRUSH_RADIUS;
-		tool_opts->eraser_radius = STD_ERASER_RADIUS;
-		tool_opts->sel_tool = STD_SELECTED_TOOL;
-		tool_opts->thermo_radius = STD_THERMO_RADIUS;
-		tool_opts->thermo_rate = STD_THERMO_RATE;
-		tool_opts->spawn_temperature = STD_SPAWN_TEMPERATURE;
+		toolOpts->brushRadius = STD_BRUSH_RADIUS;
+		toolOpts->eraserRadius = STD_ERASER_RADIUS;
+		toolOpts->selTool = STD_SELECTED_TOOL;
+		toolOpts->thermoRadius = STD_THERMO_RADIUS;
+		toolOpts->thermoRate = STD_THERMO_RATE;
+		toolOpts->spawnTemperature = STD_SPAWN_TEMPERATURE;
 	} else if (strcmp(cmdline, CMD_DISCONNECT) == 0 ||
 	           strcmp(cmdline, CMD_DISCONNECT_SHORT) == 0) {
 		if (NULL == na->host) {
-			set_feedback(feedback, feedback_expiration, now,
-				     "You're already offline.");
+			setFeedback(
+				feedback,
+				feedbackExpiration,
+				now,
+				"You're already offline.");
 			return;
 		}
 
-		command_disconnect_core(cl, na);
+		commandDisconnectCore(cl, na);
 
-		handle_statusbar_resize(
+		handleStatusbarResize(
 #ifdef BACKEND_SDL
-				        font,
+			font,
 #endif
-				        na->host,
-				        statusbar_elems,
-				        statusbar_elem,
-				        *win_w,
-				        world_name);
+			na->host,
+			statusbarElems,
+			statusbarElem,
+			*winW,
+			worldName);
 
-		set_feedback(feedback, feedback_expiration, now,
-			     "You're now offline.");
+		setFeedback(
+			feedback,
+			feedbackExpiration,
+			now,
+			"You're now offline.");
 	} else if (strcmp(cmdline, CMD_ERASER) == 0 ||
 	           strcmp(cmdline, CMD_ERASER_SHORT) == 0) {
-		tool_opts->sel_tool = TOOL_ERASER;
+		toolOpts->selTool = TOOL_ERASER;
 	} else if (strcmp(cmdline, CMD_GLOWCOLOR) == 0 ||
 	           strcmp(cmdline, CMD_GLOWCOLOR_SHORT) == 0) {
-		*no_glowcolor = false;
+		*noGlowcolor = false;
 	} else if (strcmp(cmdline, CMD_HEATER) == 0 ||
 	           strcmp(cmdline, CMD_HEATER_SHORT) == 0) {
-		tool_opts->sel_tool = TOOL_HEATER;
+		toolOpts->selTool = TOOL_HEATER;
 	} else if (strcmp(cmdline, CMD_LOAD) == 0 ||
 	           strcmp(cmdline, CMD_LOAD_SHORT) == 0) {
-		quickload(cl,
-		          cwd,
-		          feedback,
-		          feedback_expiration,
-		          na,
-		          now,
-		          world,
-		          world_name);
+		quickload(
+			cl,
+			cwd,
+			feedback,
+			feedbackExpiration,
+			na,
+			now,
+			world,
+			worldName);
 	} else if (strcmp(cmdline, CMD_NEW) == 0) {
-		command_disconnect_core(cl, na);
+		commandDisconnectCore(cl, na);
 
-		command_new(
+		commandNew(
 #ifdef BACKEND_SDL
-		            renderer,
-		            world_area_w,
-		            world_area_h,
-		            world_dst,
-		            world_scale,
-		            world_tx,
+			renderer,
+			worldAreaW,
+			worldAreaH,
+			worldDst,
+			worldScale,
+			worldTx,
 #else
-		            *win_w,
-		            win_h,
-		            world_draw,
-		            world_draw_space_w,
-		            world_draw_space_h,
+			*winW,
+			winH,
+			worldDraw,
+			worldDrawSpaceW,
+			worldDrawSpaceH,
 #endif
-		            tool_opts,
-		            world,
-		            world_name);
+			toolOpts,
+			world,
+			worldName);
 
-		handle_statusbar_resize(
+		handleStatusbarResize(
 #ifdef BACKEND_SDL
-				        font,
+			font,
 #endif
-				        na->host,
-				        statusbar_elems,
-				        statusbar_elem,
-				        *win_w,
-				        world_name);
+			na->host,
+			statusbarElems,
+			statusbarElem,
+			*winW,
+			worldName);
 	} else if (strcmp(cmdline, CMD_NOGLOWCOLOR) == 0 ||
 	           strcmp(cmdline, CMD_NOGLOWCOLOR_SHORT) == 0) {
-		*no_glowcolor = true;
+		*noGlowcolor = true;
 	} else if (strcmp(cmdline, CMD_NORMALVISION) == 0 ||
 	           strcmp(cmdline, CMD_NORMALVISION_SHORT) == 0) {
-		*th_vision = false;
+		*thVision = false;
 	} else if (strcmp(cmdline, CMD_PAUSE) == 0 ||
 	           strcmp(cmdline, CMD_PAUSE_SHORT) == 0) {
 		if (NULL != na->host) {
-			set_feedback(feedback, feedback_expiration, now,
-				     FEEDBACK_FEATURE_DISABLED_NET);
+			setFeedback(
+				feedback,
+				feedbackExpiration,
+				now,
+				FEEDBACK_FEATURE_DISABLED_NET);
 			return;
 		}
 
@@ -3988,40 +4277,43 @@ handle_simple_command(const char             *cmdline,
 		*active = false;
 	} else if (strcmp(cmdline, CMD_SAVE) == 0 ||
 	           strcmp(cmdline, CMD_SAVE_SHORT) == 0) {
-		command_save_core(cwd, *world, world_name);
-		set_feedback(feedback, feedback_expiration, now, "World saved");
+		commandSaveCore(cwd, *world, worldName);
+		setFeedback(feedback, feedbackExpiration, now, "World saved");
 	} else if (strcmp(cmdline, CMD_SPAWNER) == 0 ||
 	           strcmp(cmdline, CMD_SPAWNER_SHORT) == 0) {
-		tool_opts->sel_tool = TOOL_SPAWNER;
+		toolOpts->selTool = TOOL_SPAWNER;
 	} else if (strcmp(cmdline, CMD_THERMOVISION) == 0 ||
 	           strcmp(cmdline, CMD_THERMOVISION_SHORT) == 0) {
-		*th_vision = true;
+		*thVision = true;
 	} else {
-		set_feedback(feedback, feedback_expiration, now,
-		             "Command not recognized.");
+		setFeedback(
+			feedback,
+			feedbackExpiration,
+			now,
+			"Command not recognized.");
 	}
 }
 
 void
-handle_statusbar_resize(
+handleStatusbarResize(
 #ifdef BACKEND_SDL
-                        TTF_Font              *font,
+	TTF_Font              *font,
 #endif
-                        const char            *net_host,
-                        size_t                *statusbar_elems,
-                        enum StatusbarElement *statusbar_elem,
-                        const size_t           win_w,
-                        const char            *world_name)
+	const char            *netHost,
+	size_t                *statusbarElems,
+	enum StatusbarElement *statusbarElem,
+	const size_t           winW,
+	const char            *worldName)
 {
 	size_t             a, b;
 	char               buf[BUF_SIZE];
-	size_t             buf_len = 0;
-	struct ToolOptions maxcoords_to = {
+	size_t             bufLen = 0;
+	struct ToolOptions maxcoordsTo = {
 		.x = 999,
 		.y = 999,
 	};
-	size_t             sb_max_elems = 0;
-	size_t             sb_w = 0;
+	size_t             sbMaxElems = 0;
+	size_t             sbW = 0;
 
 #ifdef BACKEND_SDL
 	SDL_Surface *text = NULL;
@@ -4034,40 +4326,42 @@ handle_statusbar_resize(
 		 * thing, unless it's not expected to change.
 		 * Only in that case use real data.
 		 */
-		buf_len += write_statusbar_elem(&buf[buf_len],
-	                                        BUF_SIZE - buf_len,
-	                                        net_host,
-	                                        false,
-	                                        STATUSBAR_DISPLAY_PRIORITY[a],
-	                                        true,
-	                                        120.0,
-	                                        maxcoords_to,
-	                                        world_name);
+		bufLen += writeStatusbarElem(
+			&buf[bufLen],
+			BUF_SIZE - bufLen,
+			netHost,
+			false,
+			STATUSBAR_DISPLAY_PRIORITY[a],
+			true,
+			120.0,
+			maxcoordsTo,
+			worldName);
 
 #ifdef BACKEND_SDL
-		text = TTF_RenderText_LCD(font,
-		                          buf,
-		                          buf_len,
-		                          (SDL_Color) {0},
-		                          (SDL_Color) {0});
-		sb_w = text->w;
+		text = TTF_RenderText_LCD(
+			font,
+			buf,
+			bufLen,
+			(SDL_Color) {0},
+			(SDL_Color) {0});
+		sbW = text->w;
 		SDL_DestroySurface(text);
 #else
-		sb_w = buf_len;
+		sbW = bufLen;
 #endif
 
-		if (sb_w > win_w) {
+		if (sbW > winW) {
 			break;
 		}
 
-		buf_len += string_cat(buf, BUF_SIZE, buf_len, STATUSBAR_SEPARATOR);
+		bufLen += stringCat(buf, BUF_SIZE, bufLen, STATUSBAR_SEPARATOR);
 	}
-	sb_max_elems = a;
-	*statusbar_elems = 0;
+	sbMaxElems = a;
+	*statusbarElems = 0;
 
 	for (a = 0; a < ARRLEN(STATUSBAR_DISPLAY_PRIORITY); a++) {
-		for (b = 0; b < sb_max_elems; b++) {
-			if (NULL == net_host) {
+		for (b = 0; b < sbMaxElems; b++) {
+			if (NULL == netHost) {
 				if (SBE_NET_HOST ==
 				    STATUSBAR_DISPLAY_PRIORITY[b]) {
 					continue;
@@ -4079,9 +4373,11 @@ handle_statusbar_resize(
 				}
 			}
 
-			if (STATUSBAR_DISPLAY_ORDER[a] == STATUSBAR_DISPLAY_PRIORITY[b]) {
-				statusbar_elem[*statusbar_elems] = STATUSBAR_DISPLAY_ORDER[a];
-				*statusbar_elems += 1;
+			if (STATUSBAR_DISPLAY_ORDER[a] ==
+			    STATUSBAR_DISPLAY_PRIORITY[b]) {
+				statusbarElem[*statusbarElems] =
+					STATUSBAR_DISPLAY_ORDER[a];
+				*statusbarElems += 1;
 			}
 		}
 	}
@@ -4089,134 +4385,143 @@ handle_statusbar_resize(
 
 #ifdef BACKEND_SDL
 void
-handle_world_dst_clamp_x(const size_t  world_area_w,
-                         SDL_FRect    *world_dst)
+handleWorldDstClampX(
+	const size_t  worldAreaW,
+	SDL_FRect    *worldDst)
 {
-	if (world_dst->x > 0 ||
-	    world_area_w > world_dst->w) {
-		world_dst->x = 0;
-	} else if (world_dst->x < world_area_w - world_dst->w) {
-		world_dst->x = world_area_w - world_dst->w;
+	if (worldDst->x > 0 ||
+	    worldAreaW > worldDst->w) {
+		worldDst->x = 0;
+	} else if (worldDst->x < worldAreaW - worldDst->w) {
+		worldDst->x = worldAreaW - worldDst->w;
 	}
 }
 #endif /* BACKEND_SDL */
 
 #ifdef BACKEND_SDL
 void
-handle_world_dst_clamp_y(const size_t  world_area_h,
-                         SDL_FRect    *world_dst)
+handleWorldDstClampY(
+	const size_t  worldAreaH,
+	SDL_FRect    *worldDst)
 {
-	if (world_dst->y > 0 ||
-	    world_area_h > world_dst->h) {
-		world_dst->y = 0;
-	} else if (world_dst->y < world_area_h - world_dst->h) {
-		world_dst->y = world_area_h - world_dst->h;
+	if (worldDst->y > 0 ||
+	    worldAreaH > worldDst->h) {
+		worldDst->y = 0;
+	} else if (worldDst->y < worldAreaH - worldDst->h) {
+		worldDst->y = worldAreaH - worldDst->h;
 	}
 }
 #endif /* BACKEND_SDL */
 
 void
-handle_world_resize(
+handleWorldResize(
 #ifdef BACKEND_SDL
-                    SDL_Renderer        *renderer,
-                    SDL_FRect           *world_dst,
-                    const size_t         world_scale,
-                    SDL_Texture        **world_tx,
+	SDL_Renderer        *renderer,
+	SDL_FRect           *worldDst,
+	const size_t         worldScale,
+	SDL_Texture        **worldTx,
 #else
-                    const int            win_w,
-                    const int            win_h,
-                    struct Rect         *world_draw,
-                    int                 *world_draw_space_w,
-                    int                 *world_draw_space_h,
+	const int            winW,
+	const int            winH,
+	struct Rect         *worldDraw,
+	int                 *worldDrawSpaceW,
+	int                 *worldDrawSpaceH,
 #endif
-                    struct ToolOptions  *tool_opts,
-                    const struct World   world)
+	struct ToolOptions  *toolOpts,
+	const struct World   world)
 {
-	tool_opts->x = 0;
-	tool_opts->y = 0;
+	toolOpts->x = 0;
+	toolOpts->y = 0;
 
 #ifdef BACKEND_SDL
-	world_dst->x = 0;
-	world_dst->y = 0;
-	world_dst->w = world.w * world_scale;
-	world_dst->h = world.h * world_scale;
-	SDL_DestroyTexture(*world_tx);
-	*world_tx = SDL_CreateTexture(renderer,
-	                              SDL_PIXELFORMAT_RGBA8888,
-	                              SDL_TEXTUREACCESS_TARGET,
-	                              world.w, world.h);
-	SDL_SetTextureScaleMode(*world_tx, SDL_SCALEMODE_PIXELART);
+	worldDst->x = 0;
+	worldDst->y = 0;
+	worldDst->w = world.w * worldScale;
+	worldDst->h = world.h * worldScale;
+	SDL_DestroyTexture(*worldTx);
+	*worldTx = SDL_CreateTexture(
+		renderer,
+		SDL_PIXELFORMAT_RGBA8888,
+		SDL_TEXTUREACCESS_TARGET,
+		world.w, world.h);
+	SDL_SetTextureScaleMode(*worldTx, SDL_SCALEMODE_PIXELART);
 #else
-	world_draw->x = 0;
-	world_draw->y = 0;
-	world_draw->w = win_w;
-	world_draw->h = win_h - 2;
-	*world_draw_space_w = 0;
-	*world_draw_space_h = 0;
+	worldDraw->x = 0;
+	worldDraw->y = 0;
+	worldDraw->w = winW;
+	worldDraw->h = winH - 2;
+	*worldDrawSpaceW = 0;
+	*worldDrawSpaceH = 0;
 
-	if (world.w <= win_w) {
-		world_draw->w = world.w;
-		*world_draw_space_w = win_w - world.w;
+	if (world.w <= winW) {
+		worldDraw->w = world.w;
+		*worldDrawSpaceW = winW - world.w;
 	}
 
-	if (world.h <= win_h - 2) {
-		world_draw->h = world.h;
-		*world_draw_space_h = win_h - 2 - world.h;
+	if (world.h <= winH - 2) {
+		worldDraw->h = world.h;
+		*worldDrawSpaceH = winH - 2 - world.h;
 	}
 #endif /* BACKEND_SDL */
 }
 
 void
-net_tick(struct Client          *cl,
-         char                  **feedback,
-         NSecs                  *feedback_expiration,
+netTick(
+	struct Client          *cl,
+	char                  **feedback,
+	NSecs                  *feedbackExpiration,
 #ifdef BACKEND_SDL
-         TTF_Font               *font,
+	TTF_Font               *font,
 #endif
-         struct NetAddr         *na,
-         const NSecs             now,
-         size_t                 *statusbar_elems,
-         enum StatusbarElement  *statusbar_elem,
-         const int               win_w,
-         struct World           *world,
-         const char             *world_name)
+	struct NetAddr         *na,
+	const NSecs             now,
+	size_t                 *statusbarElems,
+	enum StatusbarElement  *statusbarElem,
+	const int               winW,
+	struct World           *world,
+	const char             *worldName)
 {
 	if (ClientTick(cl, now, world) != NE_OKAY) {
 		NetAddrFree(na);
-		handle_statusbar_resize(
+		handleStatusbarResize(
 #ifdef BACKEND_SDL
-			                font,
+			font,
 #endif
-			                na->host,
-			                statusbar_elems,
-			                statusbar_elem,
-			                win_w,
-			                world_name);
+			na->host,
+			statusbarElems,
+			statusbarElem,
+			winW,
+			worldName);
 
-		set_feedback(feedback,
-			     feedback_expiration,
-			     now,
-			     "Disconnected from server.");
+		setFeedback(
+			feedback,
+			feedbackExpiration,
+			now,
+			"Disconnected from server.");
 	}
 }
 
 void
-quickload(struct Client   *cl,
-          const char      *cwd,
-          char           **feedback,
-          NSecs           *feedback_expiration,
-          struct NetAddr  *na,
-          const NSecs      now,
-          struct World    *world,
-          const char      *world_name)
+quickload(
+	struct Client   *cl,
+	const char      *cwd,
+	char           **feedback,
+	NSecs           *feedbackExpiration,
+	struct NetAddr  *na,
+	const NSecs      now,
+	struct World    *world,
+	const char      *worldName)
 {
 	struct World tempworld;
 
-	command_load_core(cl, cwd, na, &tempworld, world_name);
+	commandLoadCore(cl, cwd, na, &tempworld, worldName);
 	if (0 == tempworld.w ||
 	    0 == tempworld.h) {
-		set_feedback(feedback, feedback_expiration, now,
-		             "World could not be loaded.");
+		setFeedback(
+			feedback,
+			feedbackExpiration,
+			now,
+			"World could not be loaded.");
 		return;
 	}
 	WorldFree(world);
@@ -4226,38 +4531,44 @@ quickload(struct Client   *cl,
 #ifdef BACKEND_SDL
 #else
 size_t
-render_dot(char               *out,
-           const size_t        out_size,
-           const struct Rgba   color,
-           const struct World  world,
-           const int           x,
-           const int           y)
+renderDot(
+	char               *out,
+	const size_t        outSize,
+	const struct Rgba   color,
+	const struct World  world,
+	const int           x,
+	const int           y)
 {
 	size_t written = 0;
 
 	if (world.spawner[x][y] == true) {
-		written += CSI_color_to_string(SPAWNER_R,
-		                               SPAWNER_G,
-		                               SPAWNER_B,
-		                               true,
-		                               &out[written],
-		                               out_size - written);
+		written += CSI_colorToString(
+			SPAWNER_R,
+			SPAWNER_G,
+			SPAWNER_B,
+			true,
+			&out[written],
+			outSize - written);
 		out[written] = 'O';
 		written += 1;
 	} else if (world.dot[x][y] == MAT_NONE) {
-		written += CSI_color_to_string(255, 255, 255,
-		                               true,
-		                               &out[written],
-		                               out_size - written);
+		written += CSI_colorToString(
+			255,
+			255,
+			255,
+			true,
+			&out[written],
+			outSize - written);
 		out[written] = ' ';
 		written += 1;
 	} else {
-		written += CSI_color_to_string(color.r,
-		                               color.g,
-		                               color.b,
-		                               true,
-		                               &out[written],
-		                               out_size - written);
+		written += CSI_colorToString(
+			color.r,
+			color.g,
+			color.b,
+			true,
+			&out[written],
+			outSize - written);
 		out[written] = DOT_APPEARANCE[world.state[x][y]];
 		written += 1;
 	}
@@ -4270,10 +4581,11 @@ render_dot(char               *out,
 #ifdef BACKEND_SDL
 #else
 size_t
-render_dot_no_color(char               *out,
-                    const struct World  world,
-                    const int           x,
-                    const int           y)
+renderDotNoColor(
+	char               *out,
+	const struct World  world,
+	const int           x,
+	const int           y)
 {
 	size_t written = 0;
 
@@ -4295,36 +4607,40 @@ render_dot_no_color(char               *out,
 
 #ifdef BACKEND_SDL
 void
-render_world(const bool          no_glowcolor,
-             SDL_Renderer       *r,
-             const bool          th_vision,
-             struct ToolOptions  tool_opts,
-             const struct World  world)
+renderWorld(
+	const bool          noGlowcolor,
+	SDL_Renderer       *r,
+	const bool          thVision,
+	struct ToolOptions  toolOpts,
+	const struct World  world)
 {
 	int         alpha;
 	struct Rgba dc;
-	int         tool_radius = 0;
+	int         toolRadius = 0;
 	SDL_FRect   tool;
 	int         x, y;
 
-	if (th_vision) {
+	if (thVision) {
 		for (x = 0; x < world.w; x++) {
 			for (y = 0; y < world.h; y++) {
-				/* the following hack is sponsored
-				 * by optimization (we avoid an if)
+				/* The following hack is sponsored
+				 * by optimization so that we avoid an if.
+				 * World dot * 255 is always 0 for mat none,
+				 * and always 255 (full alpha) for every other,
+				 * due to uint8_t overflow.
 				 */
 				alpha = 255 * world.dot[x][y];
 
-				dc = get_thermal_dot_color(world, x, y);
+				dc = getThermalDotColor(world, x, y);
 				dc.a = alpha;
 				SDL_SetRenderDrawColor(r, dc.r, dc.g, dc.b, dc.a);
 				SDL_RenderPoint(r, x, y);
 			}
 		}
-	} else if (no_glowcolor) {
+	} else if (noGlowcolor) {
 		for (x = 0; x < world.w; x++) {
 			for (y = 0; y < world.h; y++) {
-				dc = get_normal_dot_color_simple(world, x, y);
+				dc = getNormalDotColorSimple(world, x, y);
 				SDL_SetRenderDrawColor(r, dc.r, dc.g, dc.b, dc.a);
 				SDL_RenderPoint(r, x, y);
 			}
@@ -4340,7 +4656,7 @@ render_world(const bool          no_glowcolor,
 						.a = SDL_ALPHA_OPAQUE,
 					};
 				} else {
-					dc = get_normal_dot_color(world, x, y);
+					dc = getNormalDotColor(world, x, y);
 				}
 				SDL_SetRenderDrawColor(r, dc.r, dc.g, dc.b, dc.a);
 				SDL_RenderPoint(r, x, y);
@@ -4357,119 +4673,123 @@ render_world(const bool          no_glowcolor,
 		}
 	}
 
-	switch (tool_opts.sel_tool) {
+	switch (toolOpts.selTool) {
 	case TOOL_BRUSH:
-		tool_radius = tool_opts.brush_radius;
+		toolRadius = toolOpts.brushRadius;
 		break;
 	case TOOL_SPAWNER:
-		tool_radius = 0;
+		toolRadius = 0;
 		break;
 	case TOOL_ERASER:
-		tool_radius = tool_opts.eraser_radius;
+		toolRadius = toolOpts.eraserRadius;
 		break;
 	case TOOL_HEATER:
 	case TOOL_COOLER:
-		tool_radius = tool_opts.thermo_radius;
+		toolRadius = toolOpts.thermoRadius;
 		break;
 	case TOOL_COUNT:
 		break;
 	}
 
-	tool.x = tool_opts.x - tool_radius;
-	tool.y = tool_opts.y - tool_radius;
-	tool.w = tool_radius * 2 + 1;
-	tool.h = tool_radius * 2 + 1;
+	tool.x = toolOpts.x - toolRadius;
+	tool.y = toolOpts.y - toolRadius;
+	tool.w = toolRadius * 2 + 1;
+	tool.h = toolRadius * 2 + 1;
 
-	SDL_SetRenderDrawColor(r,
-	                       TOOL_HOVER_R,
-	                       TOOL_HOVER_G,
-	                       TOOL_HOVER_B,
-	                       TOOL_HOVER_A);
+	SDL_SetRenderDrawColor(
+		r,
+		TOOL_HOVER_R,
+		TOOL_HOVER_G,
+		TOOL_HOVER_B,
+		TOOL_HOVER_A);
 	SDL_RenderFillRect(r, &tool);
 }
 
 #else
 
 size_t
-render_world(char               *out,
-             const size_t        out_size,
-             const size_t        dot_depth,
-             const bool          no_color,
-             const bool          no_glowcolor,
-             const bool          th_vision,
-             struct ToolOptions  tool_opts,
-             const struct World  world,
-             const struct Rect   world_draw,
-             const int           world_draw_space_w,
-             const int           world_draw_space_h)
+renderWorld(
+	char               *out,
+	const size_t        outSize,
+	const size_t        dotDepth,
+	const bool          noColor,
+	const bool          noGlowcolor,
+	const bool          thVision,
+	struct ToolOptions  toolOpts,
+	const struct World  world,
+	const struct Rect   worldDraw,
+	const int           worldDrawSpaceW,
+	const int           worldDrawSpaceH)
 {
-	int    tool_radius = 0;
-	int    tool_x1 = 0;
-	int    tool_y1 = 0;
-	int    tool_x2 = 0;
-	int    tool_y2 = 0;
+	int    toolRadius = 0;
+	int    toolX1 = 0;
+	int    toolY1 = 0;
+	int    toolX2 = 0;
+	int    toolY2 = 0;
 	size_t written = 0;
 	int    x, y;
 
-	if (th_vision) {
-		if (no_color) {
+	if (thVision) {
+		if (noColor) {
 			DOT_RENDER_LOOP_NO_COLOR
 		} else {
-			DOT_RENDER_LOOP(get_thermal_dot_color(world, x, y))
+			DOT_RENDER_LOOP(getThermalDotColor(world, x, y))
 		}
-	} else if (no_glowcolor) {
-		if (no_color) {
+	} else if (noGlowcolor) {
+		if (noColor) {
 			DOT_RENDER_LOOP_NO_COLOR
 		} else {
-			DOT_RENDER_LOOP(get_normal_dot_color_simple(world, x, y))
+			DOT_RENDER_LOOP(getNormalDotColorSimple(world, x, y))
 		}
 	} else {
-		if (no_color) {
+		if (noColor) {
 			DOT_RENDER_LOOP_NO_COLOR
 		} else {
-			DOT_RENDER_LOOP(get_normal_dot_color(world, x, y))
+			DOT_RENDER_LOOP(getNormalDotColor(world, x, y))
 		}
 	}
 
-	switch (tool_opts.sel_tool) {
+	switch (toolOpts.selTool) {
 	case TOOL_BRUSH:
-		tool_radius = tool_opts.brush_radius;
+		toolRadius = toolOpts.brushRadius;
 		break;
 	case TOOL_SPAWNER:
-		tool_radius = 0;
+		toolRadius = 0;
 		break;
 	case TOOL_ERASER:
-		tool_radius = tool_opts.eraser_radius;
+		toolRadius = toolOpts.eraserRadius;
 		break;
 	case TOOL_HEATER:
 	case TOOL_COOLER:
-		tool_radius = tool_opts.thermo_radius;
+		toolRadius = toolOpts.thermoRadius;
 		break;
 	case TOOL_COUNT:
 		break;
 	}
 
-	tool_x1 = tool_opts.x - tool_radius - world_draw.x;
-	if (tool_x1 < 0)
-		tool_x1 = 0;
+	toolX1 = toolOpts.x - toolRadius - worldDraw.x;
+	if (toolX1 < 0)
+		toolX1 = 0;
 
-	tool_y1 = tool_opts.y - tool_radius - world_draw.y;
-	if (tool_y1 < 0)
-		tool_y1 = 0;
+	toolY1 = toolOpts.y - toolRadius - worldDraw.y;
+	if (toolY1 < 0)
+		toolY1 = 0;
 
-	tool_x2 = tool_opts.x + tool_radius + 1 - world_draw.x;
-	if (tool_x2 >= world_draw.w)
-		tool_x2 = world_draw.w;
+	toolX2 = toolOpts.x + toolRadius + 1 - worldDraw.x;
+	if (toolX2 >= worldDraw.w)
+		toolX2 = worldDraw.w;
 
-	tool_y2 = tool_opts.y + tool_radius + 1 - world_draw.y;
-	if (tool_y2 >= world_draw.h)
-		tool_y2 = world_draw.h;
+	toolY2 = toolOpts.y + toolRadius + 1 - worldDraw.y;
+	if (toolY2 >= worldDraw.h)
+		toolY2 = worldDraw.h;
 
-	for (x = tool_x1; x < tool_x2; x++) {
-		for (y = tool_y1; y < tool_y2; y++) {
-			out[((y * world_draw.w) + x + 1) * dot_depth +
-			    (y * world_draw_space_w) -
-			    1] = '^';
+	for (x = toolX1; x < toolX2; x++) {
+		for (y = toolY1; y < toolY2; y++) {
+			out[
+				((y * worldDraw.w) + x + 1) *
+				dotDepth +
+				(y * worldDrawSpaceW) -
+				1] = '^';
 		}
 	}
 
@@ -4478,24 +4798,26 @@ render_world(char               *out,
 #endif /* BACKEND_SDL */
 
 void
-set_feedback(char          **feedback,
-             NSecs          *feedback_expiration,
-             const NSecs     now,
-             char           *str)
+setFeedback(
+	char          **feedback,
+	NSecs          *feedbackExpiration,
+	const NSecs     now,
+	char           *str)
 {
 	*feedback = str;
-	*feedback_expiration = now + (NANOS_PER_SEC * FEEDBACK_LIFETIME);
+	*feedbackExpiration = now + (NANOS_PER_SEC * FEEDBACK_LIFETIME);
 }
 
 void
-tool_radius_add(const int           radius_change,
-                struct ToolOptions *tool_opts)
+toolRadiusAdd(
+	const int           radiusChange,
+	struct ToolOptions *toolOpts)
 {
 	int  *target = NULL;
 
-	switch (tool_opts->sel_tool) {
+	switch (toolOpts->selTool) {
 	case TOOL_BRUSH:
-		target = &tool_opts->brush_radius;
+		target = &toolOpts->brushRadius;
 		break;
 
 	case TOOL_SPAWNER:
@@ -4503,19 +4825,19 @@ tool_radius_add(const int           radius_change,
 		break;
 
 	case TOOL_ERASER:
-		target = &tool_opts->eraser_radius;
+		target = &toolOpts->eraserRadius;
 		break;
 
 	case TOOL_HEATER:
 	case TOOL_COOLER:
-		target = &tool_opts->thermo_radius;
+		target = &toolOpts->thermoRadius;
 		break;
 
 	case TOOL_COUNT:
 		break;
 	}
 
-	*target += radius_change;
+	*target += radiusChange;
 	if (*target < 0) {
 		*target = 0;
 	} else if (*target > MAX_RADIUS) {
@@ -4524,17 +4846,17 @@ tool_radius_add(const int           radius_change,
 }
 
 struct ToolOptions
-ToolOptions_new(void)
+ToolOptionsNew(void)
 {
 	struct ToolOptions ret = {
-		.brush_mat = FIRST_REAL_MAT,
-		.brush_radius = STD_BRUSH_RADIUS,
-		.eraser_radius = STD_ERASER_RADIUS,
-		.sel_tool = STD_SELECTED_TOOL,
-		.spawn_temperature = STD_SPAWN_TEMPERATURE,
-		.spawner_mat = FIRST_REAL_MAT,
-		.thermo_radius = STD_THERMO_RADIUS,
-		.thermo_rate = STD_THERMO_RATE,
+		.brushMat = FIRST_REAL_MAT,
+		.brushRadius = STD_BRUSH_RADIUS,
+		.eraserRadius = STD_ERASER_RADIUS,
+		.selTool = STD_SELECTED_TOOL,
+		.spawnTemperature = STD_SPAWN_TEMPERATURE,
+		.spawnerMat = FIRST_REAL_MAT,
+		.thermoRadius = STD_THERMO_RADIUS,
+		.thermoRate = STD_THERMO_RATE,
 		.x = 0,
 		.y = 0,
 	};
@@ -4542,51 +4864,57 @@ ToolOptions_new(void)
 }
 
 void
-use_tool(struct Client        *cl,
-         const float           delta,
-         const struct NetAddr  na,
-         struct ToolOptions    tool_opts,
-         struct World         *world)
+useTool(
+	struct Client        *cl,
+	const float           delta,
+	const struct NetAddr  na,
+	struct ToolOptions    toolOpts,
+	struct World         *world)
 {
 	if (NULL != na.host) {
-		switch (tool_opts.sel_tool) {
+		switch (toolOpts.selTool) {
 		case TOOL_BRUSH:
-			ClientUseBrush(cl,
-			                 tool_opts.brush_mat,
-			                 tool_opts.spawn_temperature,
-			                 tool_opts.x,
-			                 tool_opts.y,
-			                 tool_opts.brush_radius);
+			ClientUseBrush(
+				cl,
+				toolOpts.brushMat,
+				toolOpts.spawnTemperature,
+				toolOpts.x,
+				toolOpts.y,
+				toolOpts.brushRadius);
 			break;
 
 		case TOOL_SPAWNER:
-			ClientUseSpawner(cl,
-			                   tool_opts.spawner_mat,
-			                   tool_opts.x,
-			                   tool_opts.y);
+			ClientUseSpawner(
+				cl,
+				toolOpts.spawnerMat,
+				toolOpts.x,
+				toolOpts.y);
 			break;
 
 		case TOOL_ERASER:
-			ClientUseEraser(cl,
-			                  tool_opts.x,
-			                  tool_opts.y,
-			                  tool_opts.eraser_radius);
+			ClientUseEraser(
+				cl,
+				toolOpts.x,
+				toolOpts.y,
+				toolOpts.eraserRadius);
 			break;
 
 		case TOOL_HEATER:
-			ClientUseHeater(cl,
-			                  tool_opts.thermo_rate * delta,
-			                  tool_opts.x,
-			                  tool_opts.y,
-			                  tool_opts.thermo_radius);
+			ClientUseHeater(
+				cl,
+				toolOpts.thermoRate * delta,
+				toolOpts.x,
+				toolOpts.y,
+				toolOpts.thermoRadius);
 			break;
 
 		case TOOL_COOLER:
-			ClientUseCooler(cl,
-			                  tool_opts.thermo_rate * delta,
-			                  tool_opts.x,
-			                  tool_opts.y,
-			                  tool_opts.thermo_radius);
+			ClientUseCooler(
+				cl,
+				toolOpts.thermoRate * delta,
+				toolOpts.x,
+				toolOpts.y,
+				toolOpts.thermoRadius);
 			break;
 
 		case TOOL_COUNT:
@@ -4594,42 +4922,46 @@ use_tool(struct Client        *cl,
 		}
 	}
 
-	switch (tool_opts.sel_tool) {
+	switch (toolOpts.selTool) {
 	case TOOL_BRUSH:
-		WorldUseBrush(world,
-		                tool_opts.brush_mat,
-		                tool_opts.spawn_temperature,
-		                tool_opts.x,
-		                tool_opts.y,
-		                tool_opts.brush_radius);
+		WorldUseBrush(
+			world,
+			toolOpts.brushMat,
+			toolOpts.spawnTemperature,
+			toolOpts.x,
+			toolOpts.y,
+			toolOpts.brushRadius);
 		break;
 
 	case TOOL_SPAWNER:
-		world->spawner[tool_opts.x][tool_opts.y] = true;
-		world->spawnerMat[tool_opts.x][tool_opts.y] = tool_opts.spawner_mat;
+		world->spawner[toolOpts.x][toolOpts.y] = true;
+		world->spawnerMat[toolOpts.x][toolOpts.y] = toolOpts.spawnerMat;
 		break;
 
 	case TOOL_ERASER:
-		WorldUseEraser(world,
-		                 tool_opts.x,
-		                 tool_opts.y,
-		                 tool_opts.eraser_radius);
+		WorldUseEraser(
+			world,
+			toolOpts.x,
+			toolOpts.y,
+			toolOpts.eraserRadius);
 		break;
 
 	case TOOL_HEATER:
-		WorldUseHeater(world,
-		                 tool_opts.thermo_rate * delta,
-		                 tool_opts.x,
-		                 tool_opts.y,
-		                 tool_opts.thermo_radius);
+		WorldUseHeater(
+			world,
+			toolOpts.thermoRate * delta,
+			toolOpts.x,
+			toolOpts.y,
+			toolOpts.thermoRadius);
 		break;
 
 	case TOOL_COOLER:
-		WorldUseCooler(world,
-		                 tool_opts.thermo_rate * delta,
-		                 tool_opts.x,
-		                 tool_opts.y,
-		                 tool_opts.thermo_radius);
+		WorldUseCooler(
+			world,
+			toolOpts.thermoRate * delta,
+			toolOpts.x,
+			toolOpts.y,
+			toolOpts.thermoRadius);
 		break;
 
 	case TOOL_COUNT:
@@ -4638,17 +4970,18 @@ use_tool(struct Client        *cl,
 }
 
 void
-world_name_from_path(char         *path,
-                     char         *world_name,
-                     const size_t  world_name_size)
+worldNameFromPath(
+	char         *path,
+	char         *worldName,
+	const size_t  worldNameSize)
 {
 	size_t a = 0;
 	size_t b = 0;
 	size_t i;
-	size_t path_len = strlen(path);
+	size_t pathLen = strlen(path);
 	char   temp;
 
-	for (i = path_len; i > 0; i--) {
+	for (i = pathLen; i > 0; i--) {
 		if ('.' == path[i]) {
 			b = i;
 			continue;
@@ -4661,90 +4994,73 @@ world_name_from_path(char         *path,
 
 	temp = path[b];
 	path[b] = '\0';
-	string_copy(world_name, world_name_size, &path[a]);
+	stringCopy(worldName, worldNameSize, &path[a]);
 	path[b] = temp;
 }
 
 size_t
-write_statusbar_elem(char                        *out,
-                     const size_t                 out_size,
-                     const char                  *net_host,
-                     const bool                   paused,
-                     const enum StatusbarElement  sbe,
-                     const bool                   th_vision,
-                     const float                  tickrate,
-                     struct ToolOptions           tool_opts,
-                     const char                  *world_name)
+writeStatusbarElem(
+	char                        *out,
+	const size_t                 outSize,
+	const char                  *netHost,
+	const bool                   paused,
+	const enum StatusbarElement  sbe,
+	const bool                   thVision,
+	const float                  tickrate,
+	struct ToolOptions           toolOpts,
+	const char                  *worldName)
 {
 	char  *vision = NULL;
 	size_t written = 0;
 
 	switch (sbe) {
 	case SBE_WORLD_NAME:
-		written += string_cat(out,
-		                      out_size,
-		                      written,
-		                      world_name);
+		written += stringCat(out, outSize, written, worldName);
 		break;
 
 	case SBE_COORDS:
-		written += string_cat(out,
-		                      out_size,
-		                      written,
-		                      NUMBERSTRING[tool_opts.x]);
+		written += stringCat(
+			out,
+			outSize,
+			written,
+			NUMBERSTRING[toolOpts.x]);
 		out[written] = ',';
 		written += 1;
-		written += string_cat(out,
-		                      out_size,
-		                      written,
-		                      NUMBERSTRING[tool_opts.y]);
+		written += stringCat(
+			out,
+			outSize,
+			written,
+			NUMBERSTRING[toolOpts.y]);
 		break;
 
 	case SBE_VIEW:
-		if (th_vision) {
+		if (thVision) {
 			vision = "Thermal";
 		} else {
 			vision = "Normal";
 		}
 
-		written += string_cat(out,
-		                      out_size,
-		                      written,
-		                      "View:");
-		written += string_cat(out,
-		                      out_size,
-		                      written,
-		                      vision);
+		written += stringCat(out, outSize, written, "View:");
+		written += stringCat(out, outSize, written, vision);
 		break;
 
 	case SBE_SPEED:
-		written += string_cat(out,
-		                      out_size,
-		                      written,
-		                      "Speed:");
+		written += stringCat(out, outSize, written, "Speed:");
 		if (paused) {
-			written += string_cat(out,
-			                      out_size,
-			                      written,
-			                      "None");
+			written += stringCat(out, outSize, written, "None");
 		} else {
-			written += string_cat(out,
-			                      out_size,
-			                      written,
-			                      NUMBERSTRING[(int) tickrate]);
-			written += string_cat(out,
-			                      out_size,
-			                      written,
-			                      "/s");
+			written += stringCat(
+				out,
+				outSize,
+				written,
+				NUMBERSTRING[(int) tickrate]);
+			written += stringCat(out, outSize, written, "/s");
 		}
 		break;
 
 	case SBE_NET_HOST:
-		if (NULL != net_host) {
-			written += string_cat(out,
-				              out_size,
-				              written,
-				              net_host);
+		if (NULL != netHost) {
+			written += stringCat(out, outSize, written, netHost);
 		}
 		break;
 
@@ -4756,70 +5072,75 @@ write_statusbar_elem(char                        *out,
 }
 
 size_t
-write_tool_hint(char                     *out,
-                const size_t              out_size,
-                const struct ToolOptions  tool_opts)
+writeToolHint(
+	char                     *out,
+	const size_t              outSize,
+	const struct ToolOptions  toolOpts)
 {
 	size_t written = 0;
 
-	written += string_cat(out,
-	                      out_size,
-	                      written,
-	                      TOOL_NAME[tool_opts.sel_tool]);
+	written += stringCat(
+		out,
+		outSize,
+		written,
+		TOOL_NAME[toolOpts.selTool]);
 
-	if (tool_opts.sel_tool == TOOL_BRUSH) {
-		written += string_cat(out, out_size, written, " ");
-		written += string_cat(out,
-		                      out_size,
-		                      written,
-		                      MAT_NAME[tool_opts.brush_mat]);
-	} else if (tool_opts.sel_tool == TOOL_SPAWNER) {
-		written += string_cat(out, out_size, written, " ");
-		written += string_cat(out,
-		                      out_size,
-		                      written,
-		                      MAT_NAME[tool_opts.spawner_mat]);
+	if (toolOpts.selTool == TOOL_BRUSH) {
+		written += stringCat(out, outSize, written, " ");
+		written += stringCat(
+			out,
+			outSize,
+			written,
+			MAT_NAME[toolOpts.brushMat]);
+	} else if (toolOpts.selTool == TOOL_SPAWNER) {
+		written += stringCat(out, outSize, written, " ");
+		written += stringCat(
+			out,
+			outSize,
+			written,
+			MAT_NAME[toolOpts.spawnerMat]);
 	}
 
 	return written;
 }
 
 bool
-main_init(
+mainInit(
 #ifdef BACKEND_SDL
               TTF_Font              **font,
-              const char             *font_path,
-              const size_t            font_size,
+              const char             *fontPath,
+              const size_t            fontSize,
               SDL_Renderer          **renderer,
               SDL_Window            **win,
-              size_t                 *world_area_w,
-              size_t                 *world_area_h,
-              SDL_FRect              *world_dst,
+              size_t                 *worldAreaW,
+              size_t                 *worldAreaH,
+              SDL_FRect              *worldDst,
 #else
-              const size_t            cmdline_len,
-              size_t                 *cmdline_shift,
+              const size_t            cmdlineLen,
+              size_t                 *cmdlineShift,
               char                  **display,
-              size_t                 *display_size,
-              size_t                 *dot_depth,
-              const enum InputMode    input_mode,
-              const bool              no_color,
-              struct ToolOptions     *tool_opts,
+              size_t                 *displaySize,
+              size_t                 *dotDepth,
+              const enum InputMode    inputMode,
+              const bool              noColor,
+              struct ToolOptions     *toolOpts,
               const struct World      world,
-              struct Rect            *world_draw,
-              int                    *world_draw_space_w,
-              int                    *world_draw_space_h,
+              struct Rect            *worldDraw,
+              int                    *worldDrawSpaceW,
+              int                    *worldDrawSpaceH,
 #endif /* BACKEND_SDL */
               struct Client          *cl,
               char                   *cwd,
               const struct NetAddr    na,
-              size_t                 *statusbar_elems,
-              enum StatusbarElement  *statusbar_elem,
-              int                    *win_w,
-              int                    *win_h,
-              char                   *world_init_path,
-              char                   *world_name)
+              size_t                 *statusbarElems,
+              enum StatusbarElement  *statusbarElem,
+              int                    *winW,
+              int                    *winH,
+              char                   *worldInitPath,
+              char                   *worldName)
 {
 	size_t i;
+	bool   ok = false;
 
 	getcwd(cwd, PATH_SIZE);
 
@@ -4828,12 +5149,10 @@ main_init(
 
 	*cl = ClientNew();
 
-	if (NULL == world_init_path) {
-		string_copy(world_name, WORLDNAME_SIZE, WORLDNAME_NEW);
+	if (NULL == worldInitPath) {
+		stringCopy(worldName, WORLDNAME_SIZE, WORLDNAME_NEW);
 	} else {
-		world_name_from_path(world_init_path,
-		                     world_name,
-		                     WORLDNAME_SIZE);
+		worldNameFromPath(worldInitPath, worldName, WORLDNAME_SIZE);
 	}
 
 #ifdef BACKEND_SDL
@@ -4850,11 +5169,11 @@ main_init(
 		return false;
 	}
 
-	if (NULL != font_path) {
-		*font = TTF_OpenFont(font_path, font_size);
+	if (NULL != fontPath) {
+		*font = TTF_OpenFont(fontPath, fontSize);
 	} else {
 		for (i = 0; i < ARRLEN(FONTPATH); i++) {
-			*font = TTF_OpenFont(FONTPATH[i], font_size);
+			*font = TTF_OpenFont(FONTPATH[i], fontSize);
 			if (NULL != *font) {
 				break;
 			}
@@ -4868,67 +5187,73 @@ main_init(
 	TTF_SetFontDirection(*font, TTF_DIRECTION_LTR);
 	TTF_SetFontLanguage(*font, "en");
 
-	if (!SDL_CreateWindowAndRenderer(APP_NAME_FORMAL,
-	                                 SDL_WIN_WIDTH, SDL_WIN_HEIGHT,
-	                                 SDL_WINDOW_RESIZABLE,
-	                                 win, renderer)) {
+	ok = SDL_CreateWindowAndRenderer(
+		APP_NAME_FORMAL,
+		SDL_WIN_WIDTH,
+		SDL_WIN_HEIGHT,
+		SDL_WINDOW_RESIZABLE,
+		win, renderer)
+	if (!ok) {
 		fprintf(stderr, "%s\n", SDL_GetError());
 		return false;
 	}
-	*win_w = SDL_WIN_WIDTH;
-	*win_h = SDL_WIN_HEIGHT;
+	*winW = SDL_WIN_WIDTH;
+	*winH = SDL_WIN_HEIGHT;
 
 	SDL_SetRenderDrawBlendMode(*renderer, SDL_BLENDMODE_BLEND);
 	SDL_StartTextInput(*win);
 
-	handle_resize(font_size,
-	              *win,
-	              win_w,
-	              win_h,
-	              world_area_w,
-	              world_area_h,
-	              world_dst);
-	handle_statusbar_resize(*font,
-	                        na.host,
-	                        statusbar_elems,
-	                        statusbar_elem,
-	                        *win_w,
-	                        world_name);
+	handleResize(
+		fontSize,
+		*win,
+		winW,
+		winH,
+		worldAreaW,
+		worldAreaH,
+		worldDst);
+	handleStatusbarResize(
+		*font,
+		na.host,
+		statusbarElems,
+		statusbarElem,
+		*winW,
+		worldName);
 #else
-	CSI_set_raw();
+	CSI_setRaw();
 	fputs(CSI_CLEAR, stdout);
 
-	if (no_color) {
-		*dot_depth = 1;
+	if (noColor) {
+		*dotDepth = 1;
 	} else {
-		*dot_depth = CSI_COLORSTRING_LEN + 1;
+		*dotDepth = CSI_COLORSTRING_LEN + 1;
 	}
 
 	/* we love hacks
-	 * handle_resize ONLY reallocs for performance */
+	 * handleResize ONLY reallocs for performance */
 	*display = malloc(1);
 	if (NULL == *display) {
 		fprintf(stderr, "Could not allocate memory\n");
 		return false;
 	}
 
-	handle_resize(cmdline_len,
-		      cmdline_shift,
-		      display,
-		      display_size,
-		      *dot_depth,
-		      input_mode,
-		      na.host,
-		      statusbar_elems,
-		      statusbar_elem,
-		      tool_opts,
-		      win_w,
-		      win_h,
-		      world,
-		      world_draw,
-		      world_draw_space_w,
-		      world_draw_space_h,
-		      world_name);
+	handleResize(
+		cmdlineLen,
+		cmdlineShift,
+		display,
+		displaySize,
+		*dotDepth,
+		inputMode,
+		na.host,
+		statusbarElems,
+		statusbarElem,
+		toolOpts,
+		winW,
+		winH,
+		world,
+		worldDraw,
+		worldDrawSpaceW,
+		worldDrawSpaceH,
+		worldName);
 #endif /* BACKEND_SDL */
 
 	return true;
@@ -4939,390 +5264,403 @@ main(int    argc,
      char **argv)
 {
 	bool                   active = true;
-	bool                   autosave_all = false;
-	bool                   autosave_none = false;
+	bool                   autosaveAll = false;
+	bool                   autosaveNone = false;
 	struct Client          cl;
 	char                   cmdline[CMDLINE_SIZE];
-	size_t                 cmdline_len = 0;
+	size_t                 cmdlineLen = 0;
 	char                   cwd[PATH_SIZE];
 	float                  delta = 0.0;
-	int                    drag_start_x = 0;
-	int                    drag_start_y = 0;
+	int                    dragStartX = 0;
+	int                    dragStartY = 0;
 	char                  *feedback = NULL;
-	NSecs                  feedback_expiration = 0;
+	NSecs                  feedbackExpiration = 0;
 	FILE                  *file = NULL;
 	float                  framerate = STD_FRAMERATE;
-	enum InputMode         input_mode = IM_NORMAL;
+	enum InputMode         inputMode = IM_NORMAL;
 	bool                   paused = false;
-	NSecs                  last_autosave = 0;
-	NSecs                  last_input = 0;
-	NSecs                  last_frame = 0;
-	NSecs                  last_key_use = 0;
-	NSecs                  last_tick = 0;
+	NSecs                  lastAutosave = 0;
+	NSecs                  lastInput = 0;
+	NSecs                  lastFrame = 0;
+	NSecs                  lastKeyUse = 0;
+	NSecs                  lastTick = 0;
 	struct NetAddr         na;
-	bool                   no_glowcolor = false;
+	bool                   noGlowcolor = false;
 	NSecs                  now = 0;
-	size_t                 statusbar_elems = 0;
-	enum StatusbarElement  statusbar_elem[ARRLEN(STATUSBAR_DISPLAY_PRIORITY)];
-	bool                   th_vision = false;
+	bool                   ok = false;
+	size_t                 statusbarElems = 0;
+	enum StatusbarElement  statusbarElem[ARRLEN(STATUSBAR_DISPLAY_PRIORITY)];
+	bool                   thVision = false;
 	float                  tickrate = STD_TICKRATE;
-	struct ToolOptions     tool_opts;
-	int                    win_w = 0;
-	int                    win_h = 0;
+	struct ToolOptions     toolOpts;
+	int                    winW = 0;
+	int                    winH = 0;
 	struct World           world;
-	char                  *world_init_path = NULL;
-	char                   world_name[WORLDNAME_SIZE];
+	char                  *worldInitPath = NULL;
+	char                   worldName[WORLDNAME_SIZE];
 
 #ifdef BACKEND_SDL
 	SDL_Renderer *renderer = NULL;
 	TTF_Font     *font = NULL;
-	char         *font_path = NULL;
-	size_t        font_size = STD_FONT_SIZE;
+	char         *fontPath = NULL;
+	size_t        fontSize = STD_FONT_SIZE;
 	size_t        i;
 	SDL_Window   *win = NULL;
-	size_t        world_area_w = 0; /* how much space is allocated to display the world */
-	size_t        world_area_h = 0; /* how much space is allocated to display the world */
-	SDL_FRect     world_dst = {
+	size_t        worldAreaW = 0; /* how much space is allocated to display the world */
+	size_t        worldAreaH = 0; /* how much space is allocated to display the world */
+	SDL_FRect     worldDst = {
 		.x = 0, /* scroll x */
 		.y = 0, /* scroll y */
 		.w = 0, /* entire world, scaled up */
 		.h = 0, /* entire world, scaled up */
 	};
-	size_t        world_scale = STD_WORLD_SCALE;
-	SDL_Texture  *world_tx = NULL;
+	size_t        worldScale = STD_WORLD_SCALE;
+	SDL_Texture  *worldTx = NULL;
 #else
-	size_t       cmdline_shift = 0;
+	size_t       cmdlineShift = 0;
 	char        *display = NULL;
-	size_t       display_size = 0;
-	size_t       dot_depth = 0;
-	bool         lmb_pressed = false;
-	bool         no_color = false;
-	struct Rect  world_draw = {
+	size_t       displaySize = 0;
+	size_t       dotDepth = 0;
+	bool         lmbPressed = false;
+	bool         noColor = false;
+	struct Rect  worldDraw = {
 		.x = 0,
 		.y = 0,
 		.w = 0,
 		.h = 0,
 	};
-	int          world_draw_space_w = 0; /* how much space comes after the world display */
-	int          world_draw_space_h = 0; /* how much space comes after the world display */
+	int          worldDrawSpaceW = 0; /* how much space comes after the world display */
+	int          worldDrawSpaceH = 0; /* how much space comes after the world display */
 #endif
 
 	cmdline[0] = '\0';
 	na = NetAddrNew();
-	tool_opts = ToolOptions_new();
+	toolOpts = ToolOptionsNew();
 	memset(&world, 0, sizeof(world));
 
-	if (!handle_args(argc, argv,
+	ok = handleArgs(
+		argc,
+		argv,
 #ifdef BACKEND_SDL
-			 &font_path,
-			 &font_size,
-			 &world_scale,
+		&fontPath,
+		&fontSize,
+		&worldScale,
 #else
-	                 &no_color,
+		&noColor,
 #endif
-	                 &autosave_all,
-	                 &autosave_none,
-	                 &framerate,
-	                 &na,
-	                 &no_glowcolor,
-	                 &tickrate,
-	                 &tool_opts,
-	                 &world_init_path)) {
+		&autosaveAll,
+		&autosaveNone,
+		&framerate,
+		&na,
+		&noGlowcolor,
+		&tickrate,
+		&toolOpts,
+		&worldInitPath);
+	if (!ok) {
 		return 0;
 	}
 
-	if (main_init(
+	ok = mainInit(
 #ifdef BACKEND_SDL
-	              &font,
-	              font_path,
-	              font_size,
-	              &renderer,
-	              &win,
-	              &world_area_w,
-	              &world_area_h,
-	              &world_dst,
+		&font,
+		fontPath,
+		fontSize,
+		&renderer,
+		&win,
+		&worldAreaW,
+		&worldAreaH,
+		&worldDst,
 #else
-	              cmdline_len,
-	              &cmdline_shift,
-	              &display,
-	              &display_size,
-	              &dot_depth,
-	              input_mode,
-	              no_color,
-	              &tool_opts,
-	              world,
-	              &world_draw,
-	              &world_draw_space_w,
-	              &world_draw_space_h,
+		cmdlineLen,
+		&cmdlineShift,
+		&display,
+		&displaySize,
+		&dotDepth,
+		inputMode,
+		noColor,
+		&toolOpts,
+		world,
+		&worldDraw,
+		&worldDrawSpaceW,
+		&worldDrawSpaceH,
 #endif /* BACKEND_SDL */
-	              &cl,
-	              cwd,
-	              na,
-	              &statusbar_elems,
-	              statusbar_elem,
-	              &win_w,
-	              &win_h,
-	              world_init_path,
-	              world_name) == false) {
+		&cl,
+		cwd,
+		na,
+		&statusbarElems,
+		statusbarElem,
+		&winW,
+		&winH,
+		worldInitPath,
+		worldName);
+	if (!ok) {
 		goto cleanup;
 	}
 
 	now = getNow();
 
 	if (na.host != NULL) {
-		command_connect(
+		commandConnect(
 #ifdef BACKEND_SDL
-		                font,
+			font,
 #else
 #endif
-		                &cl,
-		                &feedback,
-		                &feedback_expiration,
-		                &na,
-		                now,
-		                &statusbar_elems,
-		                statusbar_elem,
-		                &win_w,
-		                &world,
-		                world_name);
+			&cl,
+			&feedback,
+			&feedbackExpiration,
+			&na,
+			now,
+			&statusbarElems,
+			statusbarElem,
+			&winW,
+			&world,
+			worldName);
 	}
 
 	if (0 == world.w ||
 	    0 == world.h) {
-		if (NULL != world_init_path) {
-			file = fopen(world_init_path, "r");
+		if (NULL != worldInitPath) {
+			file = fopen(worldInitPath, "r");
 			if (NULL == file) {
-				fprintf(stderr,
-				        "Could not load world, given via argument\n");
+				fprintf(
+					stderr,
+					"Could not load world, "
+					"given via argument\n");
 				goto cleanup;
 			}
 
 			world = WorldLoad(file);
 			fclose(file);
 		} else {
-			command_load_core(&cl, cwd, &na, &world, WORLDNAME_NEW);
+			commandLoadCore(&cl, cwd, &na, &world, WORLDNAME_NEW);
 		}
 
 		if (0 == world.w ||
 		    0 == world.h) {
-			command_new(
+			commandNew(
 #ifdef BACKEND_SDL
-				    renderer,
-				    world_area_w,
-				    world_area_h,
-				    &world_dst,
-				    world_scale,
-				    &world_tx,
+				renderer,
+				worldAreaW,
+				worldAreaH,
+				&worldDst,
+				worldScale,
+				&worldTx,
 #else
-				    win_w,
-				    win_h,
-				    &world_draw,
-				    &world_draw_space_w,
-				    &world_draw_space_h,
+				winW,
+				winH,
+				&worldDraw,
+				&worldDrawSpaceW,
+				&worldDrawSpaceH,
 #endif
-				    &tool_opts,
-				    &world,
-				    world_name);
+				&toolOpts,
+				&world,
+				worldName);
 		}
 	}
 
-	handle_world_resize(
+	handleWorldResize(
 #ifdef BACKEND_SDL
-	                    renderer,
-	                    &world_dst,
-	                    world_scale,
-	                    &world_tx,
+		renderer,
+		&worldDst,
+		worldScale,
+		&worldTx,
 #else
-	                    win_w,
-	                    win_h,
-	                    &world_draw,
-	                    &world_draw_space_w,
-	                    &world_draw_space_h,
+		winW,
+		winH,
+		&worldDraw,
+		&worldDrawSpaceW,
+		&worldDrawSpaceH,
 #endif
-	                    &tool_opts,
-	                    world);
+		&toolOpts,
+		world);
 
 	while (active) {
 		now = getNow();
-		delta = (float) (now - last_input) / (float) NANOS_PER_SEC;
+		delta = (float) (now - lastInput) / (float) NANOS_PER_SEC;
 
-		last_input = now;
+		lastInput = now;
 
-		handle_input(
+		handleInput(
 #ifdef BACKEND_SDL
-		             font,
-		             font_size,
-		             renderer,
-		             win,
-		             &win_h,
-		             &world_area_w,
-		             &world_area_h,
-		             &world_dst,
-		             world_scale,
-		             &world_tx,
+			font,
+			fontSize,
+			renderer,
+			win,
+			&winH,
+			&worldAreaW,
+			&worldAreaH,
+			&worldDst,
+			worldScale,
+			&worldTx,
 #else
-		             &cmdline_shift,
-		             display_size,
-		             dot_depth,
-		             &lmb_pressed,
-		             no_color,
-		             win_h,
-		             &world_draw,
-		             &world_draw_space_w,
-		             &world_draw_space_h,
+			&cmdlineShift,
+			displaySize,
+			dotDepth,
+			&lmbPressed,
+			noColor,
+			winH,
+			&worldDraw,
+			&worldDrawSpaceW,
+			&worldDrawSpaceH,
 #endif
-		             &active,
-		             &cl,
-		             cmdline,
-		             &cmdline_len,
-		             cwd,
-		             delta,
-		             &drag_start_x,
-		             &drag_start_y,
-		             &feedback,
-		             &feedback_expiration,
-		             &framerate,
-		             &input_mode,
-		             &last_key_use,
-		             &na,
-		             &no_glowcolor,
-		             now,
-		             &paused,
-		             &statusbar_elems,
-		             statusbar_elem,
-		             &tickrate,
-		             &th_vision,
-		             &tool_opts,
-		             &win_w,
-		             &world,
-		             world_name);
+			&active,
+			&cl,
+			cmdline,
+			&cmdlineLen,
+			cwd,
+			delta,
+			&dragStartX,
+			&dragStartY,
+			&feedback,
+			&feedbackExpiration,
+			&framerate,
+			&inputMode,
+			&lastKeyUse,
+			&na,
+			&noGlowcolor,
+			now,
+			&paused,
+			&statusbarElems,
+			statusbarElem,
+			&tickrate,
+			&thVision,
+			&toolOpts,
+			&winW,
+			&world,
+			worldName);
 
 #ifdef BACKEND_SDL
 #else
-		if (lmb_pressed) {
-			use_tool(&cl, delta, na, tool_opts, &world);
+		if (lmbPressed) {
+			useTool(&cl, delta, na, toolOpts, &world);
 		}
 #endif
-		if (now - last_tick >= (NSecs) (NANOS_PER_SEC / tickrate)) {
-			last_tick = now;
+		if (now - lastTick >= (NSecs) (NANOS_PER_SEC / tickrate)) {
+			lastTick = now;
 
 			if (NULL != na.host) {
-				net_tick(&cl,
-					 &feedback,
-					 &feedback_expiration,
+				netTick(
+					&cl,
+					&feedback,
+					&feedbackExpiration,
 #ifdef BACKEND_SDL
-					 &font,
+					&font,
 #endif
-					 &na,
-					 now,
-					 &statusbar_elems,
-					 statusbar_elem,
-					 win_w,
-					 &world,
-					 world_name);
+					&na,
+					now,
+					&statusbarElems,
+					statusbarElem,
+					winW,
+					&world,
+					worldName);
 			}
 
-			WorldUpdate(&world, tool_opts.spawn_temperature);
+			WorldUpdate(&world, toolOpts.spawnTemperature);
 
 			if (!paused) {
 				WorldSim(&world);
 			}
 
-			if (now - last_autosave >=
+			if (now - lastAutosave >=
 			    NANOS_PER_SEC * AUTOSAVE_INTERVAL) {
-				handle_autosave(autosave_all,
-					        autosave_none,
-					        cwd,
-					        &last_autosave,
-					        now,
-					        world,
-					        world_name);
+				handleAutosave(
+					autosaveAll,
+					autosaveNone,
+					cwd,
+					&lastAutosave,
+					now,
+					world,
+					worldName);
 			}
 		}
 
-		if (now - last_frame >= (NSecs) (NANOS_PER_SEC / framerate)) {
-			last_frame = now;
+		if (now - lastFrame >= (NSecs) (NANOS_PER_SEC / framerate)) {
+			lastFrame = now;
 
-			if (now > feedback_expiration) {
+			if (now > feedbackExpiration) {
 				feedback = NULL;
 			}
 
 #ifdef BACKEND_SDL
-			draw(cmdline,
-			     feedback,
-			     font,
-			     font_size,
-			     input_mode,
-			     na.host,
-			     no_glowcolor,
-			     paused,
-			     statusbar_elems,
-			     statusbar_elem,
-			     th_vision,
-			     tickrate,
-			     tool_opts,
-			     renderer,
-			     world,
-			     world_dst,
-			     world_name,
-			     world_tx);
+			draw(
+				cmdline,
+				feedback,
+				font,
+				fontSize,
+				inputMode,
+				na.host,
+				noGlowcolor,
+				paused,
+				statusbarElems,
+				statusbarElem,
+				thVision,
+				tickrate,
+				toolOpts,
+				renderer,
+				world,
+				worldDst,
+				worldName,
+				worldTx);
 #else
-			handle_resize(cmdline_len,
-				      &cmdline_shift,
-				      &display,
-				      &display_size,
-				      dot_depth,
-				      input_mode,
-				      na.host,
-				      &statusbar_elems,
-				      statusbar_elem,
-				      &tool_opts,
-				      &win_w,
-				      &win_h,
-				      world,
-				      &world_draw,
-				      &world_draw_space_w,
-				      &world_draw_space_h,
-				      world_name);
+			handleResize(
+				cmdlineLen,
+				&cmdlineShift,
+				&display,
+				&displaySize,
+				dotDepth,
+				inputMode,
+				na.host,
+				&statusbarElems,
+				statusbarElem,
+				&toolOpts,
+				&winW,
+				&winH,
+				world,
+				&worldDraw,
+				&worldDrawSpaceW,
+				&worldDrawSpaceH,
+				worldName);
 
-			draw(cmdline,
-			     cmdline_len,
-			     cmdline_shift,
-			     display,
-			     display_size,
-			     dot_depth,
-			     feedback,
-			     input_mode,
-			     na.host,
-			     no_color,
-			     no_glowcolor,
-			     paused,
-			     statusbar_elems,
-			     statusbar_elem,
-			     tickrate,
-			     th_vision,
-			     tool_opts,
-			     win_w,
-			     world,
-			     world_draw,
-			     world_draw_space_w,
-			     world_draw_space_h,
-			     world_name);
+			draw(
+				cmdline,
+				cmdlineLen,
+				cmdlineShift,
+				display,
+				displaySize,
+				dotDepth,
+				feedback,
+				inputMode,
+				na.host,
+				noColor,
+				noGlowcolor,
+				paused,
+				statusbarElems,
+				statusbarElem,
+				tickrate,
+				thVision,
+				toolOpts,
+				winW,
+				world,
+				worldDraw,
+				worldDrawSpaceW,
+				worldDrawSpaceH,
+				worldName);
 #endif /* BACKEND_SDL */
 		}
 	}
 
-	handle_autosave(autosave_all,
-	                autosave_none,
-	                cwd,
-	                &last_autosave,
-	                now,
-	                world,
-	                world_name);
+	handleAutosave(
+		autosaveAll,
+		autosaveNone,
+		cwd,
+		&lastAutosave,
+		now,
+		world,
+		worldName);
 
 cleanup:
 #ifdef BACKEND_SDL
-	SDL_DestroyTexture(world_tx);
+	SDL_DestroyTexture(worldTx);
 	SDL_StopTextInput(win);
 	SDL_DestroyRenderer(renderer);
 	SDL_DestroyWindow(win);
@@ -5330,13 +5668,14 @@ cleanup:
 	TTF_Quit();
 	SDL_Quit();
 #else
-	CSI_set_normal();
+	CSI_setNormal();
 	fputs(CSI_CLEAR, stdout);
 	fputs(CSI_FG_DEFAULT, stdout);
 	fputs(CSI_BG_DEFAULT, stdout);
 
-	if (NULL != display)
+	if (NULL != display) {
 		free(display);
+	}
 #endif
 
 	WorldFree(&world);

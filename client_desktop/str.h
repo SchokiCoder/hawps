@@ -18,28 +18,30 @@
  */
 
 /* @dst: Destination string.
- * @dst_size: Destination string size, not length.
- * @cat_pos: Position at which to concatenate, overwriting everything behind.
+ * @dstSize: Destination string size, not length.
+ * @catPos: Position at which to concatenate, overwriting everything behind.
  * @src: Source string
  *
  * Returns the amount of written bytes.
  */
 size_t
-string_cat(char         *restrict dst,
-           const size_t           dst_size,
-           const size_t           cat_pos,
-           const char   *restrict src);
+stringCat(
+	char         *restrict dst,
+	const size_t           dstSize,
+	const size_t           catPos,
+	const char   *restrict src);
 
 /* @dst: Destination string.
- * @dst_size: Destination string size, not length.
+ * @dstSize: Destination string size, not length.
  * @src: Source string
  *
  * Returns the amount of written bytes.
  */
 size_t
-string_copy(char         *restrict dst,
-            const size_t           dst_size,
-            const char   *restrict src);
+stringCopy(
+	char         *restrict dst,
+	const size_t           dstSize,
+	const char   *restrict src);
 
 /* @str: String to be converted.
  * @out: Resulting number.
@@ -47,8 +49,9 @@ string_copy(char         *restrict dst,
  * Returns the amount of read bytes.
  */
 size_t
-string_to_uint(const char   *str,
-               unsigned int *out);
+stringToUint(
+	const char   *str,
+	unsigned int *out);
 
 /* Function definitions
  */
@@ -56,38 +59,41 @@ string_to_uint(const char   *str,
 #ifdef HAWPS_IMPL
 
 size_t
-string_cat(char         *restrict dst,
-           const size_t           dst_size,
-           const size_t           cat_pos,
-           const char   *restrict src)
+stringCat(
+	char         *restrict dst,
+	const size_t           dstSize,
+	const size_t           catPos,
+	const char   *restrict src)
 {
-	size_t copy_len;
-	size_t src_len;
+	size_t copyLen;
+	size_t srcLen;
 
-	src_len = strlen(src);
+	srcLen = strlen(src);
 
-	copy_len = dst_size - cat_pos - 1;
-	if (src_len < copy_len) {
-		copy_len = src_len;
+	copyLen = dstSize - catPos - 1;
+	if (srcLen < copyLen) {
+		copyLen = srcLen;
 	}
 
-	memcpy(&dst[cat_pos], src, copy_len);
-	dst[cat_pos + copy_len] = '\0';
+	memcpy(&dst[catPos], src, copyLen);
+	dst[catPos + copyLen] = '\0';
 
-	return copy_len;
+	return copyLen;
 }
 
 size_t
-string_copy(char         *restrict dst,
-            const size_t           dst_size,
-            const char   *restrict src)
+stringCopy(
+	char         *restrict dst,
+	const size_t           dstSize,
+	const char   *restrict src)
 {
-	return string_cat(dst, dst_size, 0, src);
+	return stringCat(dst, dstSize, 0, src);
 }
 
 size_t
-string_to_uint(const char   *str,
-               unsigned int *out)
+stringToUint(
+	const char   *str,
+	unsigned int *out)
 {
 	size_t i;
 
