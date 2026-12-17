@@ -395,7 +395,7 @@ Also other small clean ups.
 Now we send world simrate and world temperature in a struct,
 to each client per world update.
 
-- [ ] libextra net: add server sending spawner info
+- [x] libextra net: add server sending spawner info
 
 - [ ] server: add IP subnet banning
 By entering eg. "ban 192.168" every IP starting with "192.168" will be refused.

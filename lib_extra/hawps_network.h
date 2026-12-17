@@ -86,6 +86,8 @@ enum MessageType {
 	/* MT_WLDARR_STATE, */
 	MT_WLDARR_THERMO,
 	/* MT_WLDARR_WEIGHT, */
+	MT_WLDARR_SPAWNER,
+	MT_WLDARR_SPAWNERMAT,
 
 	/* tool signals
 	 */
@@ -652,6 +654,20 @@ ClientHandleMessage(
 			w->_thermo,
 			&c->recvbuf[pos],
 			w->w * w->h * sizeof(*w->_thermo));
+		break;
+
+	case MT_WLDARR_SPAWNER:
+		memcpy(
+			w->_spawner,
+			&c->recvbuf[pos],
+			w->w * w->h * sizeof(*w->_spawner));
+		break;
+
+	case MT_WLDARR_SPAWNERMAT:
+		memcpy(
+			w->_spawnerMat,
+			&c->recvbuf[pos],
+			w->w * w->h * sizeof(*w->_spawnerMat));
 		break;
 
 	default:
@@ -1585,6 +1601,18 @@ ServerTick(
 			w->_thermo,
 			w->w * w->h * sizeof(*w->_thermo),
 			MT_WLDARR_THERMO);
+		ServerSendWorldarr(
+			s,
+			s->activeCl[i],
+			w->_spawner,
+			w->w * w->h * sizeof(*w->_spawner),
+			MT_WLDARR_SPAWNER);
+		ServerSendWorldarr(
+			s,
+			s->activeCl[i],
+			w->_spawnerMat,
+			w->w * w->h * sizeof(*w->_spawnerMat),
+			MT_WLDARR_SPAWNERMAT);
 	}
 
 	errno = 0;
