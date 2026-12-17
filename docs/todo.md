@@ -397,18 +397,19 @@ to each client per world update.
 
 - [x] libextra net: add server sending spawner info
 
-- [ ] server: add IP subnet banning
+- [x] server: add banip command that allows IP subnet banning
 By entering eg. "ban 192.168" every IP starting with "192.168" will be refused.
 Same for IPv6 where "ban a00:" refuses "a00:ab60::" and "a00:d194::"
-Make sure the help text mentions that this is a thing.
 This is to address IPv6's constant changing of addresses.
 A via specific IPv6 address banned client,
 could simply reconnect without restarting... anything at all.
+Unban command had been renamed to be in line with syntactic meaning.
 
 - [ ] server: add "-blacklistpath" "-blfp" flag
 This file contains all banned IPs and IP subnets
 in a simple newline separated list.
 
+- [ ] libcore: world saving saves all spawners at x0 y0 ?
 - [ ] libextra net: sockaddrEqual broken (when multiple clients) ?
 
 - [ ] ensure compilation for ALL binaries

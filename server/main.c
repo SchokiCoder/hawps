@@ -17,6 +17,8 @@
 #define CMD_HELP_SHORT              "h"
 #define CMD_BAN                     "ban"
 #define CMD_BAN_SHORT               "b"
+#define CMD_BANIP                   "banip"
+#define CMD_BANIP_SHORT             "bip"
 #define CMD_KICK                    "kick"
 #define CMD_KICK_SHORT              "k"
 #define CMD_LIST                    "list"
@@ -29,8 +31,8 @@
 #define CMD_SAVE_SHORT              "sv"
 #define CMD_TICKRATE                "tickrate"
 #define CMD_TICKRATE_SHORT          "tr"
-#define CMD_UNBAN                   "unban"
-#define CMD_UNBAN_SHORT             "ub"
+#define CMD_UNBANIP                 "unbanip"
+#define CMD_UNBANIP_SHORT           "ubip"
 #define CMD_WORLD_TEMPERATURE       "worldtemperature"
 #define CMD_WORLD_TEMPERATURE_SHORT "wldth"
 
@@ -97,6 +99,12 @@ static const char APP_HELP_COMMANDS[] = "Commands:\n"
 "    " CMD_BAN_SHORT " " CMD_BAN " TEXT\n"
 "        removes nasty people from your space via given IP address... forever\n"
 "\n"
+"    " CMD_BANIP_SHORT " " CMD_BANIP " TEXT\n"
+"        keeps nasty people from your space via given IP address... forever\n"
+"        you can give either a full IP address or an incomplete one\n"
+"        an incomplete address acts as subnet ban\n"
+"        banning 'a00:' bans every addressing starting that way\n"
+"\n"
 "    " CMD_KICK_SHORT " " CMD_KICK " TEXT\n"
 "        removes nasty people from your space via given IP address\n"
 "\n"
@@ -117,8 +125,8 @@ static const char APP_HELP_COMMANDS[] = "Commands:\n"
 "        sets the rate for world simulations per second,\n"
 "        affecting the visible speed of the simulation\n"
 "\n"
-"    " CMD_UNBAN_SHORT " " CMD_UNBAN " TEXT\n"
-"        redeems someone from your shitlist via given IP address\n"
+"    " CMD_UNBANIP_SHORT " " CMD_UNBANIP " TEXT\n"
+"        redeems people from your shitlist via given IP address\n"
 "\n"
 "    " CMD_WORLD_TEMPERATURE_SHORT " " CMD_WORLD_TEMPERATURE " DECIMAL\n"
 "        sets the temperature for dots from spawners in Kelvin\n"
@@ -401,6 +409,14 @@ handleCommandInput(
 		}
 
 		ServerBanClient(sv, clId);
+	} else if (strcmp(cmd, CMD_BANIP) == 0 ||
+	           strcmp(cmd, CMD_BANIP_SHORT) == 0) {
+		if (NULL == arg) {
+			printf("No IP address given\n");
+			return;
+		}
+
+		ServerBanIp(sv, arg);
 	} else if (strcmp(cmd, CMD_KICK) == 0 ||
 	           strcmp(cmd, CMD_KICK_SHORT) == 0) {
 		if (NULL == arg) {
@@ -442,8 +458,8 @@ handleCommandInput(
 	} else if (strcmp(cmd, CMD_TICKRATE) == 0 ||
 	           strcmp(cmd, CMD_TICKRATE_SHORT) == 0) {
 		handleNumberArg(cmd, arg, tickrate, NR_POSITIVE);
-	} else if (strcmp(cmd, CMD_UNBAN) == 0 ||
-	           strcmp(cmd, CMD_UNBAN_SHORT) == 0) {
+	} else if (strcmp(cmd, CMD_UNBANIP) == 0 ||
+	           strcmp(cmd, CMD_UNBANIP_SHORT) == 0) {
 		if (NULL == arg) {
 			printf("No IP address given\n");
 			return;

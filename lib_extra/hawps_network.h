@@ -25,7 +25,7 @@
 #define NET_CLIENT_LIFESIGNALRATE       0.33
 #define NET_CLIENT_DISCONNECT_TIME      30     /* seconds */
 #define NET_CONNECT_RECV_DELAY          200000 /* micro seconds */
-#define NET_IPSTR_LEN                   INET6_ADDRSTRLEN
+#define NET_IPSTR_SIZE                  INET6_ADDRSTRLEN
 #define NET_MAX_CONNECT_RETRIES         4
 #define NET_MEDIUM_MSG_SIZE             64     /* enough for type, version info | world info */
 #define NET_RETRY_SLEEP_LEN             (5000000 - NET_CONNECT_RECV_DELAY) /* micro seconds */
@@ -1060,7 +1060,7 @@ ServerNew(
 	s->clLastUpdate = calloc(s->clSlots, sizeof(NSecs));
 
 	for (i = 0; i < s->clSlots; i++) {
-		s->clIp[i] = calloc(NET_IPSTR_LEN, sizeof(char));
+		s->clIp[i] = calloc(NET_IPSTR_SIZE, sizeof(char));
 	}
 
 	s->activeCl = calloc(s->clSlots, sizeof(size_t));
@@ -1191,11 +1191,14 @@ ServerHandleMessage(
 	const char                    *recvBuf,
 	struct World                  *w)
 {
+	size_t                bipLen;
 	size_t                i;
-	char                  ip[NET_IPSTR_LEN];
+	char                  ip[NET_IPSTR_SIZE] = "";
+	size_t                ipLen = 0;
 	enum MessageType      recvMt = 0;
 	char                  sendBuf[NET_MEDIUM_MSG_SIZE];
 	enum MessageType      sendMt;
+	size_t                temp;
 	struct MsgToolBrush   mtb;
 	struct MsgToolCooler  mtc;
 	struct MsgToolEraser  mte;
@@ -1212,7 +1215,8 @@ ServerHandleMessage(
 	switch (recvMt) {
 	case MT_CONNECT:
 		i = ServerGetClientId(s, recvAddr);
-		inet_ntop(recvAddr.ss_family, &recvAddr, ip, NET_IPSTR_LEN);
+		inet_ntop(recvAddr.ss_family, &recvAddr, ip, NET_IPSTR_SIZE);
+		ipLen = strlen(ip);
 
 		if (i < s->clSlots) {
 			NET_logln("Invalid signal %i from %s", recvMt, ip);
@@ -1220,7 +1224,13 @@ ServerHandleMessage(
 		}
 
 		for (i = 0; i < s->bannedIps; i++) {
-			if (strcmp(s->bannedIp[i], ip) == 0) {
+			bipLen = strlen(s->bannedIp[i]);
+			if (bipLen < ipLen) {
+				temp = bipLen;
+			} else {
+				temp = ipLen;
+			}
+			if (strncmp(s->bannedIp[i], ip, temp) == 0) {
 				sendMt = MT_BAN;
 				sendto(
 					s->sockfd,
@@ -1275,7 +1285,7 @@ ServerHandleMessage(
 			recvAddr.ss_family,
 			&recvAddr,
 			s->clIp[i],
-			NET_IPSTR_LEN);
+			NET_IPSTR_SIZE);
 		s->clLastSeen[i] = now;
 
 		sendMt = MT_CONNECTED;
@@ -1296,7 +1306,7 @@ ServerHandleMessage(
 				recvAddr.ss_family,
 				&recvAddr,
 				ip,
-				NET_IPSTR_LEN);
+				NET_IPSTR_SIZE);
 			NET_logln("Invalid signal %i from %s", recvMt, ip);
 			return;
 		}
@@ -1318,7 +1328,7 @@ ServerHandleMessage(
 				recvAddr.ss_family,
 				&recvAddr,
 				ip,
-				NET_IPSTR_LEN);
+				NET_IPSTR_SIZE);
 			NET_logln("Invalid signal %i from %s", recvMt, ip);
 			return;
 		}
@@ -1347,7 +1357,7 @@ ServerHandleMessage(
 				recvAddr.ss_family,
 				&recvAddr,
 				ip,
-				NET_IPSTR_LEN);
+				NET_IPSTR_SIZE);
 			NET_logln("Invalid signal %i from %s", recvMt, ip);
 			return;
 		}
