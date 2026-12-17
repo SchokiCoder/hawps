@@ -405,6 +405,8 @@ A via specific IPv6 address banned client,
 could simply reconnect without restarting... anything at all.
 Unban command had been renamed to be in line with syntactic meaning.
 
+- [x] libextra net: add blacklist file
+
 - [ ] server: add "-blacklistpath" "-blfp" flag
 This file contains all banned IPs and IP subnets
 in a simple newline separated list.

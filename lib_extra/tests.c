@@ -9,6 +9,7 @@
 #include <pthread.h>
 #include <stdio.h>
 
+#define BLACKLIST_PATH    "blacklist.txt"
 #define SLOTS             8
 #define TICKRATE          24.0
 #define PORT              25565
@@ -162,7 +163,9 @@ testNetwork(void)
 	memset(&wCl, 0, sizeof(wCl));
 	wSv = WorldNew(WORLD_W, WORLD_H);
 
-	assert(ServerNew(&sv, SLOTS, PORT, WORLD_W, WORLD_H) == NE_OKAY);
+	assert(
+		ServerNew(&sv, BLACKLIST_PATH, SLOTS, PORT, WORLD_W, WORLD_H) ==
+		NE_OKAY);
 
 	thaSv.active = &active;
 	thaSv.sv = &sv;
@@ -193,10 +196,18 @@ testNetwork(void)
 	assert(smat == wSv.dot[0][WORLD_H - 1]);
 	assert(smat == wSv.dot[WORLD_W - 1][WORLD_H - 1]);
 
-	assert(WORLD_TEMPERATURE + 1.0 > wSv.thermo[WORLD_W / 2 - 2][WORLD_H / 2 - 2]);
-	assert(WORLD_TEMPERATURE - 1.0 < wSv.thermo[WORLD_W / 2 - 2][WORLD_H / 2 - 2]);
-	assert(WORLD_TEMPERATURE + 1.0 > wSv.thermo[WORLD_W / 2 + 2][WORLD_H / 2 + 2]);
-	assert(WORLD_TEMPERATURE - 1.0 < wSv.thermo[WORLD_W / 2 + 2][WORLD_H / 2 + 2]);
+	assert(
+		WORLD_TEMPERATURE + 1.0 >
+		wSv.thermo[WORLD_W / 2 - 2][WORLD_H / 2 - 2]);
+	assert(
+		WORLD_TEMPERATURE - 1.0 <
+		wSv.thermo[WORLD_W / 2 - 2][WORLD_H / 2 - 2]);
+	assert(
+		WORLD_TEMPERATURE + 1.0 >
+		wSv.thermo[WORLD_W / 2 + 2][WORLD_H / 2 + 2]);
+	assert(
+		WORLD_TEMPERATURE - 1.0 <
+		wSv.thermo[WORLD_W / 2 + 2][WORLD_H / 2 + 2]);
 	assert(WORLD_TEMPERATURE + 1.0 > wSv.thermo[0][WORLD_H - 1]);
 	assert(WORLD_TEMPERATURE - 1.0 < wSv.thermo[0][WORLD_H - 1]);
 	assert(WORLD_TEMPERATURE + 1.0 > wSv.thermo[WORLD_W - 1][WORLD_H - 1]);
@@ -211,10 +222,18 @@ testNetwork(void)
 		WORLD_W / 2);
 	sleep(1);
 
-	assert(WORLD_TEMPERATURE * 2 + 1.0 > wSv.thermo[WORLD_W / 2 - 2][WORLD_H / 2 - 2]);
-	assert(WORLD_TEMPERATURE * 2 - 1.0 < wSv.thermo[WORLD_W / 2 - 2][WORLD_H / 2 - 2]);
-	assert(WORLD_TEMPERATURE * 2 + 1.0 > wSv.thermo[WORLD_W / 2 + 2][WORLD_H / 2 + 2]);
-	assert(WORLD_TEMPERATURE * 2 - 1.0 < wSv.thermo[WORLD_W / 2 + 2][WORLD_H / 2 + 2]);
+	assert(
+		WORLD_TEMPERATURE * 2 + 1.0 >
+		wSv.thermo[WORLD_W / 2 - 2][WORLD_H / 2 - 2]);
+	assert(
+		WORLD_TEMPERATURE * 2 - 1.0 <
+		wSv.thermo[WORLD_W / 2 - 2][WORLD_H / 2 - 2]);
+	assert(
+		WORLD_TEMPERATURE * 2 + 1.0 >
+		wSv.thermo[WORLD_W / 2 + 2][WORLD_H / 2 + 2]);
+	assert(
+		WORLD_TEMPERATURE * 2 - 1.0 <
+		wSv.thermo[WORLD_W / 2 + 2][WORLD_H / 2 + 2]);
 
 	assert(WORLD_TEMPERATURE > wSv.thermo[0][WORLD_H - 1]);
 	assert(-1.0 < wSv.thermo[0][WORLD_H - 1]);

@@ -162,8 +162,10 @@ enum NetError {
 	NE_COULDNT_BIND_SOCKET,
 	NE_COULDNT_CONNECT_SOCKET,
 	NE_COULDNT_DISABLE_IPV6ONLY,
+	NE_COULDNT_FIND_IPSTR,
 	NE_COULDNT_GET_ADDRINFO,
 	NE_COULDNT_GET_SOCKET,
+	NE_COULDNT_OPEN_FILE,
 	NE_INCOMPATIBLE_VERSIONS,
 	NE_IRREGULAR_RESPONSE,
 	NE_SERVER_DOESNT_RESPOND,
@@ -172,11 +174,12 @@ enum NetError {
 };
 
 struct Server {
-	NSecs            lastHousekeep;
-	size_t           sendbufSize;
-	char            *sendbuf;
-	float            sendrate;
-	int              sockfd;
+	struct sockaddr_storage  bannedSsRecent;
+	NSecs                    lastHousekeep;
+	size_t                   sendbufSize;
+	char                    *sendbuf;
+	float                    sendrate;
+	int                      sockfd;
 
 	size_t   bannedIps;
 	size_t   bannedIpsSize;
@@ -303,6 +306,7 @@ NetAddrFree(struct NetAddr *na);
 enum NetError
 ServerNew(
 	struct Server *s,
+	const char    *blacklistFilepath,
 	size_t         maxClients,
 	const uint16_t port,
 	const int      wldW,
@@ -345,6 +349,12 @@ size_t
 ServerGetClientIdByIp(
 	struct Server *s,
 	const char    *ip);
+
+bool
+ServerHandleBanCheck(
+	struct Server                 *s,
+	const struct sockaddr_storage  ss,
+	const socklen_t                ssLen);
 
 void
 ServerHandleMessage(
@@ -390,10 +400,15 @@ ServerTick(
 	struct World   *w,
 	const float     worldTemperature);
 
-void
+enum NetError
 ServerUnbanIp(
 	struct Server *s,
 	const char    *ip);
+
+enum NetError
+ServerWriteBlacklist(
+	struct Server *s,
+	const char    *blacklistFilepath);
 
 void
 ServerFree(struct Server *s);
@@ -1009,6 +1024,7 @@ NetAddrFree(struct NetAddr *na)
 enum NetError
 ServerNew(
 	struct Server *s,
+	const char    *blacklistFilepath,
 	size_t         maxClients,
 	const uint16_t port,
 	const int      wldW,
@@ -1019,25 +1035,66 @@ ServerNew(
 		.sin6_port = htons(port),
 		.sin6_addr = in6addr_any,
 	};
-	size_t i;
-	int val = 0;
+	char   *blIp = NULL;
+	size_t  blIpLen = 0;
+	FILE   *f;
+	size_t  i;
+	char   *iHateYou = NULL;
+	int     val = 0;
 
 	memset(s, 0, sizeof(*s));
 
+	errno = 0;
 	s->sockfd = socket(AF_INET6, SOCK_DGRAM, 0);
 	if (s->sockfd == -1) {
 		NET_logln("Couldn't get socket: %i", errno);
 		return NE_COULDNT_GET_SOCKET;
 	}
+	errno = 0;
 	if (setsockopt(s->sockfd, IPPROTO_IPV6, IPV6_V6ONLY, &val, sizeof(val))) {
 		NET_logln("Couldn't set IPv& only: %i", errno);
 		return NE_COULDNT_DISABLE_IPV6ONLY;
 	}
+	errno = 0;
 	if (bind(s->sockfd, (struct sockaddr*) &addr, sizeof(addr))) {
 		NET_logln("Couldn't bind: %i", errno);
 		return NE_COULDNT_BIND_SOCKET;
 	}
 
+	s->bannedIpsSize = 8;
+	s->bannedIp = calloc(s->bannedIpsSize, sizeof(char*));
+
+	errno = 0;
+	if (NULL != blacklistFilepath) {
+		f = fopen(blacklistFilepath, "r");
+		if (NULL == f) {
+			f = fopen(blacklistFilepath, "w");
+			if (NULL == f) {
+				close(s->sockfd);
+				NET_logln(
+					"Couldn't create blacklist: %i",
+					errno);
+				return NE_COULDNT_OPEN_FILE;
+			}
+		} else {
+			while (getline(&blIp, &blIpLen, f) > -1) {
+				iHateYou = strstr(blIp, "\n");
+				if (iHateYou) {
+					*iHateYou ='\0';
+				}
+
+				ServerBanIp(s, blIp);
+
+				free(blIp);
+				blIp = NULL;
+				blIpLen = 0;
+			}
+			free(blIp);
+		}
+		fclose(f);
+	}
+
+	s->bannedSsRecent.ss_family = AF_UNSPEC;
 	s->sendrate = STD_NET_SENDRATE;
 	s->sendbufSize =
 		sizeof(enum MessageType) +
@@ -1047,9 +1104,6 @@ ServerNew(
 		s->sendbufSize = sizeof(enum MessageType);
 	}
 	s->sendbuf = malloc(s->sendbufSize);
-
-	s->bannedIpsSize = 8;
-	s->bannedIp = calloc(s->bannedIpsSize, sizeof(char*));
 
 	s->clSlots = maxClients;
 	s->clAddr = calloc(s->clSlots, sizeof(struct sockaddr_storage));
@@ -1089,6 +1143,11 @@ ServerBanIp(
 	size_t i;
 	size_t ipLen;
 
+	ipLen = strlen(ip);
+	if (0 == ipLen) {
+		return;
+	}
+
 	if (s->bannedIps + 1 > s->bannedIpsSize) {
 		s->bannedIpsSize *= 2;
 		s->bannedIp = realloc(
@@ -1100,7 +1159,6 @@ ServerBanIp(
 		}
 	}
 
-	ipLen = strlen(ip);
 	s->bannedIp[s->bannedIps] = malloc(ipLen + 1);
 	strcpy(s->bannedIp[s->bannedIps], ip);
 	s->bannedIp[s->bannedIps][ipLen] = '\0';
@@ -1182,6 +1240,50 @@ ServerGetClientIdByIp(
 	return -1;
 }
 
+bool
+ServerHandleBanCheck(
+	struct Server                 *s,
+	const struct sockaddr_storage  ss,
+	const socklen_t                ssLen)
+{
+	size_t            bipLen = 0;
+	size_t            i;
+	enum MessageType  sendMt;
+	char              ssIp[NET_IPSTR_SIZE] = "";
+	size_t            ssIpLen = 0;
+	size_t            temp;
+
+	if (sockaddrEqual(ss, s->bannedSsRecent)) {
+		return true;
+	}
+
+	inet_ntop(ss.ss_family, &ss, ssIp, NET_IPSTR_SIZE);
+	ssIpLen = strlen(ssIp);
+
+	for (i = 0; i < s->bannedIps; i++) {
+		bipLen = strlen(s->bannedIp[i]);
+		if (bipLen < ssIpLen) {
+			temp = bipLen;
+		} else {
+			temp = ssIpLen;
+		}
+		if (strncmp(s->bannedIp[i], ssIp, temp) == 0) {
+			sendMt = MT_BAN;
+			sendto(
+				s->sockfd,
+				&sendMt,
+				sizeof(sendMt),
+				0,
+				(struct sockaddr*) &ss,
+				ssLen);
+			NET_logln("Denied to connect with %s", ssIp);
+			return true;
+		}
+	}
+
+	return false;
+}
+
 void
 ServerHandleMessage(
 	struct Server                 *s,
@@ -1191,10 +1293,8 @@ ServerHandleMessage(
 	const char                    *recvBuf,
 	struct World                  *w)
 {
-	size_t                bipLen;
 	size_t                i;
 	char                  ip[NET_IPSTR_SIZE] = "";
-	size_t                ipLen = 0;
 	enum MessageType      recvMt = 0;
 	char                  sendBuf[NET_MEDIUM_MSG_SIZE];
 	enum MessageType      sendMt;
@@ -1215,33 +1315,19 @@ ServerHandleMessage(
 	switch (recvMt) {
 	case MT_CONNECT:
 		i = ServerGetClientId(s, recvAddr);
-		inet_ntop(recvAddr.ss_family, &recvAddr, ip, NET_IPSTR_SIZE);
-		ipLen = strlen(ip);
 
 		if (i < s->clSlots) {
+			inet_ntop(
+				recvAddr.ss_family,
+				&recvAddr,
+				ip,
+				NET_IPSTR_SIZE);
 			NET_logln("Invalid signal %i from %s", recvMt, ip);
 			return;
 		}
 
-		for (i = 0; i < s->bannedIps; i++) {
-			bipLen = strlen(s->bannedIp[i]);
-			if (bipLen < ipLen) {
-				temp = bipLen;
-			} else {
-				temp = ipLen;
-			}
-			if (strncmp(s->bannedIp[i], ip, temp) == 0) {
-				sendMt = MT_BAN;
-				sendto(
-					s->sockfd,
-					&sendMt,
-					sizeof(sendMt),
-					0,
-					(struct sockaddr*) &recvAddr,
-					recvAddrLen);
-				NET_logln("Denied to connect with %s", ip);
-				return;
-			}
+		if (ServerHandleBanCheck(s, recvAddr, recvAddrLen)) {
+			return;
 		}
 
 		if (strcmp(&recvBuf[sizeof(recvMt)], APP_VERSION) != 0) {
@@ -1639,34 +1725,54 @@ ServerTick(
 	}
 }
 
-void
+enum NetError
 ServerUnbanIp(
 	struct Server *s,
 	const char    *ip)
 {
 	size_t i;
-	size_t idx = -1;
+
+	s->bannedSsRecent.ss_family = AF_UNSPEC;
 
 	for (i = 0; i < s->bannedIps; i++) {
-		if (strcmp(ip, s->bannedIp[i]) == 0) {
-			idx = i;
-			break;
+		if (strcmp(s->bannedIp[i], ip) != 0) {
+			continue;
 		}
+
+		free(s->bannedIp[i]);
+		break;
+	}
+	if (i >= s->bannedIps) {
+		return NE_COULDNT_FIND_IPSTR;
 	}
 
-	if (idx > s->bannedIps) {
-		return;
+	for ( ; i < s->bannedIps - 1; i++) {
+		s->bannedIp[i] = s->bannedIp[i + 1];
 	}
-
-	free(s->bannedIp[i]);
-	s->bannedIp[i] = NULL;
-
-	memmove(
-		&s->bannedIp[idx],
-		&s->bannedIp[idx + 1],
-		sizeof(s->bannedIp[0]));
-
 	s->bannedIps -= 1;
+	return NE_OKAY;
+}
+
+enum NetError
+ServerWriteBlacklist(
+	struct Server *s,
+	const char    *blacklistFilepath)
+{
+	FILE *f;
+	size_t i;
+
+	f = fopen(blacklistFilepath, "w");
+	if (NULL == f) {
+		NET_logln("Couldn't write blacklist: %i", errno);
+		return NE_COULDNT_OPEN_FILE;
+	}
+
+	for (i = 0; i < s->bannedIps; i++) {
+		fprintf(f, "%s\n", s->bannedIp[i]);
+	}
+	fclose(f);
+
+	return NE_OKAY;
 }
 
 void
@@ -1685,6 +1791,7 @@ ServerFree(struct Server *s)
 		free(s->bannedIp);
 		s->bannedIp = NULL;
 	}
+
 	if (s->clAddr != NULL) {
 		free(s->clAddr);
 		s->clAddr = NULL;

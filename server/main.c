@@ -62,6 +62,7 @@
 #define FLAG_WORLD_H_SHORT           "-wldh"
 
 #define STD_AUTOSAVE_INTERVAL 30    /* seconds */
+#define STD_BLACKLIST_PATH    "blacklist.txt"
 #define STD_LOG_PATH          APP_NAME "_log.txt"
 #define STD_NET_PORT          25565
 #define STD_NET_SLOTS         16
@@ -417,6 +418,7 @@ handleCommandInput(
 		}
 
 		ServerBanIp(sv, arg);
+		ServerWriteBlacklist(sv, STD_BLACKLIST_PATH);
 	} else if (strcmp(cmd, CMD_KICK) == 0 ||
 	           strcmp(cmd, CMD_KICK_SHORT) == 0) {
 		if (NULL == arg) {
@@ -466,6 +468,7 @@ handleCommandInput(
 		}
 
 		ServerUnbanIp(sv, arg);
+		ServerWriteBlacklist(sv, STD_BLACKLIST_PATH);
 	} else if (strcmp(cmd, CMD_WORLD_TEMPERATURE) == 0 ||
 	           strcmp(cmd, CMD_WORLD_TEMPERATURE_SHORT) == 0) {
 		handleNumberArg(cmd, arg, worldTemperature, NR_NOT_NEGATIVE);
@@ -498,6 +501,7 @@ main(
 {
 	bool                active = true;
 	int                 autosaveInterval = STD_AUTOSAVE_INTERVAL;
+	enum NetError       err;
 	FILE               *file = NULL;
 	size_t              i;
 	char               *input = NULL;
@@ -562,7 +566,8 @@ main(
 		NET_logln("World successfully loaded");
 	}
 
-	if (ServerNew(&sv, netSlots, netPort, w.w, w.h) != NE_OKAY) {
+	err = ServerNew(&sv, STD_BLACKLIST_PATH, netSlots, netPort, w.w, w.h);
+	if (err) {
 		fprintf(stderr, "Couldn't set up server\n");
 		goto cleanup;
 	}
