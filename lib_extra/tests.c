@@ -39,7 +39,7 @@ threadfnSv(void *arg)
 		}
 		lastTick = now;
 
-		ServerTick(args->sv, now, args->w);
+		ServerTick(args->sv, now, TICKRATE, args->w, WORLD_TEMPERATURE);
 		WorldUpdate(args->w, WORLD_TEMPERATURE);
 		WorldSim(args->w);
 	}

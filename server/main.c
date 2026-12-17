@@ -578,7 +578,7 @@ main(
 			lastAutosave = now;
 		}
 
-		ServerTick(&sv, now, &w);
+		ServerTick(&sv, now, tickrate, &w, worldTemperature);
 
 		errno = 0;
 		readLen = getline(&input, &inputLen, stdin);

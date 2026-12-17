@@ -66,6 +66,7 @@ enum MessageType {
 	 */
 	MT_REQ_WORLDINFO,
 	MT_WORLDINFO,
+	MT_SIMINFO,
 	MT_STILL_ALIVE,
 	MT_DISCONNECT,
 
@@ -93,6 +94,12 @@ enum MessageType {
 	MT_TOOL_ERASER,
 	MT_TOOL_HEATER,
 	MT_TOOL_COOLER,
+};
+
+struct MsgSimInfo {
+	enum MessageType mt;
+	float simrate;
+	float worldTemperature;
 };
 
 struct MsgToolBrush {
@@ -212,7 +219,9 @@ ClientDisconnect(struct Client *c);
 void
 ClientHandleMessage(
 	struct Client  *c,
-	struct World   *w);
+	float          *simrate,
+	struct World   *w,
+	float          *worldTemperature);
 
 void
 ClientHandleWorldinfo(
@@ -225,7 +234,9 @@ enum NetError
 ClientTick(
 	struct Client *c,
 	const NSecs    now,
-	struct World  *w);
+	float         *simrate,
+	struct World  *w,
+	float         *worldTemperature);
 
 void
 ClientUseBrush(
@@ -373,7 +384,9 @@ void
 ServerTick(
 	struct Server  *s,
 	const NSecs     now,
-	struct World   *w);
+	const float     simrate,
+	struct World   *w,
+	const float     worldTemperature);
 
 void
 ServerUnbanIp(
@@ -568,11 +581,14 @@ ClientDisconnect(struct Client *c)
 void
 ClientHandleMessage(
 	struct Client  *c,
-	struct World   *w)
+	float          *simrate,
+	struct World   *w,
+	float          *worldTemperature)
 {
 	enum MessageType     recvMt = 0;
 	size_t               pos;
 	size_t               ret = 0;
+	struct MsgSimInfo    msi;
 	struct MsgWorldInfo  mwi;
 
 	recvMt = c->recvbuf[0];
@@ -602,6 +618,12 @@ ClientHandleMessage(
 	case MT_WORLDINFO:
 		mwi = *(struct MsgWorldInfo*) ((void*) c->recvbuf);
 		ClientHandleWorldinfo(c, w, mwi.width, mwi.height);
+		break;
+
+	case MT_SIMINFO:
+		msi = *(struct MsgSimInfo*) ((void*) c->recvbuf);
+		*simrate = msi.simrate;
+		*worldTemperature = msi.worldTemperature;
 		break;
 
 	case MT_WLDARR_DISSOL:
@@ -661,7 +683,9 @@ enum NetError
 ClientTick(
 	struct Client *c,
 	const NSecs    now,
-	struct World  *w)
+	float         *simrate,
+	struct World  *w,
+	float         *worldTemperature)
 {
 	enum MessageType sendMt;
 
@@ -672,7 +696,7 @@ ClientTick(
 	errno = 0;
 	while (recv(c->sockfd, c->recvbuf, c->recvbufSize, MSG_DONTWAIT) > 0 &&
 	       0 == errno) {
-		ClientHandleMessage(c, w);
+		ClientHandleMessage(c, simrate, w, worldTemperature);
 		c->lastUpdate = now;
 	}
 
@@ -1508,9 +1532,16 @@ void
 ServerTick(
 	struct Server  *s,
 	const NSecs     now,
-	struct World   *w)
+	const float     simrate,
+	struct World   *w,
+	const float     worldTemperature)
 {
 	size_t                  i;
+	struct MsgSimInfo       msi = {
+		.mt = MT_SIMINFO,
+		.simrate = simrate,
+		.worldTemperature = worldTemperature,
+	};
 	struct sockaddr_storage recvAddr;
 	socklen_t               recvAddrLen = sizeof(recvAddr);
 	char                    recvBuf[NET_MEDIUM_MSG_SIZE];
@@ -1523,6 +1554,13 @@ ServerTick(
 
 		s->clLastUpdate[s->activeCl[i]] = now;
 
+		sendto(
+			s->sockfd,
+			&msi,
+			sizeof(msi),
+			0,
+			(struct sockaddr*) &s->clAddr[i],
+			s->clAddrLen[i]);
 		ServerSendWorldarr(
 			s,
 			s->activeCl[i],

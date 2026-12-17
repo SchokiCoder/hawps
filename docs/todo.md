@@ -391,12 +391,9 @@ by a factor of roughly 30 to 120.
 - [x] enforce SDB c code style in desktop client
 Also other small clean ups.
 
-- [ ] libextra net: sockaddrEqual broken (when multiple clients) ?
-
-- [ ] libextra net: server needs to tell clients some basic runtime data
-Bundle world simrate and world temperature in a struct and send that.
-The struct can get more members when we need it.
-`MT_WLD_META` ?
+- [x] add runtime info transfer to networking
+Now we send world simrate and world temperature in a struct,
+to each client per world update.
 
 - [ ] libextra net: add server sending spawner info
 
@@ -411,6 +408,8 @@ could simply reconnect without restarting... anything at all.
 - [ ] server: add "-blacklistpath" "-blfp" flag
 This file contains all banned IPs and IP subnets
 in a simple newline separated list.
+
+- [ ] libextra net: sockaddrEqual broken (when multiple clients) ?
 
 - [ ] ensure compilation for ALL binaries
 - [ ] ensure -O3 works at runtime

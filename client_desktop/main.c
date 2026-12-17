@@ -1143,9 +1143,11 @@ netTick(
 	const NSecs             now,
 	size_t                 *statusbarElems,
 	enum StatusbarElement  *statusbarElem,
+	float                  *tickrate,
 	const int               winW,
 	struct World           *world,
-	const char             *worldName);
+	const char             *worldName,
+	float                  *worldTemperature);
 
 void
 quickload(
@@ -4477,11 +4479,13 @@ netTick(
 	const NSecs             now,
 	size_t                 *statusbarElems,
 	enum StatusbarElement  *statusbarElem,
+	float                  *tickrate,
 	const int               winW,
 	struct World           *world,
-	const char             *worldName)
+	const char             *worldName,
+	float                  *worldTemperature)
 {
-	if (ClientTick(cl, now, world) != NE_OKAY) {
+	if (ClientTick(cl, now, tickrate, world, worldTemperature) != NE_OKAY) {
 		NetAddrFree(na);
 		handleStatusbarResize(
 #ifdef BACKEND_SDL
@@ -5550,9 +5554,11 @@ main(int    argc,
 					now,
 					&statusbarElems,
 					statusbarElem,
+					&tickrate,
 					winW,
 					&world,
-					worldName);
+					worldName,
+					&toolOpts.spawnTemperature);
 			}
 
 			WorldUpdate(&world, toolOpts.spawnTemperature);
