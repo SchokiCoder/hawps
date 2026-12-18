@@ -21,12 +21,6 @@
 /* Types
  */
 
-enum NumberRequirement {
-	NR_NONE,
-	NR_NOT_NEGATIVE,
-	NR_POSITIVE,
-};
-
 /* Function declarations
  */
 
@@ -38,18 +32,20 @@ checkFlagArg(
 
 bool
 handleFlagNumberArg(
-	int                            argc,
-	char                         **argv,
-	int                           *idx,
-	float                         *out,
-	const enum NumberRequirement   requirement);
+	int           argc,
+	char        **argv,
+	const float   max,
+	const float   min,
+	int          *idx,
+	float        *out);
 
 bool
 handleNumberArg(
-	const char                    *parent,
-	const char                    *arg,
-	float                         *out,
-	const enum NumberRequirement   requirement);
+	const char   *parent,
+	const char   *arg,
+	const float   max,
+	const float   min,
+	float        *out);
 
 void
 hawpsExtraInit(void);
@@ -78,26 +74,28 @@ checkFlagArg(
 
 bool
 handleFlagNumberArg(
-	int                            argc,
-	char                         **argv,
-	int                           *idx,
-	float                         *out,
-	const enum NumberRequirement   requirement)
+	int           argc,
+	char        **argv,
+	const float   max,
+	const float   min,
+	int          *idx,
+	float        *out)
 {
 	if (!checkFlagArg(argc, argv, *idx)) {
 		return false;
 	}
 	*idx += 1;
 
-	return handleNumberArg(argv[*idx - 1], argv[*idx], out, requirement);
+	return handleNumberArg(argv[*idx - 1], argv[*idx], max, min, out);
 }
 
 bool
 handleNumberArg(
-	const char                    *parent,
-	const char                    *arg,
-	float                         *out,
-	const enum NumberRequirement   requirement)
+	const char   *parent,
+	const char   *arg,
+	const float   max,
+	const float   min,
+	float        *out)
 {
 	float val;
 
@@ -119,29 +117,21 @@ handleNumberArg(
 		return false;
 	}
 
-	switch (requirement) {
-	case NR_NONE:
-		break;
-
-	case NR_NOT_NEGATIVE:
-		if (val < 0.0) {
-			fprintf(
-				stderr,
-				"The value for \"%s\" must not be negative\n",
-				parent);
+	if (min > val) {
+		fprintf(
+			stderr,
+			"The value for \"%s\" must be at least %f\n",
+			parent,
+			min);
 			return false;
-		}
-		break;
-
-	case NR_POSITIVE:
-		if (val <= 0.0) {
-			fprintf(
-				stderr,
-				"The value for \"%s\" must be positive\n",
-				parent);
+	}
+	if (max < val) {
+		fprintf(
+			stderr,
+			"The value for \"%s\" must be at most %f\n",
+			parent,
+			max);
 			return false;
-		}
-		break;
 	}
 
 	*out = val;

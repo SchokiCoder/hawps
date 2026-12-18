@@ -185,8 +185,6 @@
 
 #define KEY_USE_THERMO_CONTINUE_LIMIT 0.5
 
-#define MAX_FONT_SIZE 128
-
 #ifdef _WIN32
 #define PATH_DELIM "\\"
 #else
@@ -2443,9 +2441,10 @@ handleArgs(
 			ok = handleFlagNumberArg(
 				argc,
 				argv,
+				MAX_RADIUS,
+				MIN_RADIUS,
 				&i,
-				&f,
-				NR_NOT_NEGATIVE);
+				&f);
 			if (!ok) {
 				return false;
 			}
@@ -2462,9 +2461,10 @@ handleArgs(
 			ok = handleFlagNumberArg(
 				argc,
 				argv,
+				MAX_RADIUS,
+				MIN_RADIUS,
 				&i,
-				&f,
-				NR_NOT_NEGATIVE);
+				&f);
 			if (!ok) {
 				return false;
 			}
@@ -2474,9 +2474,10 @@ handleArgs(
 			ok = handleFlagNumberArg(
 				argc,
 				argv,
+				MAX_FRAMERATE,
+				MIN_FRAMERATE,
 				&i,
-				&f,
-				NR_POSITIVE);
+				&f);
 			if (!ok) {
 				return false;
 			}
@@ -2576,9 +2577,10 @@ handleArgs(
 			ok = handleFlagNumberArg(
 				argc,
 				argv,
+				MAX_WORLD_TEMPERATURE,
+				MIN_WORLD_TEMPERATURE,
 				&i,
-				&toolOpts->spawnTemperature,
-				NR_NOT_NEGATIVE);
+				&toolOpts->spawnTemperature);
 			if (!ok) {
 				return false;
 			}
@@ -2587,9 +2589,10 @@ handleArgs(
 			ok = handleFlagNumberArg(
 				argc,
 				argv,
+				MAX_RADIUS,
+				MIN_RADIUS,
 				&i,
-				&f,
-				NR_NOT_NEGATIVE);
+				&f);
 			if (!ok) {
 				return false;
 			}
@@ -2599,9 +2602,10 @@ handleArgs(
 			ok = handleFlagNumberArg(
 				argc,
 				argv,
+				MAX_THERMORATE,
+				MIN_THERMORATE,
 				&i,
-				&toolOpts->thermoRate,
-				NR_NOT_NEGATIVE);
+				&toolOpts->thermoRate);
 			if (!ok) {
 				return false;
 			}
@@ -2610,9 +2614,10 @@ handleArgs(
 			ok = handleFlagNumberArg(
 				argc,
 				argv,
+				MAX_TICKRATE,
+				MIN_TICKRATE,
 				&i,
-				tickrate,
-				NR_POSITIVE);
+				tickrate);
 			if (!ok) {
 				return false;
 			}
@@ -2633,9 +2638,10 @@ handleArgs(
 			ok = handleFlagNumberArg(
 				argc,
 				argv,
+				FLT_MAX,
+				MIN_FONT_SIZE,
 				&i,
-				&f,
-				NR_POSITIVE);
+				&f);
 			if (!ok) {
 				return false;
 			}
@@ -2651,9 +2657,10 @@ handleArgs(
 			ok = handleFlagNumberArg(
 				argc,
 				argv,
+				MAX_WORLD_SCALE,
+				MIN_WORLD_SCALE,
 				&i,
-				&f,
-				NR_POSITIVE);
+				&f);
 			if (!ok) {
 				return false;
 			}

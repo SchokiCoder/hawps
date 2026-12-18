@@ -4,8 +4,10 @@
 
 #define HAWPS_IMPL
 #include <fcntl.h>
+#include <float.h>
 #include <hawps_core.h>
 #include <hawps_extra.h>
+#include <stdint.h>
 
 /* Macros
  */
@@ -60,6 +62,24 @@
 #define FLAG_WORLD_W_SHORT           "-wldw"
 #define FLAG_WORLD_H                 "-worldheight"
 #define FLAG_WORLD_H_SHORT           "-wldh"
+
+#define MAX_AUTOSAVE_INTERVAL FLT_MAX   /* seconds */
+#define MAX_NET_PORT          UINT16_MAX
+#define MAX_NET_SLOTS         FLT_MAX
+#define MAX_NEW_WORLD_W       FLT_MAX
+#define MAX_NEW_WORLD_H       FLT_MAX
+#define MAX_NET_SENDRATE      FLT_MAX
+#define MAX_TICKRATE          FLT_MAX
+#define MAX_WORLD_TEMPERATURE FLT_MAX
+
+#define MIN_AUTOSAVE_INTERVAL 0.0 /* seconds */
+#define MIN_NET_PORT          1.0
+#define MIN_NET_SLOTS         1.0
+#define MIN_NEW_WORLD_W       2.0
+#define MIN_NEW_WORLD_H       2.0
+#define MIN_NET_SENDRATE      FLT_MIN
+#define MIN_TICKRATE          0.5
+#define MIN_WORLD_TEMPERATURE 0.0
 
 #define STD_AUTOSAVE_INTERVAL 30    /* seconds */
 #define STD_BLACKLIST_PATH    "blacklist.txt"
@@ -227,9 +247,10 @@ handleArgs(
 			ok = handleFlagNumberArg(
 				argc,
 				argv,
+				MAX_AUTOSAVE_INTERVAL,
+				MIN_AUTOSAVE_INTERVAL,
 				&i,
-				&f,
-				NR_NOT_NEGATIVE);
+				&f);
 			if (!ok) {
 				return false;
 			}
@@ -262,9 +283,10 @@ handleArgs(
 			ok = handleFlagNumberArg(
 				argc,
 				argv,
+				MAX_NET_PORT,
+				MIN_NET_PORT,
 				&i,
-				&f,
-				NR_POSITIVE);
+				&f);
 			if (!ok) {
 				return false;
 			}
@@ -274,9 +296,10 @@ handleArgs(
 			ok = handleFlagNumberArg(
 				argc,
 				argv,
+				MAX_NET_SENDRATE,
+				MIN_NET_SENDRATE,
 				&i,
-				netSendrate,
-				NR_POSITIVE);
+				netSendrate);
 			if (!ok) {
 				return false;
 			}
@@ -285,9 +308,10 @@ handleArgs(
 			ok = handleFlagNumberArg(
 				argc,
 				argv,
+				MAX_NET_SLOTS,
+				MIN_NET_SLOTS,
 				&i,
-				&f,
-				NR_POSITIVE);
+				&f);
 			if (!ok) {
 				return false;
 			}
@@ -297,9 +321,10 @@ handleArgs(
 			ok = handleFlagNumberArg(
 				argc,
 				argv,
+				MAX_TICKRATE,
+				MIN_TICKRATE,
 				&i,
-				tickrate,
-				NR_POSITIVE);
+				tickrate);
 			if (!ok) {
 				return false;
 			}
@@ -315,9 +340,10 @@ handleArgs(
 			ok = handleFlagNumberArg(
 				argc,
 				argv,
+				MAX_WORLD_TEMPERATURE,
+				MIN_WORLD_TEMPERATURE,
 				&i,
-				worldTemperature,
-				NR_POSITIVE);
+				worldTemperature);
 			if (!ok) {
 				return false;
 			}
@@ -326,9 +352,10 @@ handleArgs(
 			ok = handleFlagNumberArg(
 				argc,
 				argv,
+				MAX_NEW_WORLD_W,
+				MIN_NEW_WORLD_W,
 				&i,
-				&f,
-				NR_POSITIVE);
+				&f);
 			if (!ok) {
 				return false;
 			}
@@ -338,9 +365,10 @@ handleArgs(
 			ok = handleFlagNumberArg(
 				argc,
 				argv,
+				MAX_NEW_WORLD_H,
+				MIN_NEW_WORLD_H,
 				&i,
-				&f,
-				NR_POSITIVE);
+				&f);
 			if (!ok) {
 				return false;
 			}
@@ -449,7 +477,12 @@ handleCommandInput(
 		}
 	} else if (strcmp(cmd, CMD_NET_SENDRATE) == 0 ||
 	           strcmp(cmd, CMD_NET_SENDRATE_SHORT) == 0) {
-		handleNumberArg(cmd, arg, netSendrate, NR_POSITIVE);
+		handleNumberArg(
+			cmd,
+			arg,
+			MAX_NET_SENDRATE,
+			MIN_NET_SENDRATE,
+			netSendrate);
 	} else if (strcmp(cmd, CMD_QUIT) == 0 ||
 	           strcmp(cmd, CMD_QUIT_SHORT) == 0) {
 		*active = false;
@@ -459,7 +492,7 @@ handleCommandInput(
 		saveWorld(&wld, worldPath);
 	} else if (strcmp(cmd, CMD_TICKRATE) == 0 ||
 	           strcmp(cmd, CMD_TICKRATE_SHORT) == 0) {
-		handleNumberArg(cmd, arg, tickrate, NR_POSITIVE);
+		handleNumberArg(cmd, arg, MAX_TICKRATE, MIN_TICKRATE, tickrate);
 	} else if (strcmp(cmd, CMD_UNBANIP) == 0 ||
 	           strcmp(cmd, CMD_UNBANIP_SHORT) == 0) {
 		if (NULL == arg) {
@@ -471,7 +504,12 @@ handleCommandInput(
 		ServerWriteBlacklist(sv, STD_BLACKLIST_PATH);
 	} else if (strcmp(cmd, CMD_WORLD_TEMPERATURE) == 0 ||
 	           strcmp(cmd, CMD_WORLD_TEMPERATURE_SHORT) == 0) {
-		handleNumberArg(cmd, arg, worldTemperature, NR_NOT_NEGATIVE);
+		handleNumberArg(
+			cmd,
+			arg,
+			MAX_WORLD_TEMPERATURE,
+			MIN_WORLD_TEMPERATURE,
+			worldTemperature);
 	} else {
 		printf("Command not recognized\n");
 	}

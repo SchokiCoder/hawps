@@ -5,6 +5,8 @@
 #ifndef _CONFIG_H
 #define _CONFIG_H
 
+#include <float.h>
+
 #include "types.h"
 
 /* color settings
@@ -94,11 +96,21 @@ static enum StatusbarElement STATUSBAR_DISPLAY_PRIORITY[] = {
  */
 #define AUTOSAVE_INTERVAL        20   /* seconds */
 #define FEEDBACK_LIFETIME        3    /* seconds */
-#define MAX_RADIUS               16
-#define MAX_TICKRATE             (STD_TICKRATE * 2.0 * 2.0)
+#define MAX_FONT_SIZE            128.0
+#define MIN_FONT_SIZE            1.0
+#define MAX_FRAMERATE            FLT_MAX
+#define MIN_FRAMERATE            0.1
+#define MAX_RADIUS               32
+#define MIN_RADIUS               1
+#define MAX_TICKRATE             (STD_TICKRATE * 2.0 * 2.0 * 2.0 * 2.0 * 2.0)
 #define MIN_TICKRATE             (STD_TICKRATE / 2.0 / 2.0 / 2.0 / 2.0 / 2.0)
+#define MAX_THERMORATE           FLT_MAX
+#define MIN_THERMORATE           0.0
+#define MAX_WORLD_SCALE          FLT_MAX
+#define MIN_WORLD_SCALE          1.0
+#define MAX_WORLD_TEMPERATURE    FLT_MAX
+#define MIN_WORLD_TEMPERATURE    0.0
 #define NET_DISCONNECT_WORLDNAME "localcopy"
-#define NET_TICKRATE             STD_TICKRATE
 #define SDL_WIN_WIDTH            640
 #define SDL_WIN_HEIGHT           480
 #define THERMAL_VISION_MIN_T     (-75.0 + CELSIUS_TO_KELVIN)

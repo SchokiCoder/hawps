@@ -407,11 +407,17 @@ Unban command had been renamed to be in line with syntactic meaning.
 
 - [x] libextra net: add blacklist file
 
+- [x] redo flag and cmd min and max values
+Most notably desktop framerate and server tickrate are now at least 0.5,
+to prevent interface softlocks.
+
 - [ ] server: add "-blacklistpath" "-blfp" flag
 This file contains all banned IPs and IP subnets
 in a simple newline separated list.
 
 - [ ] libcore: world saving saves all spawners at x0 y0 ?
+add test case against that
+
 - [ ] libextra net: sockaddrEqual broken (when multiple clients) ?
 
 - [ ] ensure compilation for ALL binaries
