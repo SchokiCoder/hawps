@@ -4945,6 +4945,10 @@ useTool(
 		break;
 
 	case TOOL_SPAWNER:
+		if (toolOpts.x >= world->w ||
+		    toolOpts.y >= world->h) {
+			return;
+		}
 		world->spawner[toolOpts.x][toolOpts.y] = true;
 		world->spawnerMat[toolOpts.x][toolOpts.y] = toolOpts.spawnerMat;
 		break;

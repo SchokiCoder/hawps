@@ -419,9 +419,8 @@ The Y coordinate array was actually only really used in `WorldFileFree`.
 This caused spawners to get saved in a diagonal line going down right.
 This is proof of severe incompetence.
 
-- [ ] terminal client: fix mouse coords overflowing during spawner tool
-going into statusbar makes them appear atop,
-also causes heap overflow when going out right
+- [x] desktop client: fix unchecked spawner placement
+This caused buffer overflows in World's spawner arrays.
 
 - [ ] libextra net: sockaddrEqual broken (when multiple clients) ?
 
