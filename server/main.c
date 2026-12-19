@@ -42,6 +42,8 @@
 #define FLAG_ABOUT_SHORT             "-a"
 #define FLAG_AUTOSAVE_INTERVAL       "-autosaveinterval"
 #define FLAG_AUTOSAVE_INTERVAL_SHORT "-asvi"
+#define FLAG_BLACKLIST_PATH          "-blacklistpath"
+#define FLAG_BLACKLIST_PATH_SHORT    "-blfp"
 #define FLAG_HELP                    "-help"
 #define FLAG_HELP_SHORT              "-h"
 #define FLAG_LOG_PATH                "-logpath"
@@ -163,6 +165,12 @@ static const char APP_HELP_FLAGS[] = "Options:\n"
 "        if set to zero, autosave will be disabled\n"
 "        default: %i\n"
 "\n"
+"    " FLAG_BLACKLIST_PATH_SHORT " " FLAG_BLACKLIST_PATH " TEXT\n"
+"        sets the filepath of the blacklist\n"
+"        this file contains all banned IPs and IP subnets,\n"
+"        in a simple newline separated list\n"
+"        default: '" STD_BLACKLIST_PATH "'\n"
+"\n"
 "    " FLAG_HELP_SHORT " " FLAG_HELP "\n"
 "        prints this message then exits\n"
 "\n"
@@ -223,6 +231,7 @@ handleArgs(
 	int      argc,
 	char   **argv,
 	int      *autosaveInterval,
+	char    **blacklistPath,
 	char    **logPath,
 	int      *netPort,
 	float    *netSendrate,
@@ -255,6 +264,13 @@ handleArgs(
 				return false;
 			}
 			*autosaveInterval = f;
+		} else if (strcmp(argv[i], FLAG_BLACKLIST_PATH_SHORT) == 0 ||
+		           strcmp(argv[i], FLAG_BLACKLIST_PATH) == 0) {
+			if (!checkFlagArg(argc, argv, i)) {
+				return false;
+			}
+			i++;
+			*blacklistPath = argv[i];
 		} else if (strcmp(argv[i], FLAG_HELP_SHORT) == 0 ||
 		           strcmp(argv[i], FLAG_HELP) == 0) {
 			printf(APP_HELP, argv[0]);
@@ -390,6 +406,7 @@ handleCommandInput(
 	char               *input,
 	size_t              inputLen,
 	bool               *active,
+	const char         *blacklistPath,
 	float              *netSendrate,
 	struct Server      *sv,
 	float              *tickrate,
@@ -446,7 +463,7 @@ handleCommandInput(
 		}
 
 		ServerBanIp(sv, arg);
-		ServerWriteBlacklist(sv, STD_BLACKLIST_PATH);
+		ServerWriteBlacklist(sv, blacklistPath);
 	} else if (strcmp(cmd, CMD_KICK) == 0 ||
 	           strcmp(cmd, CMD_KICK_SHORT) == 0) {
 		if (NULL == arg) {
@@ -501,7 +518,7 @@ handleCommandInput(
 		}
 
 		ServerUnbanIp(sv, arg);
-		ServerWriteBlacklist(sv, STD_BLACKLIST_PATH);
+		ServerWriteBlacklist(sv, blacklistPath);
 	} else if (strcmp(cmd, CMD_WORLD_TEMPERATURE) == 0 ||
 	           strcmp(cmd, CMD_WORLD_TEMPERATURE_SHORT) == 0) {
 		handleNumberArg(
@@ -539,6 +556,7 @@ main(
 {
 	bool                active = true;
 	int                 autosaveInterval = STD_AUTOSAVE_INTERVAL;
+	char               *blacklistPath = STD_BLACKLIST_PATH;
 	enum NetError       err;
 	FILE               *file = NULL;
 	size_t              i;
@@ -566,6 +584,7 @@ main(
 		argc,
 		argv,
 		&autosaveInterval,
+		&blacklistPath,
 		&logPath,
 		&netPort,
 		&tempNetSendrate,
@@ -604,7 +623,7 @@ main(
 		NET_logln("World successfully loaded");
 	}
 
-	err = ServerNew(&sv, STD_BLACKLIST_PATH, netSlots, netPort, w.w, w.h);
+	err = ServerNew(&sv, blacklistPath, netSlots, netPort, w.w, w.h);
 	if (err) {
 		fprintf(stderr, "Couldn't set up server\n");
 		goto cleanup;
@@ -646,6 +665,7 @@ main(
 				input,
 				inputLen,
 				&active,
+				blacklistPath,
 				&sv.sendrate,
 				&sv,
 				&tickrate,

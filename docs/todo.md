@@ -23,7 +23,7 @@ Add a roomtemperature?
 
 - compat tests
 
-- [ ] prepare flatpak files?
+- [ ] prepare flatpak files? or deb?
 - [ ] desktop client: use proper identifier for SDL backend
 
 - resolve all todos
@@ -411,9 +411,7 @@ Unban command had been renamed to be in line with syntactic meaning.
 Most notably desktop framerate and server tickrate are now at least 0.5,
 to prevent interface softlocks.
 
-- [ ] server: add "-blacklistpath" "-blfp" flag
-This file contains all banned IPs and IP subnets
-in a simple newline separated list.
+- [x] server: add blacklist path flag
 
 - [ ] libcore: world saving saves all spawners at x0 y0 ?
 add test case against that
