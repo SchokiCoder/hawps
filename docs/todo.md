@@ -422,7 +422,8 @@ This is proof of severe incompetence.
 - [x] desktop client: fix unchecked spawner placement
 This caused buffer overflows in World's spawner arrays.
 
-- [ ] libextra net: sockaddrEqual broken (when multiple clients) ?
+- [x] libextra net: memcmp's size argument in sockaddrEqual
+This caused the first slot to be overwritten by whoever joins later.
 
 - [ ] ensure compilation for ALL binaries
 - [ ] ensure -O3 works at runtime

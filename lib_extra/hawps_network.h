@@ -1841,6 +1841,8 @@ sockaddrEqual(
 	const struct sockaddr_in6 *asi6;
 	const struct sockaddr_in6 *bsi6;
 
+	int cmp = 0;
+
 	if (a.ss_family != b.ss_family) {
 		return false;
 	}
@@ -1857,12 +1859,15 @@ sockaddrEqual(
 	case AF_INET6:
 		asi6 = (struct sockaddr_in6*) &a;
 		bsi6 = (struct sockaddr_in6*) &b;
-		if (memcmp(&asi6->sin6_addr, &bsi6->sin6_addr, sizeof(asi6)) == 0) {
+		cmp = memcmp(
+			&asi6->sin6_addr,
+			&bsi6->sin6_addr,
+			sizeof(asi6->sin6_addr));
+		if (0 == cmp) {
 			return true;
 		}
 		break;
 	}
-
 	return false;
 }
 
