@@ -1103,7 +1103,7 @@ WorldFileV1New(void)
 	ret.state = NULL;
 	ret.thermo = NULL;
 	ret.spawnerX = NULL;
-	ret.spawnerX = NULL;
+	ret.spawnerY = NULL;
 	ret.spawnerMat = NULL;
 
 	return ret;
@@ -1167,7 +1167,7 @@ WorldFileV1FromFile(FILE *f)
 		fread(ret.spawnerX, sizeof(ret.spawnerX[0]), ret.spawners, f));
 	assert(
 		ret.spawners ==
-		fread(ret.spawnerX, sizeof(ret.spawnerX[0]), ret.spawners, f));
+		fread(ret.spawnerY, sizeof(ret.spawnerY[0]), ret.spawners, f));
 	assert(
 		ret.spawners ==
 		fread(ret.spawnerMat, sizeof(ret.spawnerMat[0]), ret.spawners, f));
@@ -1213,9 +1213,9 @@ WorldFileV1FromWorld(const struct World w)
 					ret.spawnerX,
 					sizeof(ret.spawnerX[0]) *
 						spawnersAlloc);
-				ret.spawnerX = realloc(
-					ret.spawnerX,
-					sizeof(ret.spawnerX[0]) *
+				ret.spawnerY = realloc(
+					ret.spawnerY,
+					sizeof(ret.spawnerY[0]) *
 						spawnersAlloc);
 				ret.spawnerMat = realloc(
 					ret.spawnerMat,
@@ -1223,7 +1223,7 @@ WorldFileV1FromWorld(const struct World w)
 						spawnersAlloc);
 			}
 			ret.spawnerX[ret.spawners - 1] = x;
-			ret.spawnerX[ret.spawners - 1] = y;
+			ret.spawnerY[ret.spawners - 1] = y;
 			ret.spawnerMat[ret.spawners - 1] = w.spawnerMat[x][y];
 		}
 	}
@@ -1280,7 +1280,7 @@ WorldFileV1ToFile(
 		fwrite(wf.spawnerX, sizeof(wf.spawnerX[0]), wf.spawners, f));
 	assert(
 		wf.spawners ==
-		fwrite(wf.spawnerX, sizeof(wf.spawnerX[0]), wf.spawners, f));
+		fwrite(wf.spawnerY, sizeof(wf.spawnerY[0]), wf.spawners, f));
 	assert(
 		wf.spawners ==
 		fwrite(wf.spawnerMat, sizeof(wf.spawnerMat[0]), wf.spawners, f));
@@ -1307,8 +1307,9 @@ WorldFileV1ToWorld(const struct WorldFileV1 wf)
 	}
 
 	for (i = 0; i < wf.spawners; i++) {
-		ret.spawner[wf.spawnerX[i]][wf.spawnerX[i]] = true;
-		ret.spawnerMat[wf.spawnerX[i]][wf.spawnerX[i]] = wf.spawnerMat[i];
+		ret.spawner[wf.spawnerX[i]][wf.spawnerY[i]] = true;
+		ret.spawnerMat[wf.spawnerX[i]][wf.spawnerY[i]] =
+			wf.spawnerMat[i];
 	}
 
 	return ret;

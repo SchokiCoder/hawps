@@ -413,8 +413,15 @@ to prevent interface softlocks.
 
 - [x] server: add blacklist path flag
 
-- [ ] libcore: world saving saves all spawners at x0 y0 ?
-add test case against that
+- [x] libcore: fix incredibly, laughably broken spawner saving
+Many times times when Y coord should have been read or written X was used.
+The Y coordinate array was actually only really used in `WorldFileFree`.
+This caused spawners to get saved in a diagonal line going down right.
+This is proof of severe incompetence.
+
+- [ ] terminal client: fix mouse coords overflowing during spawner tool
+going into statusbar makes them appear atop,
+also causes heap overflow when going out right
 
 - [ ] libextra net: sockaddrEqual broken (when multiple clients) ?
 
