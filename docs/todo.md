@@ -425,9 +425,15 @@ This caused buffer overflows in World's spawner arrays.
 - [x] libextra net: memcmp's size argument in sockaddrEqual
 This caused the first slot to be overwritten by whoever joins later.
 
+- [x] server: add ping display for clients to list command
+This replaces the lifesignal with a thank you signal,
+which is sent to server right after the basic worldinfo signal.
+This way we can calc ping, keep the concept of the lifesignal,
+and prevent adding too much complexity.
+
 - [ ] ensure compilation for ALL binaries
 - [ ] ensure -O3 works at runtime
-- [ ] ensure real network function
+- [ ] ensure real network function at -O3
 
 - [ ] desktop client: update help text
 - [ ] update README

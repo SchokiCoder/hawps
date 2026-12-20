@@ -43,7 +43,6 @@ struct Client {
 	bool             active;
 	struct addrinfo *ai;
 	struct addrinfo *aip;
-	NSecs            lastLifesignal;
 	NSecs            lastUpdate;
 	char            *port;
 	size_t           recvbufSize;
@@ -67,7 +66,7 @@ enum MessageType {
 	MT_REQ_WORLDINFO,
 	MT_WORLDINFO,
 	MT_SIMINFO,
-	MT_STILL_ALIVE,
+	MT_THANK_YOU,
 	MT_DISCONNECT,
 
 	/* disconnect reasons
@@ -350,6 +349,15 @@ ServerGetClientIdByIp(
 	struct Server *s,
 	const char    *ip);
 
+/* This will include the time needed to process the signals,
+ * including delays caused by the tickrate.
+ * So it's a real world value, rather than a raw network benchmark.
+ */
+NSecs
+ServerGetClientPing(
+	struct Server *s,
+	const size_t   cid);
+
 bool
 ServerHandleBanCheck(
 	struct Server                 *s,
@@ -607,6 +615,7 @@ ClientHandleMessage(
 	size_t               ret = 0;
 	struct MsgSimInfo    msi;
 	struct MsgWorldInfo  mwi;
+	enum MessageType     sendMt = 0;
 
 	recvMt = c->recvbuf[0];
 	pos = sizeof(recvMt);
@@ -638,6 +647,9 @@ ClientHandleMessage(
 		break;
 
 	case MT_SIMINFO:
+		sendMt = MT_THANK_YOU;
+		send(c->sockfd, &sendMt, sizeof(sendMt), 0);
+
 		msi = *(struct MsgSimInfo*) ((void*) c->recvbuf);
 		*simrate = msi.simrate;
 		*worldTemperature = msi.worldTemperature;
@@ -729,14 +741,6 @@ ClientTick(
 	       0 == errno) {
 		ClientHandleMessage(c, simrate, w, worldTemperature);
 		c->lastUpdate = now;
-	}
-
-	if (now - c->lastLifesignal >=
-	    (NSecs) (NANOS_PER_SEC / NET_CLIENT_LIFESIGNALRATE)) {
-		c->lastLifesignal = now;
-
-		sendMt = MT_STILL_ALIVE;
-		send(c->sockfd, &sendMt, sizeof(sendMt), 0);
 	}
 
 	if ((now - c->lastUpdate) / NANOS_PER_SEC >=
@@ -1240,6 +1244,18 @@ ServerGetClientIdByIp(
 	return -1;
 }
 
+NSecs
+ServerGetClientPing(
+	struct Server *s,
+	const size_t   cid)
+{
+	if (s->clLastUpdate[cid] > s->clLastSeen[cid]) {
+		return 0;
+	}
+
+	return s->clLastSeen[cid] - s->clLastUpdate[cid];
+}
+
 bool
 ServerHandleBanCheck(
 	struct Server                 *s,
@@ -1436,7 +1452,7 @@ ServerHandleMessage(
 			recvAddrLen);
 		break;
 
-	case MT_STILL_ALIVE:
+	case MT_THANK_YOU:
 		i = ServerGetClientId(s, recvAddr);
 		if (i >= s->clSlots) {
 			inet_ntop(

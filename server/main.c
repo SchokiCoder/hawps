@@ -485,12 +485,17 @@ handleCommandInput(
 			sv->activeCls,
 			sv->clSlots);
 
-		printf("All clients:\n");
+		printf(
+			"ping   | IP address\n"
+			"-------|-----------\n");
 		for (i = 0; i < sv->clSlots; i++) {
 			if (false == sv->clConnected[i]) {
 				continue;
 			}
-			printf("%s\n", sv->clIp[i]);
+			printf(
+				"%-4lims | %s\n",
+				ServerGetClientPing(sv, i) / 1000000,
+				sv->clIp[i]);
 		}
 	} else if (strcmp(cmd, CMD_NET_SENDRATE) == 0 ||
 	           strcmp(cmd, CMD_NET_SENDRATE_SHORT) == 0) {
