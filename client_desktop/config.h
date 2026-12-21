@@ -96,7 +96,7 @@ static enum StatusbarElement STATUSBAR_DISPLAY_PRIORITY[] = {
  */
 #define AUTOSAVE_INTERVAL        20   /* seconds */
 #define FEEDBACK_LIFETIME        3    /* seconds */
-#define MAX_FONT_SIZE            128.0
+#define MAX_FONT_SIZE            128
 #define MIN_FONT_SIZE            1.0
 #define MAX_FRAMERATE            FLT_MAX
 #define MIN_FRAMERATE            0.1

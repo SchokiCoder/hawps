@@ -5207,7 +5207,7 @@ mainInit(
 		SDL_WIN_WIDTH,
 		SDL_WIN_HEIGHT,
 		SDL_WINDOW_RESIZABLE,
-		win, renderer)
+		win, renderer);
 	if (!ok) {
 		fprintf(stderr, "%s\n", SDL_GetError());
 		return false;
@@ -5559,7 +5559,7 @@ main(int    argc,
 					&feedback,
 					&feedbackExpiration,
 #ifdef BACKEND_SDL
-					&font,
+					font,
 #endif
 					&na,
 					now,

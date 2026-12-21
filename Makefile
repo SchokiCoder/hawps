@@ -13,8 +13,7 @@ APP_VERSION !=git describe --abbrev=0 --tags
 
 GIT_HEAD !=git rev-parse --short HEAD
 
-PKG_CONFIG_CFLAGS_SDL !=pkg-config --cflags sdl3 sdl3-ttf
-PKG_CONFIG_LIBS_SDL   !=pkg-config --libs sdl3 sdl3-ttf
+PKG_CONFIG_SDL !=pkg-config --cflags --libs sdl3 sdl3-ttf
 
 APP_NAME         :=hawps
 APP_NAME_FORMAL  :=Half Assed Wannabe Physics Simulator
@@ -29,7 +28,7 @@ C_FLAGS_PROFILE :=$(C_FLAGS) -g -O3 -pg
 C_FLAGS_RELEASE :=$(C_FLAGS) -O3
 C_DEFINES       :=-D _DEFAULT_SOURCE -D APP_NAME='"$(APP_NAME)"' -D APP_NAME_FORMAL='"$(APP_NAME_FORMAL)"' -D APP_LICENSE='"$(APP_LICENSE)"' -D APP_LICENSE_URL='"$(APP_LICENSE_URL)"' -D APP_REPOSITORY='"$(APP_REPOSITORY)"' -D APP_VERSION='"$(APP_VERSION)"'
 
-CLIENT_DESKTOP_CFLAGS       :=-I lib_core -I lib_extra $(PKG_CONFIG_CFLAGS_SDL) $(PKG_CONFIG_LIBS_SDL)
+CLIENT_DESKTOP_CFLAGS       :=-I lib_core -I lib_extra
 CLIENT_DESKTOP_FILE_DEPS    :=Makefile client_desktop/* client_desktop/int_to_string.h lib_core/* lib_extra/*
 CLIENT_DESKTOP_SRC_FILES    :=client_desktop/main.c
 
@@ -41,7 +40,10 @@ SERVER_FILE_DEPS :=Makefile server/* lib_core/* lib_extra/*
 
 .PHONY: all build clean generate install prerun preprofile profile remove run test vet
 
-all: bin/sdl bin/server bin/terminal
+all: \
+	bin/sdl bin/sdl_release \
+	bin/server bin/server_release \
+	bin/terminal bin/terminal_release
 
 build: all
 
@@ -91,12 +93,14 @@ bin/ebiten: client_ebiten/*.go client_ebiten/ui/*.go core/*.go extra/*.go core/m
 bin/sdl: $(CLIENT_DESKTOP_FILE_DEPS)
 	$(CC) $(C_FLAGS_DEBUG) $(C_DEFINES) -D BACKEND_SDL -o $@ \
 		$(CLIENT_DESKTOP_CFLAGS) \
-		$(CLIENT_DESKTOP_SRC_FILES)
+		$(CLIENT_DESKTOP_SRC_FILES) \
+		$(PKG_CONFIG_SDL)
 
 bin/sdl_release: $(CLIENT_DESKTOP_FILE_DEPS)
 	$(CC) $(C_FLAGS_RELEASE) $(C_DEFINES) -D BACKEND_SDL -o $@ \
 		$(CLIENT_DESKTOP_CFLAGS) \
-		$(CLIENT_DESKTOP_SRC_FILES)
+		$(CLIENT_DESKTOP_SRC_FILES) \
+		$(PKG_CONFIG_SDL)
 
 bin/server: $(SERVER_FILE_DEPS)
 	$(CC) $(C_FLAGS_DEBUG) $(C_DEFINES) -o $@ \

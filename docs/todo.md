@@ -431,6 +431,11 @@ which is sent to server right after the basic worldinfo signal.
 This way we can calc ping, keep the concept of the lifesignal,
 and prevent adding too much complexity.
 
+- [x] sdl client: fix compile errors
+- [ ] libextra: fix O3 compile warnings
+
+- [ ] server: add NA value to ping display, and cap at 999ms ">999ms"
+
 - [ ] ensure compilation for ALL binaries
 - [ ] ensure -O3 works at runtime
 - [ ] ensure real network function at -O3
