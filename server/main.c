@@ -58,6 +58,8 @@
 #define FLAG_NET_SLOTS_SHORT         "-nsl"
 #define FLAG_TICKRATE                "-tickrate"
 #define FLAG_TICKRATE_SHORT          "-tr"
+#define FLAG_VERSION                 "-version"
+#define FLAG_VERSION_SHORT           "-v"
 #define FLAG_WORLD_PATH              "-worldpath"
 #define FLAG_WORLD_PATH_SHORT        "-wldfp"
 #define FLAG_WORLD_TEMPERATURE       "-worldtemperature"
@@ -177,6 +179,9 @@ static const char APP_HELP_FLAGS[] = "Options:\n"
 "        Sets the updaterate of the server and world simulations per second,\n"
 "        affecting the visible speed of the simulation.\n"
 "        Default: %.2f\n"
+"\n"
+"    " FLAG_VERSION_SHORT " " FLAG_VERSION "\n"
+"        Prints version information then exits.\n"
 "\n"
 "    " FLAG_WORLD_PATH_SHORT " " FLAG_WORLD_PATH " TEXT\n"
 "        Sets the filepath of the world.\n"
@@ -326,6 +331,10 @@ handleArgs(
 			if (!ok) {
 				return false;
 			}
+		} else if (strcmp(argv[i], FLAG_VERSION_SHORT) == 0 ||
+		           strcmp(argv[i], FLAG_VERSION) == 0) {
+			printf("%s: version %s\n", APP_NAME, APP_VERSION);
+			return false;
 		} else if (strcmp(argv[i], FLAG_WORLD_PATH) == 0 ||
 		           strcmp(argv[i], FLAG_WORLD_PATH_SHORT) == 0) {
 			if (!checkFlagArg(argc, argv, i)) {

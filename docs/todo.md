@@ -442,7 +442,7 @@ This makes the Makefile a bit more granular.
 - [x] update help texts to have proper full sentences and punctuation
 - [x] desktop client: remove default target from cmd connect
 - [x] desktop client: world resize not being properly handled when cmd connect
-- [ ] server: add version flag
+- [x] server: add version flag
 
 -----
 
