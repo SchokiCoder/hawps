@@ -440,7 +440,8 @@ and prevent adding too much complexity.
 This makes the Makefile a bit more granular.
 
 - [x] update help texts to have proper full sentences and punctuation
-- [ ] desktop client: cmd connect has default target (odd) and crashes without args
+- [x] desktop client: remove default target from cmd connect
+- [ ] desktop client: fix cmd connect crashing
 - [ ] server: add version flag
 
 -----

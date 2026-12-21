@@ -250,11 +250,10 @@ static const char APP_HELP_COMMANDS[] = "Commands:\n"
 "    " CMD_CLEARALL_SHORT " " CMD_CLEARALL "\n"
 "        Clears the world, including spawners.\n"
 "\n"
-"    " CMD_CONNECT_SHORT " " CMD_CONNECT " [HOST[:PORT]]\n"
+"    " CMD_CONNECT_SHORT " " CMD_CONNECT " HOST[:PORT]\n"
 "        Tries to connect to the given host.\n"
 "        Host can IPv4, IPv6 address or hostname, and may have a port.\n"
 "        Example: 192.168.0.42:25565\n"
-"        Default target: %s\n"
 "        Default port: %s\n"
 "\n"
 "    " CMD_COOLER_SHORT " " CMD_COOLER "\n"
@@ -2553,7 +2552,6 @@ handleArgs(
 
 			printf(
 				APP_HELP_COMMANDS,
-				STD_NET_HOST,
 				STD_NET_PORT,
 				WORLDNAME_MAXLEN,
 				WORLDNAME_MAXLEN);
@@ -4145,28 +4143,6 @@ handleSimpleCommand(
 		}
 
 		WorldClear(world);
-	} else if (strcmp(cmdline, CMD_CONNECT) == 0 ||
-	           strcmp(cmdline, CMD_CONNECT_SHORT) == 0) {
-		commandDisconnectCore(cl, na);
-
-		na->host = STD_NET_HOST;
-		na->port = STD_NET_PORT;
-		commandConnect(
-#ifdef BACKEND_SDL
-			font,
-#else
-#endif
-			cl,
-			feedback,
-			feedbackExpiration,
-			na,
-			now,
-			statusbarElems,
-			statusbarElem,
-			winW,
-			world,
-			worldName);
-
 	} else if (strcmp(cmdline, CMD_COOLER) == 0 ||
 	           strcmp(cmdline, CMD_COOLER_SHORT) == 0) {
 		toolOpts->selTool = TOOL_COOLER;
