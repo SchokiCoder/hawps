@@ -581,7 +581,15 @@ void
 commandConnect(
 #ifdef BACKEND_SDL
 	TTF_Font               *font,
+	SDL_Renderer           *renderer,
+	SDL_FRect              *worldDst,
+	const size_t            worldScale,
+	SDL_Texture           **worldTx,
 #else
+	const int               winH,
+	struct Rect            *worldDraw,
+	int                    *worldDrawSpaceW,
+	int                    *worldDrawSpaceH,
 #endif
 	struct Client          *cl,
 	char                  **restrict feedback,
@@ -590,7 +598,8 @@ commandConnect(
 	const NSecs             now,
 	size_t                 *statusbarElems,
 	enum StatusbarElement  *statusbarElem,
-	int                    *winW,
+	struct ToolOptions     *toolOpts,
+	const int               winW,
 	struct World           *world,
 	char                   *worldName);
 
@@ -1259,7 +1268,15 @@ void
 commandConnect(
 #ifdef BACKEND_SDL
 	TTF_Font               *font,
+	SDL_Renderer           *renderer,
+	SDL_FRect              *worldDst,
+	const size_t            worldScale,
+	SDL_Texture           **worldTx,
 #else
+	const int               winH,
+	struct Rect            *worldDraw,
+	int                    *worldDrawSpaceW,
+	int                    *worldDrawSpaceH,
 #endif
 	struct Client          *cl,
 	char                  **restrict feedback,
@@ -1268,7 +1285,8 @@ commandConnect(
 	const NSecs             now,
 	size_t                 *statusbarElems,
 	enum StatusbarElement  *statusbarElem,
-	int                    *winW,
+	struct ToolOptions     *toolOpts,
+	const int               winW,
 	struct World           *world,
 	char                   *worldName)
 {
@@ -1287,7 +1305,7 @@ commandConnect(
 			na->host,
 			statusbarElems,
 			statusbarElem,
-			*winW,
+			winW,
 			worldName);
 		return;
 	}
@@ -1314,7 +1332,7 @@ commandConnect(
 			na->host,
 			statusbarElems,
 			statusbarElem,
-			*winW,
+			winW,
 			worldName);
 		return;
 	}
@@ -1328,8 +1346,24 @@ commandConnect(
 		na->host,
 		statusbarElems,
 		statusbarElem,
-		*winW,
+		winW,
 		worldName);
+
+	handleWorldResize(
+#ifdef BACKEND_SDL
+		renderer,
+		worldDst,
+		worldScale,
+		worldTx,
+#else
+		winW,
+		winH,
+		worldDraw,
+		worldDrawSpaceW,
+		worldDrawSpaceH,
+#endif
+		toolOpts,
+		*world);
 }
 
 void
@@ -2057,10 +2091,19 @@ handleAdvancedCommand(
 		commandDisconnectCore(cl, na);
 
 		*na = NetAddrFromStr(arg);
+
 		commandConnect(
 #ifdef BACKEND_SDL
 			font,
+			renderer,
+			worldDst,
+			worldScale,
+			worldTx,
 #else
+			winH,
+			worldDraw,
+			worldDrawSpaceW,
+			worldDrawSpaceH,
 #endif
 			cl,
 			feedback,
@@ -2069,7 +2112,8 @@ handleAdvancedCommand(
 			now,
 			statusbarElems,
 			statusbarElem,
-			winW,
+			toolOpts,
+			*winW,
 			world,
 			worldName);
 	} else if (strcmp(cmd, CMD_ERASERRADIUS) == 0 ||
@@ -5397,7 +5441,15 @@ main(int    argc,
 		commandConnect(
 #ifdef BACKEND_SDL
 			font,
+			renderer,
+			&worldDst,
+			worldScale,
+			&worldTx,
 #else
+			winH,
+			&worldDraw,
+			&worldDrawSpaceW,
+			&worldDrawSpaceH,
 #endif
 			&cl,
 			&feedback,
@@ -5406,7 +5458,8 @@ main(int    argc,
 			now,
 			&statusbarElems,
 			statusbarElem,
-			&winW,
+			&toolOpts,
+			winW,
 			&world,
 			worldName);
 	}
