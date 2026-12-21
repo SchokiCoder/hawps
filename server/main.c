@@ -392,11 +392,15 @@ handleCommandInput(
 	const char         *worldPath,
 	float              *worldTemperature)
 {
+	const size_t pingstrSize = 5;
+
 	char *arg = NULL;
 	char *cmd = input;
 	size_t clId = -1;
 	size_t i;
 	float f;
+	NSecs ping = 0;
+	char  pingstr[5] = "";
 
 	for (i = 0; i < inputLen; i++) {
 		if (' ' == input[i]) {
@@ -470,9 +474,25 @@ handleCommandInput(
 			if (false == sv->clConnected[i]) {
 				continue;
 			}
+
+			if (ServerGetClientPing(sv, i, &ping)) {
+				ping /= 1000000;
+				if (ping > 999) {
+					snprintf(pingstr, pingstrSize, "+999");
+				} else {
+					snprintf(
+						pingstr,
+						pingstrSize,
+						"%li",
+						ping);
+				}
+			} else {
+				snprintf(pingstr, pingstrSize, "NA");
+			}
+
 			printf(
-				"%-4lims | %s\n",
-				ServerGetClientPing(sv, i) / 1000000,
+				"%-4sms | %s\n",
+				pingstr,
 				sv->clIp[i]);
 		}
 	} else if (strcmp(cmd, CMD_NET_SENDRATE) == 0 ||

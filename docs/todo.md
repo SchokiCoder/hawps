@@ -435,7 +435,7 @@ and prevent adding too much complexity.
 - [x] server: move settings to a new config header
 - [x] desktop client: fix O3 compile warning
 
-- [ ] server: add NA value to ping display, and cap at 999ms with ">999ms"
+- [x] server: add NA value to ping display, and cap at 999ms
 
 - [ ] update help texts to have proper full sentences and punctuation
 - [ ] update README

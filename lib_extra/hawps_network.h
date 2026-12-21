@@ -352,11 +352,14 @@ ServerGetClientIdByIp(
 /* This will include the time needed to process the signals,
  * including delays caused by the tickrate.
  * So it's a real world value, rather than a raw network benchmark.
+ *
+ * Returns true if a result was written out.
  */
-NSecs
+bool
 ServerGetClientPing(
 	struct Server *s,
-	const size_t   cid);
+	const size_t   cid,
+	NSecs         *out);
 
 bool
 ServerHandleBanCheck(
@@ -1244,16 +1247,18 @@ ServerGetClientIdByIp(
 	return -1;
 }
 
-NSecs
+bool
 ServerGetClientPing(
 	struct Server *s,
-	const size_t   cid)
+	const size_t   cid,
+	NSecs         *out)
 {
 	if (s->clLastUpdate[cid] > s->clLastSeen[cid]) {
-		return 0;
+		return false;
 	}
 
-	return s->clLastSeen[cid] - s->clLastUpdate[cid];
+	*out = s->clLastSeen[cid] - s->clLastUpdate[cid];
+	return true;
 }
 
 bool
