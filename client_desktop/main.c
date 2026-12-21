@@ -1916,7 +1916,10 @@ getNormalDotColor(
 	const int          x,
 	const int          y)
 {
-	struct Rgba a, b;
+	struct Rgba a;
+	struct Rgba b = {
+		.a = 0
+	};
 
 	a = RgbaFromThermo(world.thermo[x][y]);
 

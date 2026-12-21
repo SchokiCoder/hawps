@@ -433,7 +433,7 @@ and prevent adding too much complexity.
 
 - [x] sdl client: fix compile errors
 - [x] server: move settings to a new config header
-- [ ] libextra: fix O3 compile warning
+- [x] desktop client: fix O3 compile warning
 
 - [ ] server: add NA value to ping display, and cap at 999ms with ">999ms"
 
