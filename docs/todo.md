@@ -432,15 +432,12 @@ This way we can calc ping, keep the concept of the lifesignal,
 and prevent adding too much complexity.
 
 - [x] sdl client: fix compile errors
-- [ ] libextra: fix O3 compile warnings
+- [x] server: move settings to a new config header
+- [ ] libextra: fix O3 compile warning
 
-- [ ] server: add NA value to ping display, and cap at 999ms ">999ms"
+- [ ] server: add NA value to ping display, and cap at 999ms with ">999ms"
 
-- [ ] ensure compilation for ALL binaries
-- [ ] ensure -O3 works at runtime
-- [ ] ensure real network function at -O3
-
-- [ ] desktop client: update help text
+- [ ] update help texts to have proper full sentences and punctuation
 - [ ] update README
 
 -----

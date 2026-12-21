@@ -9,6 +9,8 @@
 #include <hawps_extra.h>
 #include <stdint.h>
 
+#include "config.h"
+
 /* Macros
  */
 
@@ -65,35 +67,6 @@
 #define FLAG_WORLD_H                 "-worldheight"
 #define FLAG_WORLD_H_SHORT           "-wldh"
 
-#define MAX_AUTOSAVE_INTERVAL FLT_MAX   /* seconds */
-#define MAX_NET_PORT          UINT16_MAX
-#define MAX_NET_SLOTS         FLT_MAX
-#define MAX_NEW_WORLD_W       FLT_MAX
-#define MAX_NEW_WORLD_H       FLT_MAX
-#define MAX_NET_SENDRATE      FLT_MAX
-#define MAX_TICKRATE          FLT_MAX
-#define MAX_WORLD_TEMPERATURE FLT_MAX
-
-#define MIN_AUTOSAVE_INTERVAL 0.0 /* seconds */
-#define MIN_NET_PORT          1.0
-#define MIN_NET_SLOTS         1.0
-#define MIN_NEW_WORLD_W       2.0
-#define MIN_NEW_WORLD_H       2.0
-#define MIN_NET_SENDRATE      FLT_MIN
-#define MIN_TICKRATE          0.5
-#define MIN_WORLD_TEMPERATURE 0.0
-
-#define STD_AUTOSAVE_INTERVAL 30    /* seconds */
-#define STD_BLACKLIST_PATH    "blacklist.txt"
-#define STD_LOG_PATH          APP_NAME "_log.txt"
-#define STD_NET_PORT          25565
-#define STD_NET_SLOTS         16
-#define STD_NEW_WORLD_W       32
-#define STD_NEW_WORLD_H       24
-#define STD_TICKRATE          24.0
-#define STD_WORLD_PATH        "server.wld"
-#define STD_WORLD_TEMPERATURE (20.0 + CELSIUS_TO_KELVIN)
-
 /* Types
  */
 
@@ -112,6 +85,11 @@ static const char APP_HELP[] = "Usage: %s [OPTIONS]\n"
 "\n"
 "Serious program to distribute *very* convincing physics worldwide.\n"
 "Together we will cause a resonance cascade!\n"
+"\n"
+"Currently, this program is configured at " CONFIGURED_AT ".\n"
+"This means the settings' limits and defaults are static.\n"
+"Consider saving your preferences as call with flags in a sh file,\n"
+"and running that.\n"
 "\n";
 
 static const char APP_HELP_COMMANDS[] = "Commands:\n"
