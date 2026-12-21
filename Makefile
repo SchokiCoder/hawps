@@ -38,7 +38,10 @@ GO_DEFINES :=-ldflags "-X 'main.AppName=$(APP_NAME)' -X 'main.AppNameFormal=$(AP
 
 SERVER_FILE_DEPS :=Makefile server/* lib_core/* lib_extra/*
 
-.PHONY: all build clean generate install prerun preprofile profile remove run test vet
+.PHONY: \
+	all build clean generate \
+	install install_base install_sdl install_server install_terminal \
+	prerun preprofile profile remove run test vet
 
 all: \
 	bin/sdl bin/sdl_release \
@@ -53,15 +56,18 @@ clean:
 
 generate: client_desktop/int_to_string.h
 
-install: bin/$(DEFAULT_CLIENT)_release bin/server_release
-	mkdir -p $(BIN_DESTDIR)
-	cp bin/$(DEFAULT_CLIENT)_release $(BIN_DESTDIR)/$(APP_NAME)
-	cp bin/server_release            $(BIN_DESTDIR)/$(APP_NAME)_ds
+install: install_$(DEFAULT_CLIENT) install_server
 
-install_terminal: bin/terminal_release bin/server_release
-	mkdir -p $(BIN_DESTDIR)
-	cp bin/terminal_release $(BIN_DESTDIR)/$(APP_NAME)
-	cp bin/server_release   $(BIN_DESTDIR)/$(APP_NAME)_ds
+install_base: $(BIN_DESTDIR)
+
+install_sdl: bin/sdl_release install_base
+	cp $< $(BIN_DESTDIR)/$(APP_NAME)
+
+install_server: bin/server_release install_base
+	cp $< $(BIN_DESTDIR)/$(APP_NAME)_ds
+
+install_terminal: bin/terminal_release install_base
+	cp $< $(BIN_DESTDIR)/$(APP_NAME)
 
 preprofile:
 	rm -f profiling/*$(GIT_HEAD)*
@@ -75,6 +81,7 @@ profile: preprofile profiling/$(DEFAULT_CLIENT)_$(GIT_HEAD)
 
 remove:
 	rm -f $(BIN_DESTDIR)/$(APP_NAME)
+	rm -f $(BIN_DESTDIR)/$(APP_NAME)_ds
 
 run: test bin/$(DEFAULT_CLIENT)
 	cd bin && LSAN_OPTIONS=suppressions=../lsan.supp ./$(DEFAULT_CLIENT)
@@ -139,6 +146,9 @@ bin/lib_core_tests: lib_core/tests.c lib_core/*
 bin/lib_extra_tests: lib_extra/tests.c lib_core/* lib_extra/*
 	$(CC) $(C_FLAGS_DEBUG) $(C_DEFINES) -o $@ -I lib_core -I lib_extra \
 		$<
+
+$(BIN_DESTDIR):
+	mkdir -p $@
 
 client_desktop/int_to_string.h: bin/gen_int_to_string_table
 	./$< $@

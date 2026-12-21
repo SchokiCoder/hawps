@@ -434,11 +434,12 @@ and prevent adding too much complexity.
 - [x] sdl client: fix compile errors
 - [x] server: move settings to a new config header
 - [x] desktop client: fix O3 compile warning
-
 - [x] server: add NA value to ping display, and cap at 999ms
 
+- [x] touch up Makefile and update README
+This makes the Makefile a bit more granular.
+
 - [ ] update help texts to have proper full sentences and punctuation
-- [ ] update README
 
 -----
 
