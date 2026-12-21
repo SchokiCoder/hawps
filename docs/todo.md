@@ -439,7 +439,9 @@ and prevent adding too much complexity.
 - [x] touch up Makefile and update README
 This makes the Makefile a bit more granular.
 
-- [ ] update help texts to have proper full sentences and punctuation
+- [x] update help texts to have proper full sentences and punctuation
+- [ ] desktop client: cmd connect has default target (odd) and crashes without args
+- [ ] server: add version flag
 
 -----
 
